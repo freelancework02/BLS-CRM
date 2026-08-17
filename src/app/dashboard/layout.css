@@ -1,0 +1,28 @@
+/* ============================================================
+   APP LAYOUT — BLS Legal CRM
+   ============================================================ */
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app-main {
+  margin-left: var(--sidebar-width);
+  margin-top: var(--topbar-height);
+  flex: 1;
+  min-height: calc(100vh - var(--topbar-height));
+  background: var(--color-bg);
+  position: relative;
+}
+
+.app-main-inner {
+  padding: 28px 28px;
+  max-width: 1600px;
+}
+
+@media (max-width: 768px) {
+  .app-main {
+    margin-left: 0;
+  }
+}

@@ -1,0 +1,107 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { createClient } from '@/lib/supabase/server'
+import '@/components/DataTable.css'
+
+export const metadata: Metadata = {
+  title: 'Bank Analytics — BLS Legal CRM',
+  description: 'Bank-wise volume breakdown, intake velocity, and client directory.',
+}
+
+export default async function BankAnalyticsPage() {
+  const supabase = await createClient()
+
+  // 1. Fetch Bank Directory
+  const { data: banks } = await supabase
+    .from('lookup_banks')
+    .select('*')
+    .order('name', { ascending: true })
+
+  // 2. Fetch Bank Inward Counts from case_inward_entries
+  const { data: inwardStats } = await supabase
+    .from('case_inward_entries')
+    .select('bank_name, bill_amount')
+    .limit(5000)
+
+  const bankSummary: Record<string, { count: number; revenue: number }> = {}
+  if (inwardStats) {
+    inwardStats.forEach((r) => {
+      const b = r.bank_name || 'Other'
+      if (!bankSummary[b]) {
+        bankSummary[b] = { count: 0, revenue: 0 }
+      }
+      bankSummary[b].count += 1
+      bankSummary[b].revenue += Number(r.bill_amount) || 0
+    })
+  }
+
+  return (
+    <div className="data-page">
+      {/* Header */}
+      <div className="data-page-header">
+        <div>
+          <p className="data-page-tag">🏦 Financial Institutions</p>
+          <h1 className="data-page-title">Bank & NBFC Analytics</h1>
+          <p className="data-page-desc">
+            Complete directory of all 66 partner financial institutions with inquiry counts and billing.
+          </p>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="table-card">
+        <div className="table-responsive-wrapper">
+          <table className="custom-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Bank / NBFC Name</th>
+                <th>Institution Type</th>
+                <th>Total Cases Logged</th>
+                <th>Total Billing Volume</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {banks && banks.length > 0 ? (
+                banks.map((b, idx) => {
+                  const stats = bankSummary[b.name] || { count: 0, revenue: 0 }
+                  return (
+                    <tr key={b.id}>
+                      <td style={{ color: '#64748B' }}>{idx + 1}</td>
+                      <td style={{ fontWeight: 700, color: '#FFFFFF' }}>{b.name}</td>
+                      <td>
+                        <span className="team-pill team-defenders">{b.bank_type || 'BANK'}</span>
+                      </td>
+                      <td style={{ fontWeight: 600 }}>
+                        {stats.count > 0 ? `${stats.count.toLocaleString()} cases` : '—'}
+                      </td>
+                      <td style={{ fontWeight: 700, color: '#34D399' }}>
+                        {stats.revenue > 0 ? `₹${stats.revenue.toLocaleString('en-IN')}` : '—'}
+                      </td>
+                      <td>
+                        <span className="status-badge out">Active Partner</span>
+                      </td>
+                      <td>
+                        <Link href={`/dashboard/in-entries?bank=${encodeURIComponent(b.name)}`} className="btn-page" style={{ fontSize: '11px', padding: '4px 10px' }}>
+                          View Cases →
+                        </Link>
+                      </td>
+                    </tr>
+                  )
+                })
+              ) : (
+                <tr>
+                  <td colSpan={7} style={{ textAlign: 'center', padding: '32px', color: '#64748B' }}>
+                    Loading bank directory...
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  )
+}

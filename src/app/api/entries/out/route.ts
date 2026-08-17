@@ -1,0 +1,71 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const supabase = await createClient()
+
+    const {
+      unique_code,
+      out_entry_maker_name,
+      team_name,
+      report_collector_name,
+      report_collector_contact,
+      no_of_years_of_search,
+      report_made_by,
+      report_checked_by,
+      billing,
+      status,
+      final_payment_mode,
+      bank_account_final_payment,
+      final_payment_amount,
+      remark,
+    } = body
+
+    if (!unique_code || !report_made_by || !report_checked_by) {
+      return NextResponse.json(
+        { error: 'Unique Code, Report Maker, and Report Reviewer are required.' },
+        { status: 400 }
+      )
+    }
+
+    const now = new Date()
+
+    const newOutRecord = {
+      unique_code: String(unique_code).trim(),
+      out_timestamp: now.toISOString(),
+      team_name: team_name || 'Defenders',
+      report_collector_name: report_collector_name || null,
+      report_collector_contact: report_collector_contact || null,
+      report_made_by,
+      report_checked_by,
+      billing: billing === 'Yes' ? 'Yes' : 'No',
+      status: status || 'Out',
+      final_payment_mode: final_payment_mode || 'Credit',
+      bank_account_final_payment: bank_account_final_payment || null,
+      final_payment_amount: Number(final_payment_amount) || 0,
+      remark: remark || null,
+      no_of_years_of_search: no_of_years_of_search || '13 Years',
+      out_entry_maker_email: 'staff@bls.com',
+      out_entry_maker_name: out_entry_maker_name || 'Staff',
+    }
+
+    const { error } = await supabase.from('case_outward_entries').upsert(newOutRecord)
+
+    if (error) {
+      console.error('Outward entry insertion error:', error)
+      return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    return NextResponse.json({
+      success: true,
+      unique_code,
+      message: 'Outward report dispatched and registered successfully into CRM.',
+      data: newOutRecord,
+    })
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Internal Server Error'
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
+}
