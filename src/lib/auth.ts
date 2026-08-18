@@ -114,3 +114,49 @@ export async function logoutUser() {
 
   cookieStore.delete(SESSION_COOKIE_NAME)
 }
+
+/**
+ * Returns the scoped team name for the current employee (e.g., 'Defenders'), or null if user has global access.
+ */
+export function getUserTeamScope(employee: EmployeeSession | null): string | null {
+  if (!employee) return null
+  
+  // Super Admin has full cross-team access
+  if (employee.primary_role === 'SUPERADMIN' || employee.workspace === 'SUPERADMIN') {
+    return null
+  }
+
+  // Entry Operator handles general inward/outward data
+  if (employee.primary_role === 'ENTRY_OPERATOR' || employee.workspace === 'ENTRY_OPERATOR') {
+    return null
+  }
+
+  // Project Manager and Advocate are scoped to their assigned team (e.g. Defenders)
+  if (employee.teams && employee.teams.length > 0) {
+    const teamName = employee.teams[0].name
+    return teamName || 'Defenders'
+  }
+
+  // Default fallback for PM and Advocate
+  if (employee.primary_role === 'PROJECT_MANAGER' || employee.primary_role === 'ADVOCATE') {
+    return 'Defenders'
+  }
+
+  return null
+}
+
+export function isSuperAdmin(employee: EmployeeSession | null): boolean {
+  return employee?.primary_role === 'SUPERADMIN' || employee?.workspace === 'SUPERADMIN'
+}
+
+export function isProjectManager(employee: EmployeeSession | null): boolean {
+  return employee?.primary_role === 'PROJECT_MANAGER' || employee?.workspace === 'PROJECT_MANAGER'
+}
+
+export function isAdvocate(employee: EmployeeSession | null): boolean {
+  return employee?.primary_role === 'ADVOCATE' || employee?.workspace === 'ADVOCATE'
+}
+
+export function isEntryOperator(employee: EmployeeSession | null): boolean {
+  return employee?.primary_role === 'ENTRY_OPERATOR' || employee?.workspace === 'ENTRY_OPERATOR'
+}

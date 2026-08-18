@@ -1,23 +1,27 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 
-const inter = Inter({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-sans',
   display: 'swap',
 })
 
 export const metadata: Metadata = {
-  title: 'BLS Legal CRM — Legal Case Management',
+  title: 'BLS Legal CRM — Enterprise Legal Case Management & Practice Analytics',
   description:
-    'BLS Legal CRM is a comprehensive case management system for legal firms — manage cases, clients, documents, and workflows in one place.',
-  keywords: 'legal CRM, case management, law firm software, legal practice management',
+    'BLS Legal CRM is an enterprise-grade legal case management and advocate productivity analytics platform.',
+  keywords: 'legal CRM, case management, law firm software, legal practice management, legal analytics',
 }
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={jakarta.variable}>
       <body>{children}</body>
     </html>
   )

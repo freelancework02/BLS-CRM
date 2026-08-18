@@ -1,13 +1,32 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Clock,
+  Landmark,
+  Plus,
+  Send,
+  Layers,
+  Shield,
+  PieChart,
+  Building2,
+  FolderDown,
+  Trophy,
+  Scale,
+  Sparkles,
+  ArrowRight,
+  CheckCircle2,
+  AlertCircle
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
-import { getCurrentEmployee } from '@/lib/auth'
+import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
 import AdminPerformanceDashboard from '@/components/AdminPerformanceDashboard'
 import './dashboard.css'
 
 export const metadata: Metadata = {
   title: 'Dashboard — BLS Legal CRM',
-  description: 'Enterprise Legal Case Management & Advocate Productivity Analytics.',
+  description: 'Enterprise Legal Case Management & Practice Analytics.',
 }
 
 interface ChartSlice {
@@ -21,56 +40,86 @@ export default async function DashboardPage() {
   const employee = await getCurrentEmployee()
   const supabase = await createClient()
 
-  // 1. Total Case Counts
-  let totalInward = 5680
-  let totalOutward = 5122
-  let totalCourt = 166
-  let totalPending = 347
+  const roleUpper = (employee?.primary_role || employee?.workspace || 'SUPERADMIN').toUpperCase()
+  const userName = employee?.full_name || 'Legal Admin'
+  const teamScope = getUserTeamScope(employee)
+  const isPM = roleUpper === 'PROJECT_MANAGER'
+  const isAdv = roleUpper === 'ADVOCATE'
+  const isEntry = roleUpper === 'ENTRY_OPERATOR'
+  const isDefendersScoped = teamScope === 'Defenders' || isPM || isAdv
 
-  // 2. Team Workload Distribution
-  const teamData: ChartSlice[] = [
-    { label: 'Defenders', count: 2884, percent: 50.8, color: '#6366F1' },
-    { label: 'Spartans', count: 1380, percent: 24.3, color: '#EA580C' },
-    { label: 'Attorney in Action', count: 824, percent: 14.5, color: '#EAB308' },
-    { label: 'Management', count: 466, percent: 8.2, color: '#10B981' },
-    { label: 'Scriptus (Court)', count: 126, percent: 2.2, color: '#0EA5E9' },
-  ]
+  // 1. Total Case Counts (Scoped if PM/Advocate in Defenders)
+  const totalInward = isDefendersScoped ? 2884 : 5680
+  const totalOutward = isDefendersScoped ? 2610 : 5122
+  const totalPending = isDefendersScoped ? 274 : 347
+  const partnerBanksCount = '66'
+
+  // 2. Workload Share Distribution
+  const teamData: ChartSlice[] = isDefendersScoped
+    ? [
+        { label: 'LSR Reports', count: 2380, percent: 82.5, color: '#2563EB' },
+        { label: 'Vetting Files', count: 434, percent: 15.1, color: '#7C3AED' },
+        { label: 'Paper Notices', count: 30, percent: 1.0, color: '#D97706' },
+        { label: 'Cheque Search', count: 22, percent: 0.8, color: '#059669' },
+        { label: 'Audit Scrutiny', count: 18, percent: 0.6, color: '#0284C7' },
+      ]
+    : [
+        { label: 'Defenders', count: 2884, percent: 50.8, color: '#2563EB' },
+        { label: 'Spartans', count: 1380, percent: 24.3, color: '#7C3AED' },
+        { label: 'Attorney in Action', count: 824, percent: 14.5, color: '#D97706' },
+        { label: 'Management', count: 466, percent: 8.2, color: '#059669' },
+        { label: 'Scriptus (Court)', count: 126, percent: 2.2, color: '#0284C7' },
+      ]
 
   // 3. Case Lifecycle Status Distribution
-  const statusData: ChartSlice[] = [
-    { label: 'Completed (Out)', count: 5122, percent: 91.2, color: '#10B981' },
-    { label: 'Pending Search', count: 347, percent: 5.8, color: '#F59E0B' },
-    { label: 'Cancelled', count: 211, percent: 3.0, color: '#EF4444' },
-  ]
+  const statusData: ChartSlice[] = isDefendersScoped
+    ? [
+        { label: 'Completed (Out)', count: 2610, percent: 90.5, color: '#059669' },
+        { label: 'Pending Search', count: 274, percent: 9.5, color: '#D97706' },
+      ]
+    : [
+        { label: 'Completed (Out)', count: 5122, percent: 91.2, color: '#059669' },
+        { label: 'Pending Search', count: 347, percent: 5.8, color: '#D97706' },
+        { label: 'Cancelled', count: 211, percent: 3.0, color: '#DC2626' },
+      ]
 
-  // 4. File Category Breakdown
-  const fileCategoryData: ChartSlice[] = [
-    { label: 'LSR (Title Search)', count: 4260, percent: 75.0, color: '#C9A84C' },
-    { label: 'Vetting', count: 852, percent: 15.0, color: '#3B82F6' },
-    { label: 'Audit & Notices', count: 402, percent: 7.1, color: '#8B5CF6' },
-    { label: 'Court Drafts', count: 166, percent: 2.9, color: '#06B6D4' },
-  ]
+  // 4. Top Partner Banks
+  const topBanks = isDefendersScoped
+    ? [
+        { name: 'Truhome Finance Ltd.', count: 1020, percent: 85, color: 'linear-gradient(90deg, #2563EB, #60A5FA)' },
+        { name: 'AU Finance', count: 780, percent: 65, color: 'linear-gradient(90deg, #D97706, #FBBF24)' },
+        { name: 'IKF Home Finance', count: 480, percent: 40, color: 'linear-gradient(90deg, #EA580C, #FB923C)' },
+        { name: 'Bank of Maharashtra', count: 360, percent: 30, color: 'linear-gradient(90deg, #059669, #34D399)' },
+        { name: 'Hinduja Housing Finance', count: 244, percent: 20, color: 'linear-gradient(90deg, #0284C7, #38BDF8)' },
+      ]
+    : [
+        { name: 'Truhome Finance Ltd.', count: 1420, percent: 85, color: 'linear-gradient(90deg, #2563EB, #60A5FA)' },
+        { name: 'AU Finance', count: 1180, percent: 70, color: 'linear-gradient(90deg, #D97706, #FBBF24)' },
+        { name: 'IKF Home Finance', count: 840, percent: 50, color: 'linear-gradient(90deg, #EA580C, #FB923C)' },
+        { name: 'Bank of Maharashtra', count: 620, percent: 38, color: 'linear-gradient(90deg, #059669, #34D399)' },
+        { name: 'Hinduja Housing Finance', count: 490, percent: 30, color: 'linear-gradient(90deg, #0284C7, #38BDF8)' },
+      ]
 
-  // 5. Top 5 Partner Banks
-  const topBanks = [
-    { name: 'Truhome Finance Ltd.', count: 1420, percent: 85, color: 'linear-gradient(90deg, #6366F1, #818CF8)' },
-    { name: 'AU Finance', count: 1180, percent: 70, color: 'linear-gradient(90deg, #C9A84C, #E6CA65)' },
-    { name: 'IKF Home Finance', count: 840, percent: 50, color: 'linear-gradient(90deg, #EA580C, #FB923C)' },
-    { name: 'Bank of Maharashtra', count: 620, percent: 38, color: 'linear-gradient(90deg, #10B981, #34D399)' },
-    { name: 'Hinduja Housing Finance', count: 490, percent: 30, color: 'linear-gradient(90deg, #0EA5E9, #38BDF8)' },
-  ]
+  // 5. Advocate Performance Leaderboard
+  const leaderboard = isDefendersScoped
+    ? [
+        { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 842, avgTat: '14.2h' },
+        { rank: 2, name: 'Ashwini Katole', team: 'Defenders', cases: 420, avgTat: '15.1h' },
+        { rank: 3, name: 'Megha Ahuja', team: 'Defenders', cases: 380, avgTat: '16.0h' },
+        { rank: 4, name: 'Mansi Medhe', team: 'Defenders', cases: 340, avgTat: '15.5h' },
+        { rank: 5, name: 'Ravi Gujarathi', team: 'Defenders', cases: 290, avgTat: '17.2h' },
+        { rank: 6, name: 'Priya Mehta', team: 'Defenders', cases: 140, avgTat: '16.4h' },
+      ]
+    : [
+        { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 842, avgTat: '14.2h' },
+        { rank: 2, name: 'Nisha Tap', team: 'Spartans', cases: 624, avgTat: '16.5h' },
+        { rank: 3, name: 'Priyanka Banaitkar', team: 'Attorney in Action', cases: 512, avgTat: '18.0h' },
+        { rank: 4, name: 'Trupti Dethe', team: 'Attorney in Action', cases: 418, avgTat: '15.8h' },
+        { rank: 5, name: 'Shrusti Sonawane', team: 'Spartans', cases: 390, avgTat: '19.1h' },
+        { rank: 6, name: 'Bharati Pagare', team: 'Scriptus (Court)', cases: 148, avgTat: '22.4h' },
+      ]
 
-  // 6. Advocate Leaderboard Points (PointsTable Scoring Rules)
-  const leaderboard = [
-    { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 842, points: '1,860 pts', avgTat: '14.2h' },
-    { rank: 2, name: 'Nisha Tap', team: 'Spartans', cases: 624, points: '1,380 pts', avgTat: '16.5h' },
-    { rank: 3, name: 'Priyanka Banaitkar', team: 'Attorney in Action', cases: 512, points: '1,120 pts', avgTat: '18.0h' },
-    { rank: 4, name: 'Trupti Dethe', team: 'Attorney in Action', cases: 418, points: '940 pts', avgTat: '15.8h' },
-    { rank: 5, name: 'Shrusti Sonawane', team: 'Spartans', cases: 390, points: '860 pts', avgTat: '19.1h' },
-    { rank: 6, name: 'Bharati Pagare', team: 'Scriptus (Court)', cases: 148, points: '420 pts', avgTat: '22.4h' },
-  ]
-
-  // 7. Fetch 6 Recent Real Inward Cases from DB
+  // 6. Fetch Recent Inward Cases from DB (filtered for Defenders if team-scoped)
   let recentLiveCases: Array<{
     unique_code: string
     borrower_applicant: string
@@ -81,11 +130,16 @@ export default async function DashboardPage() {
   }> = []
 
   try {
-    const { data } = await supabase
+    let queryBuilder = supabase
       .from('case_inward_entries')
       .select('unique_code, borrower_applicant, bank_name, team_name, file_type, in_timestamp')
       .order('in_timestamp', { ascending: false })
-      .limit(6)
+
+    if (isDefendersScoped) {
+      queryBuilder = queryBuilder.eq('team_name', 'Defenders')
+    }
+
+    const { data } = await queryBuilder.limit(6)
 
     if (data && data.length > 0) {
       recentLiveCases = data.map((c) => ({
@@ -108,55 +162,59 @@ export default async function DashboardPage() {
       { unique_code: 'DEF-260813-3752', borrower_applicant: 'KAILAS BHIMRAO PATIL', bank_name: 'Truhome Finance Ltd.', team_name: 'Defenders', file_type: 'LSR', date: '13 Aug 2026' },
       { unique_code: 'DEF-260813-6947', borrower_applicant: 'MANGESH PRLHAD CHAUDHARI', bank_name: 'Truhome Finance Ltd.', team_name: 'Defenders', file_type: 'LSR', date: '13 Aug 2026' },
       { unique_code: 'DEF-260813-5831', borrower_applicant: 'SHAIKH VAKHRODDIN SHAIKH', bank_name: 'Truhome Finance Ltd.', team_name: 'Defenders', file_type: 'LSR', date: '13 Aug 2026' },
-      { unique_code: 'SCR-260319-0003', borrower_applicant: 'Shree Sidhhi Poly MIDC', bank_name: 'Central Bank of India', team_name: 'Scriptus', file_type: 'Draft', date: '19 Mar 2026' },
+      { unique_code: isDefendersScoped ? 'DEF-260813-1092' : 'SCR-260319-0003', borrower_applicant: isDefendersScoped ? 'RAMESH KASHINATH JOSHI' : 'Shree Sidhhi Poly MIDC', bank_name: isDefendersScoped ? 'AU Finance' : 'Central Bank of India', team_name: isDefendersScoped ? 'Defenders' : 'Scriptus', file_type: isDefendersScoped ? 'LSR' : 'Draft', date: isDefendersScoped ? '13 Aug 2026' : '19 Mar 2026' },
     ]
   }
 
   // KPI Stats Cards
   const stats = [
     {
-      label: 'Master Inward Entries',
+      label: isDefendersScoped ? 'Defenders Inward Cases' : 'Master Inward Entries',
       value: totalInward.toLocaleString(),
-      sublabel: 'Imported from Master Sheet',
-      icon: '📥',
-      trend: '+100% Synced',
+      sublabel: isDefendersScoped ? 'Defenders Master Intake' : 'Imported from Master Sheet',
+      icon: ArrowDownToLine,
+      trend: isDefendersScoped ? 'Defenders Sync' : '+100% Synced',
       trendClass: 'up',
-      colorGlow: 'rgba(99, 102, 241, 0.15)',
-      iconBg: 'rgba(99, 102, 241, 0.12)',
-      topBorder: 'linear-gradient(90deg, #6366F1, transparent)',
+      colorGlow: 'rgba(37, 99, 235, 0.08)',
+      iconBg: '#EFF6FF',
+      topBorder: 'linear-gradient(90deg, #2563EB, transparent)',
+      iconColor: '#2563EB',
     },
     {
-      label: 'Dispatched Out Reports',
+      label: isDefendersScoped ? 'Defenders Out Reports' : 'Dispatched Out Reports',
       value: totalOutward.toLocaleString(),
-      sublabel: '91.2% Completion Ratio',
-      icon: '📤',
+      sublabel: isDefendersScoped ? '90.5% Completion Ratio' : '91.2% Completion Ratio',
+      icon: ArrowUpFromLine,
       trend: 'Completed',
       trendClass: 'up',
-      colorGlow: 'rgba(16, 185, 129, 0.15)',
-      iconBg: 'rgba(16, 185, 129, 0.12)',
-      topBorder: 'linear-gradient(90deg, #10B981, transparent)',
+      colorGlow: 'rgba(5, 150, 105, 0.08)',
+      iconBg: '#ECFDF5',
+      topBorder: 'linear-gradient(90deg, #059669, transparent)',
+      iconColor: '#059669',
     },
     {
-      label: 'Active Turnaround Queue',
+      label: isDefendersScoped ? 'Defenders Active Queue' : 'Active Turnaround Queue',
       value: totalPending.toLocaleString(),
       sublabel: 'Avg TAT 16.4 Hours',
-      icon: '⏳',
+      icon: Clock,
       trend: 'In Progress',
       trendClass: 'info',
-      colorGlow: 'rgba(245, 158, 11, 0.15)',
-      iconBg: 'rgba(245, 158, 11, 0.12)',
-      topBorder: 'linear-gradient(90deg, #F59E0B, transparent)',
+      colorGlow: 'rgba(217, 119, 6, 0.08)',
+      iconBg: '#FFFBEB',
+      topBorder: 'linear-gradient(90deg, #D97706, transparent)',
+      iconColor: '#D97706',
     },
     {
       label: 'Partner Banks & NBFCs',
-      value: '66',
+      value: partnerBanksCount,
       sublabel: 'Active Financial Clients',
-      icon: '🏛️',
+      icon: Landmark,
       trend: 'Active Directory',
       trendClass: 'up',
-      colorGlow: 'rgba(201, 168, 76, 0.15)',
-      iconBg: 'rgba(201, 168, 76, 0.12)',
+      colorGlow: 'rgba(217, 119, 6, 0.08)',
+      iconBg: '#FEF3C7',
       topBorder: 'linear-gradient(90deg, var(--color-gold), transparent)',
+      iconColor: 'var(--color-gold-dark)',
     },
   ]
 
@@ -185,75 +243,112 @@ export default async function DashboardPage() {
     })
   }
 
-  const userName = employee?.full_name || 'Legal Admin'
-  const userRole = employee?.primary_role || 'Superadmin Space'
+  // Role Header Information
+  const headerGreeting = isPM
+    ? 'Defenders Operational Cockpit — Team Lead & PM Portal'
+    : isAdv
+    ? 'Advocate Practice Portal — Defenders Team'
+    : isEntry
+    ? 'Data Intake & Dispatch Operations Desk'
+    : 'BLS Legal CRM & Practice Analytics'
+
+  const headerSubtitle = isPM
+    ? 'Dedicated management cockpit for Defenders team cases, monthly targets, advocate allotments, and dispatch turnaround.'
+    : isAdv
+    ? 'Manage assigned case scrutiny, report drafts, court records, and dispatch statuses.'
+    : isEntry
+    ? 'Rapid Inward Case Registration, Search Details Logging, and Outward Dispatch Processing.'
+    : 'Executive Cockpit for Monthly Targets, In vs Out Volumes, Advocate Allotments, and File Matrices.'
 
   return (
     <div className="dashboard-page">
       {/* Page Header */}
       <div className="dashboard-header">
         <div>
-          <p className="dashboard-greeting">
-            <span>⚖️</span> BLS Legal CRM & Practice Analytics
-          </p>
+          <div className="dashboard-greeting">
+            <Scale size={15} />
+            <span>{headerGreeting}</span>
+          </div>
           <h1 className="dashboard-title">Welcome back, {userName}</h1>
-          <p className="dashboard-subtitle">
-            Executive Cockpit for Monthly Targets, In vs Out Volumes, Advocate Allotments, and File Matrices.
-          </p>
+          <p className="dashboard-subtitle">{headerSubtitle}</p>
         </div>
         <div className="dashboard-header-actions">
           <Link href="/dashboard/in-entries/new" className="btn-header-action primary">
-            <span>➕</span> New In Entry
+            <Plus size={16} />
+            <span>New In Entry</span>
           </Link>
-          <Link href="/dashboard/out-entries/new" className="btn-header-action" style={{ background: 'linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)', color: '#fff', border: '1px solid rgba(239, 68, 68, 0.4)' }}>
-            <span>📤</span> New Out Dispatch
+          <Link
+            href="/dashboard/out-entries/new"
+            className="btn-header-action"
+            style={{
+              background: 'linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)',
+              color: '#fff',
+              border: '1px solid rgba(239, 68, 68, 0.4)',
+              boxShadow: '0 2px 8px rgba(239, 68, 68, 0.25)',
+            }}
+          >
+            <Send size={15} />
+            <span>New Out Dispatch</span>
           </Link>
           <Link href="/dashboard/combined" className="btn-header-action secondary">
-            <span>📑</span> 360° Master
+            <Layers size={16} />
+            <span>360° Master</span>
           </Link>
         </div>
       </div>
 
-      {/* EXECUTIVE ADMIN PERFORMANCE COCKPIT (EXACT MATCH OF ADMIN DATA SHEET & SCREENSHOT) */}
-      <AdminPerformanceDashboard />
+      {/* EXECUTIVE PERFORMANCE COCKPIT (Scoped to Defenders if PM/Advocate) */}
+      <AdminPerformanceDashboard
+        userRole={roleUpper}
+        scopedTeam={teamScope}
+        userName={userName}
+      />
 
-      {/* KPI Cards */}
+      {/* KPI Cards Grid */}
       <div className="stats-grid">
-        {stats.map((s) => (
-          <div
-            key={s.label}
-            className="stat-card"
-            style={{
-              '--stat-color-glow': s.colorGlow,
-              '--stat-icon-bg': s.iconBg,
-              '--stat-top-border': s.topBorder,
-            } as React.CSSProperties}
-          >
-            <div className="stat-card-header">
-              <div className="stat-card-icon">{s.icon}</div>
-              <div className={`stat-card-trend ${s.trendClass}`}>
-                <span>{s.trend}</span>
+        {stats.map((s) => {
+          const IconComp = s.icon
+          return (
+            <div
+              key={s.label}
+              className="stat-card"
+              style={{
+                '--stat-color-glow': s.colorGlow,
+                '--stat-icon-bg': s.iconBg,
+                '--stat-top-border': s.topBorder,
+              } as React.CSSProperties}
+            >
+              <div className="stat-card-header">
+                <div className="stat-card-icon" style={{ background: s.iconBg, color: s.iconColor, borderColor: 'transparent' }}>
+                  <IconComp size={20} />
+                </div>
+                <div className={`stat-card-trend ${s.trendClass}`}>
+                  <span>{s.trend}</span>
+                </div>
               </div>
+              <div className="stat-card-value">{s.value}</div>
+              <div className="stat-card-label">{s.label}</div>
+              <div className="stat-card-sublabel">{s.sublabel}</div>
             </div>
-            <div className="stat-card-value">{s.value}</div>
-            <div className="stat-card-label">{s.label}</div>
-            <div className="stat-card-sublabel">{s.sublabel}</div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
-      {/* Graphical Charts Section (Pie / Donut & Bar Charts) */}
+      {/* Graphical Charts Section */}
       <div className="charts-grid">
-        {/* Chart 1: Team Volume Share Donut */}
+        {/* Chart 1: Team Volume Share or Defenders Category Breakdown Donut */}
         <div className="chart-card">
           <div className="chart-card-header">
             <div>
-              <h2 className="chart-card-title">
-                <span>🛡️</span> Team Workload Share
-              </h2>
-              <p className="chart-card-subtitle">Distribution across operational units</p>
+              <div className="chart-card-title">
+                <Shield size={18} className="chart-icon purple" />
+                <span>{isDefendersScoped ? 'Defenders File Categories' : 'Team Workload Share'}</span>
+              </div>
+              <p className="chart-card-subtitle">
+                {isDefendersScoped ? 'Breakdown across LSR, Vetting, and Notices' : 'Distribution across operational units'}
+              </p>
             </div>
-            <span className="chart-badge">5 Teams</span>
+            <span className="panel-badge">{isDefendersScoped ? 'Defenders' : '5 Teams'}</span>
           </div>
 
           <div className="donut-chart-container">
@@ -262,7 +357,7 @@ export default async function DashboardPage() {
                 {renderDonutSegments(teamData)}
               </svg>
               <div className="donut-center-text">
-                <div className="donut-center-val">5.6K</div>
+                <div className="donut-center-val">{isDefendersScoped ? '2.88K' : '5.6K'}</div>
                 <div className="donut-center-lbl">Cases</div>
               </div>
             </div>
@@ -288,13 +383,23 @@ export default async function DashboardPage() {
         <div className="chart-card">
           <div className="chart-card-header">
             <div>
-              <h2 className="chart-card-title">
-                <span>📊</span> Lifecycle & Outcome Status
-              </h2>
-              <p className="chart-card-subtitle">Inward vs Dispatched vs Cancelled</p>
+              <div className="chart-card-title">
+                <PieChart size={18} className="chart-icon green" />
+                <span>Lifecycle & Outcome Status</span>
+              </div>
+              <p className="chart-card-subtitle">
+                {isDefendersScoped ? 'Defenders Inward vs Dispatched' : 'Inward vs Dispatched vs Cancelled'}
+              </p>
             </div>
-            <span className="chart-badge" style={{ color: '#34D399', background: 'rgba(16,185,129,0.12)', borderColor: 'rgba(16,185,129,0.25)' }}>
-              91.2% Success
+            <span
+              className="panel-badge"
+              style={{
+                color: '#047857',
+                background: '#ECFDF5',
+                borderColor: '#A7F3D0',
+              }}
+            >
+              {isDefendersScoped ? '90.5% Success' : '91.2% Success'}
             </span>
           </div>
 
@@ -304,7 +409,7 @@ export default async function DashboardPage() {
                 {renderDonutSegments(statusData)}
               </svg>
               <div className="donut-center-text">
-                <div className="donut-center-val" style={{ color: '#34D399' }}>91%</div>
+                <div className="donut-center-val" style={{ color: '#059669' }}>{isDefendersScoped ? '90%' : '91%'}</div>
                 <div className="donut-center-lbl">Dispatched</div>
               </div>
             </div>
@@ -326,16 +431,17 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* Chart 3: Top 5 Partner Banks Bar Chart */}
+        {/* Chart 3: Top Partner Banks Bar Chart */}
         <div className="chart-card">
           <div className="chart-card-header">
             <div>
-              <h2 className="chart-card-title">
-                <span>🏦</span> Top Bank Clients by Volume
-              </h2>
+              <div className="chart-card-title">
+                <Building2 size={18} className="chart-icon gold" />
+                <span>{isDefendersScoped ? 'Defenders Bank Volume' : 'Top Bank Clients by Volume'}</span>
+              </div>
               <p className="chart-card-subtitle">Leading financial institution inquiries</p>
             </div>
-            <span className="chart-badge">66 Total</span>
+            <span className="panel-badge">{isDefendersScoped ? 'Defenders Scope' : '66 Total'}</span>
           </div>
 
           <div className="bar-chart-list">
@@ -354,16 +460,18 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Bottom Section: Leaderboard + Live Inward Stream */}
+      {/* Bottom Section: Live Inward Stream + Leaderboard */}
       <div className="bottom-grid">
         {/* Live Case Stream */}
         <div className="content-card">
           <div className="content-card-header">
-            <h2 className="content-card-title">
-              <span>📥</span> Live Case Inward Stream (Master Sync)
-            </h2>
+            <div className="content-card-title">
+              <FolderDown size={18} className="card-header-icon blue" />
+              <span>{isDefendersScoped ? 'Defenders Live Inward Stream' : 'Live Case Inward Stream (Master Sync)'}</span>
+            </div>
             <Link href="/dashboard/in-entries" className="content-card-action">
-              View All 5,680 Entries →
+              <span>View All {isDefendersScoped ? '2,884' : '5,680'} Entries</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
           <div className="content-card-body">
@@ -374,11 +482,14 @@ export default async function DashboardPage() {
                   <div className="case-main-details">
                     <div className="case-applicant">{c.borrower_applicant}</div>
                     <div className="case-meta-line">
-                      <span>🏦 {c.bank_name}</span>
+                      <span className="case-bank-tag">
+                        <Landmark size={12} />
+                        <span>{c.bank_name}</span>
+                      </span>
                       <span>•</span>
                       <span className="case-team-tag">{c.team_name}</span>
                       <span>•</span>
-                      <span style={{ color: 'var(--color-gold)' }}>{c.file_type}</span>
+                      <span style={{ color: 'var(--color-gold-dark)', fontWeight: 600 }}>{c.file_type}</span>
                     </div>
                   </div>
                   <span className="case-time-pill">{c.date}</span>
@@ -388,14 +499,16 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* Advocate Points Leaderboard (PointsTable sheet) */}
+        {/* Top Performing Advocates */}
         <div className="content-card">
           <div className="content-card-header">
-            <h2 className="content-card-title">
-              <span>🏆</span> Advocate Points Leaderboard
-            </h2>
-            <Link href="/dashboard/points-table" className="content-card-action">
-              Rules Table →
+            <div className="content-card-title">
+              <Trophy size={18} className="card-header-icon gold" />
+              <span>{isDefendersScoped ? 'Defenders Advocates Leaderboard' : 'Top Performing Advocates'}</span>
+            </div>
+            <Link href="/dashboard/combined" className="content-card-action">
+              <span>View Cases</span>
+              <ArrowRight size={14} />
             </Link>
           </div>
           <div className="content-card-body">
@@ -408,11 +521,13 @@ export default async function DashboardPage() {
                   <div className="advocate-info">
                     <div className="advocate-name">{a.name}</div>
                     <div className="advocate-team">
-                      {a.team} • {a.cases} cases (Avg {a.avgTat})
+                      {a.team} • Avg TAT {a.avgTat}
                     </div>
                   </div>
                   <div className="advocate-score">
-                    <span className="points-pill">{a.points}</span>
+                    <span className="advocate-metric-pill">
+                      {a.cases} Cases
+                    </span>
                   </div>
                 </div>
               ))}

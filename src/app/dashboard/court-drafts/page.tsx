@@ -1,5 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import {
+  Gavel,
+  Search,
+  Filter,
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import '@/components/DataTable.css'
 
@@ -41,7 +49,10 @@ export default async function CourtDraftsPage({ searchParams }: PageProps) {
       {/* Header */}
       <div className="data-page-header">
         <div>
-          <p className="data-page-tag">🏛️ Litigation & Drafting</p>
+          <div className="data-page-tag">
+            <Gavel size={14} />
+            <span>Litigation & Drafting</span>
+          </div>
           <h1 className="data-page-title">Court & Mortgage Drafts</h1>
           <p className="data-page-desc">
             Exact match of &apos;Sheet2&apos; ({totalCount.toLocaleString()} litigation matters, mortgage drafts, stamp duty, DHC fees).
@@ -52,7 +63,7 @@ export default async function CourtDraftsPage({ searchParams }: PageProps) {
       {/* Filter / Search */}
       <form method="GET" className="table-controls-card">
         <div className="search-input-group">
-          <span className="search-icon">🔍</span>
+          <Search size={16} className="search-icon" />
           <input
             type="text"
             name="q"
@@ -63,12 +74,19 @@ export default async function CourtDraftsPage({ searchParams }: PageProps) {
         </div>
 
         <div className="filter-group">
-          <button type="submit" className="btn-page" style={{ background: 'var(--color-gold)', color: '#050A14', fontWeight: 700 }}>
-            Filter
+          <button
+            type="submit"
+            className="btn-page"
+            style={{ background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', color: '#FFFFFF', border: '1px solid rgba(217,119,6,0.4)', fontWeight: 700 }}
+          >
+            <Filter size={14} />
+            <span>Filter</span>
           </button>
+
           {query && (
             <Link href="/dashboard/court-drafts" className="btn-page">
-              Clear
+              <RotateCcw size={13} />
+              <span>Clear</span>
             </Link>
           )}
         </div>
@@ -109,22 +127,22 @@ export default async function CourtDraftsPage({ searchParams }: PageProps) {
                         day: '2-digit', month: 'short', year: 'numeric'
                       }) : '—'}
                     </td>
-                    <td style={{ fontWeight: 600, color: '#F8FAFC' }}>{r.bank_name}</td>
+                    <td style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{r.bank_name}</td>
                     <td>{r.branch || '—'}</td>
-                    <td style={{ fontWeight: 600, color: '#FFFFFF' }}>{r.borrower_client_name}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{r.borrower_client_name}</td>
                     <td>{r.type_of_work}</td>
-                    <td style={{ color: 'var(--color-gold-light)' }}>{r.type_of_draft}</td>
+                    <td style={{ color: 'var(--color-gold-dark)', fontWeight: 600 }}>{r.type_of_draft}</td>
                     <td>{r.file_number || '—'}</td>
-                    <td style={{ color: '#93C5FD' }}>{r.alloted_to || '—'}</td>
-                    <td style={{ color: '#93C5FD' }}>{r.draft_made_by || '—'}</td>
-                    <td style={{ color: '#FCD34D' }}>{r.draft_checked_by || '—'}</td>
-                    <td style={{ fontWeight: 700, color: '#34D399' }}>
+                    <td style={{ color: '#1E40AF', fontWeight: 600 }}>{r.alloted_to || '—'}</td>
+                    <td style={{ color: '#1E40AF', fontWeight: 600 }}>{r.draft_made_by || '—'}</td>
+                    <td style={{ color: '#B45309', fontWeight: 600 }}>{r.draft_checked_by || '—'}</td>
+                    <td style={{ fontWeight: 700, color: '#059669' }}>
                       ₹{Number(r.quotation || 0).toLocaleString('en-IN')}
                     </td>
                     <td>₹{Number(r.stamp_duty_reg_fees || 0).toLocaleString('en-IN')}</td>
                     <td>₹{Number(r.dhc_charges || 0).toLocaleString('en-IN')}</td>
                     <td>
-                      <span style={{ color: r.advance_amount_paid > 0 ? '#34D399' : '#94A3B8' }}>
+                      <span style={{ color: r.advance_amount_paid > 0 ? '#059669' : '#64748B', fontWeight: 600 }}>
                         {r.advance_amount_paid > 0 ? `₹${r.advance_amount_paid}` : 'No'}
                       </span>
                     </td>
@@ -150,15 +168,17 @@ export default async function CourtDraftsPage({ searchParams }: PageProps) {
           <div className="pagination-group">
             {page > 1 && (
               <Link href={`/dashboard/court-drafts?page=${page - 1}&q=${query}`} className="btn-page">
-                ← Previous
+                <ChevronLeft size={14} />
+                <span>Previous</span>
               </Link>
             )}
-            <span style={{ padding: '6px 12px', color: '#94A3B8' }}>
+            <span style={{ padding: '6px 12px', color: 'var(--color-text-secondary)', fontWeight: 600 }}>
               Page {page} of {totalPages || 1}
             </span>
             {page < totalPages && (
               <Link href={`/dashboard/court-drafts?page=${page + 1}&q=${query}`} className="btn-page">
-                Next →
+                <span>Next</span>
+                <ChevronRight size={14} />
               </Link>
             )}
           </div>

@@ -1,6 +1,18 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import {
+  FolderDown,
+  Plus,
+  Search,
+  Filter,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
+  Shield,
+  Layers
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
 import '@/components/DataTable.css'
 
 export const metadata: Metadata = {
@@ -13,10 +25,13 @@ interface PageProps {
 }
 
 export default async function InEntriesPage({ searchParams }: PageProps) {
+  const employee = await getCurrentEmployee()
+  const teamScope = getUserTeamScope(employee)
+
   const resolvedParams = await searchParams
   const page = parseInt((resolvedParams.page as string) || '1', 10)
   const query = (resolvedParams.q as string) || ''
-  const teamFilter = (resolvedParams.team as string) || ''
+  const teamFilter = teamScope || (resolvedParams.team as string) || ''
   const bankFilter = (resolvedParams.bank as string) || ''
   const pageSize = 25
 
@@ -59,10 +74,17 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
       {/* Header */}
       <div className="data-page-header">
         <div>
-          <p className="data-page-tag">📥 Master File Repository</p>
-          <h1 className="data-page-title">Inward Case Entries</h1>
+          <div className="data-page-tag">
+            {teamScope ? <Shield size={14} /> : <FolderDown size={14} />}
+            <span>{teamScope ? `${teamScope} Team Scope` : 'Master File Repository'}</span>
+          </div>
+          <h1 className="data-page-title">
+            {teamScope ? `${teamScope} Inward Cases` : 'Inward Case Entries'}
+          </h1>
           <p className="data-page-desc">
-            Exact match of &apos;In&apos; sheet ({totalCount.toLocaleString()} total logged files).
+            {teamScope
+              ? `Filtered repository of all ${totalCount.toLocaleString()} inward case entries for ${teamScope} team.`
+              : `Exact match of 'In' sheet (${totalCount.toLocaleString()} total logged files across all teams).`}
           </p>
         </div>
         <div>
@@ -70,18 +92,17 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
             href="/dashboard/in-entries/new"
             className="btn-page"
             style={{
-              background: 'linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-dark) 100%)',
-              color: '#050A14',
-              fontWeight: 800,
-              padding: '10px 20px',
+              background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+              color: '#FFFFFF',
+              fontWeight: 700,
+              padding: '9px 16px',
               fontSize: '13px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 4px 12px rgba(201, 168, 76, 0.3)',
+              border: '1px solid rgba(217, 119, 6, 0.4)',
+              boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)',
             }}
           >
-            <span>➕</span> New Inward Entry
+            <Plus size={16} />
+            <span>New Inward Entry</span>
           </Link>
         </div>
       </div>
@@ -89,7 +110,7 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
       {/* Search & Filters */}
       <form method="GET" className="table-controls-card">
         <div className="search-input-group">
-          <span className="search-icon">🔍</span>
+          <Search size={16} className="search-icon" />
           <input
             type="text"
             name="q"
@@ -100,22 +121,48 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
         </div>
 
         <div className="filter-group">
-          <select name="team" defaultValue={teamFilter} className="filter-select">
-            <option value="">All Teams (5)</option>
-            <option value="Defenders">Defenders</option>
-            <option value="Spartans">Spartans</option>
-            <option value="Attorney in Action">Attorney in Action</option>
-            <option value="Management">Management</option>
-            <option value="Scriptus">Scriptus</option>
-          </select>
+          {teamScope ? (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                background: '#EFF6FF',
+                border: '1px solid #BFDBFE',
+                borderRadius: '8px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                color: '#1E40AF',
+              }}
+            >
+              <Shield size={13} />
+              <span>Team: {teamScope}</span>
+            </div>
+          ) : (
+            <select name="team" defaultValue={teamFilter} className="filter-select">
+              <option value="">All Teams (5)</option>
+              <option value="Defenders">Defenders</option>
+              <option value="Spartans">Spartans</option>
+              <option value="Attorney in Action">Attorney in Action</option>
+              <option value="Management">Management</option>
+              <option value="Scriptus">Scriptus</option>
+            </select>
+          )}
 
-          <button type="submit" className="btn-page" style={{ background: 'var(--color-gold)', color: '#050A14', fontWeight: 700 }}>
-            Filter
+          <button
+            type="submit"
+            className="btn-page"
+            style={{ background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', color: '#FFFFFF', border: '1px solid rgba(217,119,6,0.4)', fontWeight: 700 }}
+          >
+            <Filter size={14} />
+            <span>Filter</span>
           </button>
 
-          {(query || teamFilter || bankFilter) && (
+          {(query || (!teamScope && teamFilter) || bankFilter) && (
             <Link href="/dashboard/in-entries" className="btn-page">
-              Clear
+              <RotateCcw size={13} />
+              <span>Clear</span>
             </Link>
           )}
         </div>
@@ -161,19 +208,19 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
                         {r.team_name}
                       </span>
                     </td>
-                    <td style={{ fontWeight: 600, color: '#F8FAFC' }}>{r.bank_name}</td>
+                    <td style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{r.bank_name}</td>
                     <td>{r.branch || '—'}</td>
-                    <td style={{ fontWeight: 600, color: '#FFFFFF' }}>{r.borrower_applicant}</td>
-                    <td style={{ color: 'var(--color-gold-light)' }}>{r.file_type}</td>
+                    <td style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{r.borrower_applicant}</td>
+                    <td style={{ color: 'var(--color-gold-dark)', fontWeight: 600 }}>{r.file_type}</td>
                     <td>{r.case_type || '—'}</td>
                     <td>{r.years_of_search}</td>
                     <td>{r.property_details || '—'}</td>
-                    <td style={{ color: '#93C5FD' }}>{r.alloted_to || 'Unassigned'}</td>
-                    <td style={{ fontWeight: 700, color: '#34D399' }}>
+                    <td style={{ color: '#1E40AF', fontWeight: 600 }}>{r.alloted_to || 'Unassigned'}</td>
+                    <td style={{ fontWeight: 700, color: '#059669' }}>
                       ₹{Number(r.bill_amount).toLocaleString('en-IN')}
                     </td>
                     <td>
-                      <span style={{ color: r.advance_payment_details === 'Yes' ? '#34D399' : '#94A3B8' }}>
+                      <span style={{ color: r.advance_payment_details === 'Yes' ? '#059669' : '#64748B', fontWeight: 600 }}>
                         {r.advance_payment_details}
                         {r.advance_amount_paid > 0 && ` (₹${r.advance_amount_paid})`}
                       </span>
@@ -199,16 +246,18 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
           </div>
           <div className="pagination-group">
             {page > 1 && (
-              <Link href={`/dashboard/in-entries?page=${page - 1}&q=${query}&team=${teamFilter}`} className="btn-page">
-                ← Previous
+              <Link href={`/dashboard/in-entries?page=${page - 1}&q=${query}${teamScope ? '' : `&team=${teamFilter}`}`} className="btn-page">
+                <ChevronLeft size={14} />
+                <span>Previous</span>
               </Link>
             )}
-            <span style={{ padding: '6px 12px', color: '#94A3B8' }}>
+            <span style={{ padding: '6px 12px', color: 'var(--color-text-secondary)', fontWeight: 600 }}>
               Page {page} of {totalPages || 1}
             </span>
             {page < totalPages && (
-              <Link href={`/dashboard/in-entries?page=${page + 1}&q=${query}&team=${teamFilter}`} className="btn-page">
-                Next →
+              <Link href={`/dashboard/in-entries?page=${page + 1}&q=${query}${teamScope ? '' : `&team=${teamFilter}`}`} className="btn-page">
+                <span>Next</span>
+                <ChevronRight size={14} />
               </Link>
             )}
           </div>

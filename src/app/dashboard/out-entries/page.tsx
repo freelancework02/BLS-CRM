@@ -1,6 +1,17 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import {
+  FolderUp,
+  Plus,
+  Search,
+  Filter,
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
+  Shield
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
+import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
 import '@/components/DataTable.css'
 
 export const metadata: Metadata = {
@@ -13,6 +24,9 @@ interface PageProps {
 }
 
 export default async function OutEntriesPage({ searchParams }: PageProps) {
+  const employee = await getCurrentEmployee()
+  const teamScope = getUserTeamScope(employee)
+
   const resolvedParams = await searchParams
   const page = parseInt((resolvedParams.page as string) || '1', 10)
   const query = (resolvedParams.q as string) || ''
@@ -25,6 +39,10 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
     .from('case_outward_entries')
     .select('*', { count: 'exact' })
     .order('out_timestamp', { ascending: false })
+
+  if (teamScope) {
+    dbQuery = dbQuery.or(`team_name.eq.${teamScope},unique_code.ilike.DEF-%`)
+  }
 
   if (query) {
     dbQuery = dbQuery.or(`unique_code.ilike.%${query}%,report_made_by.ilike.%${query}%,report_checked_by.ilike.%${query}%`)
@@ -46,10 +64,17 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
       {/* Header */}
       <div className="data-page-header">
         <div>
-          <p className="data-page-tag">📤 Dispatch & Quality Review</p>
-          <h1 className="data-page-title">Outward Dispatched Entries</h1>
+          <div className="data-page-tag">
+            {teamScope ? <Shield size={14} /> : <FolderUp size={14} />}
+            <span>{teamScope ? `${teamScope} Team Scope` : 'Dispatch & Quality Review'}</span>
+          </div>
+          <h1 className="data-page-title">
+            {teamScope ? `${teamScope} Outward Dispatches` : 'Outward Dispatched Entries'}
+          </h1>
           <p className="data-page-desc">
-            Exact match of &apos;Out&apos; sheet ({totalCount.toLocaleString()} total dispatched & verified files).
+            {teamScope
+              ? `Filtered repository of all ${totalCount.toLocaleString()} dispatched & verified reports for ${teamScope} team.`
+              : `Exact match of 'Out' sheet (${totalCount.toLocaleString()} total dispatched & verified files).`}
           </p>
         </div>
         <div>
@@ -59,16 +84,15 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
             style={{
               background: 'linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)',
               color: '#FFFFFF',
-              fontWeight: 800,
-              padding: '10px 20px',
+              fontWeight: 700,
+              padding: '9px 16px',
               fontSize: '13px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              boxShadow: '0 4px 12px rgba(239, 68, 68, 0.3)',
+              border: '1px solid rgba(239, 68, 68, 0.4)',
+              boxShadow: '0 2px 8px rgba(239, 68, 68, 0.25)',
             }}
           >
-            <span>➕</span> New Outward Dispatch
+            <Plus size={16} />
+            <span>New Outward Dispatch</span>
           </Link>
         </div>
       </div>
@@ -76,7 +100,7 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
       {/* Filter / Search */}
       <form method="GET" className="table-controls-card">
         <div className="search-input-group">
-          <span className="search-icon">🔍</span>
+          <Search size={16} className="search-icon" />
           <input
             type="text"
             name="q"
@@ -87,6 +111,26 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
         </div>
 
         <div className="filter-group">
+          {teamScope && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                background: '#EFF6FF',
+                border: '1px solid #BFDBFE',
+                borderRadius: '8px',
+                fontSize: '12.5px',
+                fontWeight: 700,
+                color: '#1E40AF',
+              }}
+            >
+              <Shield size={13} />
+              <span>Scope: {teamScope}</span>
+            </div>
+          )}
+
           <select name="status" defaultValue={statusFilter} className="filter-select">
             <option value="">All Statuses (Out / Cancel / Pending)</option>
             <option value="Out">Dispatched (Out)</option>
@@ -94,13 +138,19 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
             <option value="Pending">Pending</option>
           </select>
 
-          <button type="submit" className="btn-page" style={{ background: 'var(--color-gold)', color: '#050A14', fontWeight: 700 }}>
-            Filter
+          <button
+            type="submit"
+            className="btn-page"
+            style={{ background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', color: '#FFFFFF', border: '1px solid rgba(217,119,6,0.4)', fontWeight: 700 }}
+          >
+            <Filter size={14} />
+            <span>Filter</span>
           </button>
 
           {(query || statusFilter) && (
             <Link href="/dashboard/out-entries" className="btn-page">
-              Clear
+              <RotateCcw size={13} />
+              <span>Clear</span>
             </Link>
           )}
         </div>
@@ -149,15 +199,15 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
                           {isCancel ? 'Cancelled' : isPending ? 'Pending' : 'Out'}
                         </span>
                       </td>
-                      <td style={{ color: '#93C5FD', fontWeight: 600 }}>{r.report_made_by || '—'}</td>
-                      <td style={{ color: '#FCD34D', fontWeight: 600 }}>{r.report_checked_by || '—'}</td>
+                      <td style={{ color: '#1E40AF', fontWeight: 600 }}>{r.report_made_by || '—'}</td>
+                      <td style={{ color: '#B45309', fontWeight: 600 }}>{r.report_checked_by || '—'}</td>
                       <td>
-                        <span style={{ color: r.billing === 'Yes' ? '#34D399' : '#94A3B8', fontWeight: 600 }}>
+                        <span style={{ color: r.billing === 'Yes' ? '#059669' : '#64748B', fontWeight: 600 }}>
                           {r.billing}
                         </span>
                       </td>
                       <td>{r.final_payment_mode}</td>
-                      <td style={{ fontWeight: 700, color: '#34D399' }}>
+                      <td style={{ fontWeight: 700, color: '#059669' }}>
                         {r.final_payment_amount > 0 ? `₹${Number(r.final_payment_amount).toLocaleString('en-IN')}` : 'Credit'}
                       </td>
                       <td>{r.report_collector_name || '—'}</td>
@@ -186,15 +236,17 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
           <div className="pagination-group">
             {page > 1 && (
               <Link href={`/dashboard/out-entries?page=${page - 1}&q=${query}&status=${statusFilter}`} className="btn-page">
-                ← Previous
+                <ChevronLeft size={14} />
+                <span>Previous</span>
               </Link>
             )}
-            <span style={{ padding: '6px 12px', color: '#94A3B8' }}>
+            <span style={{ padding: '6px 12px', color: 'var(--color-text-secondary)', fontWeight: 600 }}>
               Page {page} of {totalPages || 1}
             </span>
             {page < totalPages && (
               <Link href={`/dashboard/out-entries?page=${page + 1}&q=${query}&status=${statusFilter}`} className="btn-page">
-                Next →
+                <span>Next</span>
+                <ChevronRight size={14} />
               </Link>
             )}
           </div>

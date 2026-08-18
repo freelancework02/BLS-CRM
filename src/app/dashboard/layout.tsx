@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getCurrentEmployee } from '@/lib/auth'
-import Sidebar from '@/components/Sidebar'
-import Topbar from '@/components/Topbar'
+import DashboardLayoutClient from '@/components/DashboardLayoutClient'
 import './layout.css'
 
 const ROLE_LABELS: Record<string, string> = {
@@ -24,18 +23,20 @@ export default async function DashboardLayout({
 
   const displayName = employee.full_name || employee.username || 'Staff'
   const displayRole = ROLE_LABELS[employee.primary_role] || employee.primary_role || 'Staff'
+  const teamName = employee.teams?.[0]?.name || (employee.primary_role === 'PROJECT_MANAGER' || employee.primary_role === 'ADVOCATE' ? 'Defenders' : null)
+  const teamCode = employee.teams?.[0]?.code || (teamName === 'Defenders' ? 'DEF' : null)
 
   return (
-    <div className="app-layout">
-      <Sidebar />
-      <Topbar
-        userEmail={employee.email}
-        userName={displayName}
-        userRole={displayRole}
-      />
-      <main className="app-main" id="main-content" tabIndex={-1}>
-        <div className="app-main-inner">{children}</div>
-      </main>
-    </div>
+    <DashboardLayoutClient
+      userEmail={employee.email || 'user@bls.com'}
+      userName={displayName}
+      userRole={displayRole}
+      primaryRole={employee.primary_role}
+      workspace={employee.workspace}
+      teamName={teamName}
+      teamCode={teamCode}
+    >
+      {children}
+    </DashboardLayoutClient>
   )
 }

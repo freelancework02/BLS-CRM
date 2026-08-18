@@ -1,8 +1,21 @@
 'use client'
 
-import { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import {
+  FolderDown,
+  User,
+  Landmark,
+  Scale,
+  CreditCard,
+  CheckCircle2,
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Plus,
+  Send
+} from 'lucide-react'
 import {
   STAFF_LIST,
   TEAMS_LIST,
@@ -41,6 +54,23 @@ export default function NewInEntryPage() {
   const [advanceAmount, setAdvanceAmount] = useState<number | string>('')
   const [payeeBank, setPayeeBank] = useState('Bank of India')
   const [chequeNumber, setChequeNumber] = useState('')
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('bls_session')
+      if (stored) {
+        const u = JSON.parse(stored)
+        if (u.full_name) {
+          setEntryMaker(u.full_name)
+        }
+        if (u.primary_role === 'ADVOCATE' && u.full_name) {
+          setAllotedTo(u.full_name)
+        }
+      }
+    } catch {
+      // fallback
+    }
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -94,7 +124,10 @@ export default function NewInEntryPage() {
     <div className="form-page-container">
       {/* Header Box */}
       <div className="form-header-box">
-        <div className="form-badge-pill">📥 In Register Entry Form</div>
+        <div className="form-badge-pill">
+          <FolderDown size={14} />
+          <span>In Register Entry Form</span>
+        </div>
         <h1 className="form-main-title">New Inward Case Registration</h1>
         <p className="form-subtitle-desc">
           Official digital intake form for legal title search files, vetting, audits, and notices.
@@ -106,16 +139,18 @@ export default function NewInEntryPage() {
       {createdCode && (
         <div className="success-banner">
           <div className="success-banner-text">
-            <span style={{ fontSize: '14px', fontWeight: 700, color: '#FFFFFF' }}>
-              🎉 Case Inward Entry Successfully Registered!
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: 700, color: '#FFFFFF' }}>
+              <CheckCircle2 size={18} style={{ color: '#34D399' }} />
+              <span>Case Inward Entry Successfully Registered!</span>
+            </div>
             <span>
               Generated Unique Code: <span className="success-code-highlight">{createdCode}</span>
             </span>
           </div>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             <Link href={`/dashboard/combined?code=${createdCode}`} className="btn-submit-form" style={{ padding: '8px 16px', fontSize: '12px' }}>
-              View Case in Master →
+              <span>View Case in Master</span>
+              <ArrowRight size={14} />
             </Link>
             <button
               onClick={() => {
@@ -128,15 +163,17 @@ export default function NewInEntryPage() {
               className="btn-cancel-form"
               style={{ background: 'rgba(255,255,255,0.08)' }}
             >
-              + Submit Another
+              <Plus size={14} />
+              <span>Submit Another</span>
             </button>
           </div>
         </div>
       )}
 
       {errorMessage && (
-        <div style={{ padding: '14px 20px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '12px', color: '#FCA5A5', marginBottom: '20px' }}>
-          ⚠️ {errorMessage}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 20px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '12px', color: '#FCA5A5', marginBottom: '20px' }}>
+          <AlertCircle size={18} style={{ color: '#EF4444', flexShrink: 0 }} />
+          <span>{errorMessage}</span>
         </div>
       )}
 
@@ -144,7 +181,8 @@ export default function NewInEntryPage() {
         {/* Section 1: Entry Maker & Team */}
         <div className="form-section-card">
           <h2 className="section-title">
-            <span>👤</span> 1. Entry Maker & Operational Unit
+            <User size={18} />
+            <span>1. Entry Maker & Operational Unit</span>
           </h2>
 
           <div className="form-grid-2">
@@ -191,7 +229,8 @@ export default function NewInEntryPage() {
         {/* Section 2: Bank, Branch & Contact Details */}
         <div className="form-section-card">
           <h2 className="section-title">
-            <span>🏦</span> 2. Financial Client & Sourcing Information
+            <Landmark size={18} />
+            <span>2. Financial Client & Sourcing Information</span>
           </h2>
 
           <div className="form-grid-2">
@@ -261,7 +300,8 @@ export default function NewInEntryPage() {
         {/* Section 3: Borrower & Case Details */}
         <div className="form-section-card">
           <h2 className="section-title">
-            <span>⚖️</span> 3. Borrower & Case Classification
+            <Scale size={18} />
+            <span>3. Borrower & Case Classification</span>
           </h2>
 
           <div className="form-grid-2">
@@ -365,7 +405,8 @@ export default function NewInEntryPage() {
         {/* Section 4: Fees & Advance Payment */}
         <div className="form-section-card">
           <h2 className="section-title">
-            <span>💰</span> 4. Billing, Fees & Advance Payment
+            <CreditCard size={18} />
+            <span>4. Billing, Fees & Advance Payment</span>
           </h2>
 
           <div className="form-grid-2">
@@ -471,10 +512,18 @@ export default function NewInEntryPage() {
         {/* Submit Actions Bar */}
         <div className="form-actions-bar">
           <Link href="/dashboard/in-entries" className="btn-cancel-form">
-            ← Cancel & Back to List
+            <ArrowLeft size={15} />
+            <span>Cancel & Back to List</span>
           </Link>
           <button type="submit" disabled={submitting} className="btn-submit-form">
-            {submitting ? 'Registering Entry...' : '📥 Submit Inward Case Entry'}
+            {submitting ? (
+              <span>Registering Entry...</span>
+            ) : (
+              <>
+                <FolderDown size={16} />
+                <span>Submit Inward Case Entry</span>
+              </>
+            )}
           </button>
         </div>
       </form>

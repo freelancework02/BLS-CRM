@@ -1,5 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import {
+  Landmark,
+  ArrowRight,
+  CheckCircle2,
+  Building2
+} from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import '@/components/DataTable.css'
 
@@ -40,7 +46,10 @@ export default async function BankAnalyticsPage() {
       {/* Header */}
       <div className="data-page-header">
         <div>
-          <p className="data-page-tag">🏦 Financial Institutions</p>
+          <div className="data-page-tag">
+            <Landmark size={14} />
+            <span>Financial Institutions</span>
+          </div>
           <h1 className="data-page-title">Bank & NBFC Analytics</h1>
           <p className="data-page-desc">
             Complete directory of all 66 partner financial institutions with inquiry counts and billing.
@@ -69,23 +78,31 @@ export default async function BankAnalyticsPage() {
                   const stats = bankSummary[b.name] || { count: 0, revenue: 0 }
                   return (
                     <tr key={b.id}>
-                      <td style={{ color: '#64748B' }}>{idx + 1}</td>
-                      <td style={{ fontWeight: 700, color: '#FFFFFF' }}>{b.name}</td>
+                      <td style={{ color: '#64748B', fontFamily: 'var(--font-mono)' }}>{idx + 1}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{b.name}</td>
                       <td>
                         <span className="team-pill team-defenders">{b.bank_type || 'BANK'}</span>
                       </td>
                       <td style={{ fontWeight: 600 }}>
                         {stats.count > 0 ? `${stats.count.toLocaleString()} cases` : '—'}
                       </td>
-                      <td style={{ fontWeight: 700, color: '#34D399' }}>
+                      <td style={{ fontWeight: 700, color: '#059669' }}>
                         {stats.revenue > 0 ? `₹${stats.revenue.toLocaleString('en-IN')}` : '—'}
                       </td>
                       <td>
-                        <span className="status-badge out">Active Partner</span>
+                        <span className="status-badge out">
+                          <CheckCircle2 size={12} />
+                          <span>Active Partner</span>
+                        </span>
                       </td>
                       <td>
-                        <Link href={`/dashboard/in-entries?bank=${encodeURIComponent(b.name)}`} className="btn-page" style={{ fontSize: '11px', padding: '4px 10px' }}>
-                          View Cases →
+                        <Link
+                          href={`/dashboard/in-entries?bank=${encodeURIComponent(b.name)}`}
+                          className="btn-page"
+                          style={{ fontSize: '11.5px', padding: '4px 10px' }}
+                        >
+                          <span>View Cases</span>
+                          <ArrowRight size={12} />
                         </Link>
                       </td>
                     </tr>

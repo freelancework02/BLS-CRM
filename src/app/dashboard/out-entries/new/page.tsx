@@ -1,7 +1,20 @@
 'use client'
 
-import { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
+import {
+  FolderUp,
+  Tag,
+  Scale,
+  PackageCheck,
+  CreditCard,
+  CheckCircle2,
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Plus,
+  Send
+} from 'lucide-react'
 import {
   STAFF_LIST,
   TEAMS_LIST,
@@ -34,6 +47,23 @@ export default function NewOutEntryPage() {
   const [bankAccount, setBankAccount] = useState('Bank of India')
   const [paymentAmount, setPaymentAmount] = useState<number | string>('')
   const [remark, setRemark] = useState('')
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('bls_session')
+      if (stored) {
+        const u = JSON.parse(stored)
+        if (u.full_name) {
+          setEntryMaker(u.full_name)
+        }
+        if (u.primary_role === 'ADVOCATE' && u.full_name) {
+          setReportMadeBy(u.full_name)
+        }
+      }
+    } catch {
+      // fallback
+    }
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -84,7 +114,8 @@ export default function NewOutEntryPage() {
       {/* Header */}
       <div className="form-header-box">
         <div className="form-badge-pill" style={{ color: '#F87171', borderColor: 'rgba(239, 68, 68, 0.3)', background: 'rgba(239, 68, 68, 0.12)' }}>
-          📤 Out Register Entry Form
+          <FolderUp size={14} />
+          <span>Out Register Entry Form</span>
         </div>
         <h1 className="form-main-title">New Outward Dispatch & Quality Review</h1>
         <p className="form-subtitle-desc">
@@ -96,16 +127,18 @@ export default function NewOutEntryPage() {
       {successCode && (
         <div className="success-banner">
           <div className="success-banner-text">
-            <span style={{ fontSize: '14px', fontWeight: 700, color: '#FFFFFF' }}>
-              🎉 Outward Report Successfully Dispatched & Logged!
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: 700, color: '#FFFFFF' }}>
+              <CheckCircle2 size={18} style={{ color: '#34D399' }} />
+              <span>Outward Report Successfully Dispatched & Logged!</span>
+            </div>
             <span>
               Case Code: <span className="success-code-highlight">{successCode}</span> | Status: <strong style={{ color: '#34D399' }}>{status}</strong>
             </span>
           </div>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
             <Link href={`/dashboard/combined?code=${successCode}`} className="btn-submit-form" style={{ padding: '8px 16px', fontSize: '12px' }}>
-              View 360° Lifecycle →
+              <span>View 360° Lifecycle</span>
+              <ArrowRight size={14} />
             </Link>
             <button
               onClick={() => {
@@ -119,15 +152,17 @@ export default function NewOutEntryPage() {
               className="btn-cancel-form"
               style={{ background: 'rgba(255,255,255,0.08)' }}
             >
-              + Dispatch Another
+              <Plus size={14} />
+              <span>Dispatch Another</span>
             </button>
           </div>
         </div>
       )}
 
       {errorMessage && (
-        <div style={{ padding: '14px 20px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '12px', color: '#FCA5A5', marginBottom: '20px' }}>
-          ⚠️ {errorMessage}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 20px', background: 'rgba(239, 68, 68, 0.15)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: '12px', color: '#FCA5A5', marginBottom: '20px' }}>
+          <AlertCircle size={18} style={{ color: '#EF4444', flexShrink: 0 }} />
+          <span>{errorMessage}</span>
         </div>
       )}
 
@@ -135,7 +170,8 @@ export default function NewOutEntryPage() {
         {/* Section 1: Unique Code & Team */}
         <div className="form-section-card">
           <h2 className="section-title">
-            <span>🔖</span> 1. Case Identifier & Operational Unit
+            <Tag size={18} />
+            <span>1. Case Identifier & Operational Unit</span>
           </h2>
 
           <div className="form-grid-3">
@@ -149,7 +185,7 @@ export default function NewOutEntryPage() {
                 placeholder="e.g. DEF-260813-4158"
                 value={uniqueCode}
                 onChange={(e) => setUniqueCode(e.target.value)}
-                style={{ fontFamily: 'monospace', textTransform: 'uppercase', fontWeight: 700 }}
+                style={{ fontFamily: 'var(--font-mono)', textTransform: 'uppercase', fontWeight: 700 }}
                 required
               />
               <span className="form-helper">Unique code from Inward register</span>
@@ -196,7 +232,8 @@ export default function NewOutEntryPage() {
         {/* Section 2: Advocate Quality Check & Review */}
         <div className="form-section-card">
           <h2 className="section-title">
-            <span>⚖️</span> 2. Advocate Authorship & Review Check
+            <Scale size={18} />
+            <span>2. Advocate Authorship & Review Check</span>
           </h2>
 
           <div className="form-grid-3">
@@ -261,7 +298,8 @@ export default function NewOutEntryPage() {
         {/* Section 3: Status, Collection & Billing */}
         <div className="form-section-card">
           <h2 className="section-title">
-            <span>📦</span> 3. Dispatch Status & Handover Details
+            <PackageCheck size={18} />
+            <span>3. Dispatch Status & Handover Details</span>
           </h2>
 
           <div className="form-grid-3">
@@ -310,7 +348,8 @@ export default function NewOutEntryPage() {
         {/* Section 4: Billing & Final Payment */}
         <div className="form-section-card">
           <h2 className="section-title">
-            <span>💰</span> 4. Final Settlement & Payment
+            <CreditCard size={18} />
+            <span>4. Final Settlement & Payment</span>
           </h2>
 
           <div className="form-grid-2">
@@ -406,10 +445,18 @@ export default function NewOutEntryPage() {
         {/* Submit Actions Bar */}
         <div className="form-actions-bar">
           <Link href="/dashboard/out-entries" className="btn-cancel-form">
-            ← Cancel & Back to Dispatches
+            <ArrowLeft size={15} />
+            <span>Cancel & Back to Dispatches</span>
           </Link>
           <button type="submit" disabled={submitting} className="btn-submit-form">
-            {submitting ? 'Submitting Dispatch...' : '📤 Submit Outward Dispatch'}
+            {submitting ? (
+              <span>Submitting Dispatch...</span>
+            ) : (
+              <>
+                <Send size={16} />
+                <span>Submit Outward Dispatch</span>
+              </>
+            )}
           </button>
         </div>
       </form>

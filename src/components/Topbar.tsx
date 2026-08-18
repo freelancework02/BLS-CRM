@@ -1,17 +1,41 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClient } from '@/lib/supabase/client'
+import {
+  Menu,
+  Search,
+  Clock,
+  Bell,
+  Calendar,
+  ChevronDown,
+  User,
+  Settings,
+  HelpCircle,
+  LogOut,
+  ShieldCheck
+} from 'lucide-react'
 import './Topbar.css'
 
 interface TopbarProps {
   userEmail?: string
-  userName?:  string
-  userRole?:  string    // resolved from employee_roles + roles tables
+  userName?: string
+  userRole?: string
+  primaryRole?: string
+  workspace?: string
+  teamName?: string | null
+  onToggleSidebar?: () => void
 }
 
-export default function Topbar({ userEmail = 'admin@blslegal.com', userName = 'Legal Admin', userRole = 'Administrator' }: TopbarProps) {
+export default function Topbar({
+  userEmail = 'admin@bls.com',
+  userName = 'BLS Admin',
+  userRole = 'Super Admin',
+  primaryRole = 'SUPERADMIN',
+  workspace = 'SUPERADMIN',
+  teamName,
+  onToggleSidebar,
+}: TopbarProps) {
   const router = useRouter()
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [currentTime, setCurrentTime] = useState('')
@@ -24,14 +48,14 @@ export default function Topbar({ userEmail = 'admin@blslegal.com', userName = 'L
       setCurrentTime(
         now.toLocaleDateString('en-IN', {
           weekday: 'short', day: 'numeric', month: 'short'
-        }) + '  ' +
+        }) + ' • ' +
         now.toLocaleTimeString('en-IN', {
           hour: '2-digit', minute: '2-digit', hour12: true
         })
       )
     }
     updateTime()
-    const interval = setInterval(updateTime, 60000)
+    const interval = setInterval(updateTime, 1000)
     return () => clearInterval(interval)
   }, [])
 
@@ -61,16 +85,27 @@ export default function Topbar({ userEmail = 'admin@blslegal.com', userName = 'L
 
   return (
     <header className="topbar" role="banner">
-      {/* Search */}
+      {/* Mobile Hamburger Trigger */}
+      <button
+        type="button"
+        className="topbar-hamburger-btn"
+        onClick={onToggleSidebar}
+        aria-label="Open mobile navigation menu"
+        id="mobile-nav-toggle"
+      >
+        <Menu size={20} />
+      </button>
+
+      {/* Global Search */}
       <div className="topbar-search">
         <div className="topbar-search-wrapper">
-          <span className="topbar-search-icon" aria-hidden="true">🔍</span>
+          <Search size={16} className="topbar-search-icon" />
           <input
             id="topbar-search"
             type="search"
             className="topbar-search-input"
-            placeholder="Search cases, clients, documents..."
-            aria-label="Search"
+            placeholder="Search cases, borrowers, documents, advocates..."
+            aria-label="Search cases and documents"
           />
           <span className="topbar-search-shortcut" aria-hidden="true">⌘K</span>
         </div>
@@ -78,56 +113,55 @@ export default function Topbar({ userEmail = 'admin@blslegal.com', userName = 'L
 
       <div className="topbar-spacer" aria-hidden="true" />
 
-      {/* Right actions */}
+      {/* Right Actions */}
       <div className="topbar-actions">
-        {/* Date/Time */}
+        {/* Live Date & Time Chip */}
         <div className="topbar-datetime" aria-label="Current date and time">
-          <span className="topbar-datetime-icon" aria-hidden="true">🕐</span>
-          <span>{currentTime}</span>
+          <Clock size={14} className="topbar-datetime-icon" />
+          <span className="topbar-datetime-text">{currentTime}</span>
         </div>
 
         <div className="topbar-divider" aria-hidden="true" />
 
-        {/* Notifications */}
+        {/* Notifications Button */}
         <button
           id="notification-btn"
           className="topbar-icon-btn"
-          aria-label="Notifications (3 unread)"
-          title="Notifications"
+          aria-label="View notifications"
+          title="Notifications (3 updates)"
         >
-          🔔
+          <Bell size={18} />
           <span className="topbar-badge" aria-hidden="true" />
         </button>
 
-        {/* Calendar quick */}
+        {/* Calendar Quick Action */}
         <button
           id="topbar-calendar-btn"
           className="topbar-icon-btn"
-          aria-label="Open calendar"
-          title="Calendar"
+          aria-label="Open court calendar"
+          title="Court Calendar"
         >
-          📅
+          <Calendar size={18} />
         </button>
 
         <div className="topbar-divider" aria-hidden="true" />
 
-        {/* User menu */}
-        <div className="topbar-user" ref={dropdownRef}>
+        {/* User Profile Dropdown */}
+        <div className="topbar-user-menu-wrapper" ref={dropdownRef}>
           <button
             id="topbar-user-menu-btn"
-            className="topbar-user"
-            style={{ background: 'none', border: 'none', padding: 0, display: 'contents' }}
+            className="topbar-user-btn"
             onClick={() => setDropdownOpen(!dropdownOpen)}
             aria-haspopup="menu"
             aria-expanded={dropdownOpen}
-            aria-label="User menu"
+            aria-label="User account options"
           >
             <div className="topbar-user-avatar" aria-hidden="true">{initials}</div>
             <div className="topbar-user-info">
               <span className="topbar-user-name">{userName}</span>
               <span className="topbar-user-role">{userRole}</span>
             </div>
-            <span className="topbar-user-chevron" aria-hidden="true">▾</span>
+            <ChevronDown size={15} className={`topbar-chevron ${dropdownOpen ? 'rotated' : ''}`} />
           </button>
 
           {dropdownOpen && (
@@ -135,35 +169,41 @@ export default function Topbar({ userEmail = 'admin@blslegal.com', userName = 'L
               <div className="dropdown-header">
                 <div className="dropdown-user-name">{userName}</div>
                 <div className="dropdown-user-email">{userEmail}</div>
+                <div className="dropdown-role-tag">
+                  <ShieldCheck size={12} />
+                  <span>{userRole}</span>
+                </div>
               </div>
 
-              <button
-                id="dropdown-profile"
-                className="dropdown-item"
-                role="menuitem"
-                onClick={() => setDropdownOpen(false)}
-              >
-                <span className="dropdown-item-icon" aria-hidden="true">👤</span>
-                My Profile
-              </button>
-              <button
-                id="dropdown-settings"
-                className="dropdown-item"
-                role="menuitem"
-                onClick={() => setDropdownOpen(false)}
-              >
-                <span className="dropdown-item-icon" aria-hidden="true">⚙️</span>
-                Settings
-              </button>
-              <button
-                id="dropdown-help"
-                className="dropdown-item"
-                role="menuitem"
-                onClick={() => setDropdownOpen(false)}
-              >
-                <span className="dropdown-item-icon" aria-hidden="true">❓</span>
-                Help & Support
-              </button>
+              <div className="dropdown-menu-items">
+                <button
+                  id="dropdown-profile"
+                  className="dropdown-item"
+                  role="menuitem"
+                  onClick={() => setDropdownOpen(false)}
+                >
+                  <User size={16} className="dropdown-item-icon" />
+                  <span>My Profile</span>
+                </button>
+                <button
+                  id="dropdown-settings"
+                  className="dropdown-item"
+                  role="menuitem"
+                  onClick={() => setDropdownOpen(false)}
+                >
+                  <Settings size={16} className="dropdown-item-icon" />
+                  <span>System Settings</span>
+                </button>
+                <button
+                  id="dropdown-help"
+                  className="dropdown-item"
+                  role="menuitem"
+                  onClick={() => setDropdownOpen(false)}
+                >
+                  <HelpCircle size={16} className="dropdown-item-icon" />
+                  <span>Help & Documentation</span>
+                </button>
+              </div>
 
               <div className="dropdown-divider" role="separator" />
 
@@ -173,8 +213,8 @@ export default function Topbar({ userEmail = 'admin@blslegal.com', userName = 'L
                 role="menuitem"
                 onClick={handleSignOut}
               >
-                <span className="dropdown-item-icon" aria-hidden="true">🚪</span>
-                Sign Out
+                <LogOut size={16} className="dropdown-item-icon" />
+                <span>Sign Out</span>
               </button>
             </div>
           )}
