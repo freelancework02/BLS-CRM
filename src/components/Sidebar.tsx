@@ -143,8 +143,8 @@ export default function Sidebar({
         {
           title: 'Defenders Master Data',
           items: [
-            { label: 'In Entries (DEF)', icon: FolderDown, href: '/dashboard/in-entries', badge: '2.8K', badgeType: 'default' },
-            { label: 'Out Entries (DEF)', icon: FolderUp, href: '/dashboard/out-entries', badge: '2.6K', badgeType: 'default' },
+            { label: 'In Entries (DEF)', icon: FolderDown, href: '/dashboard/in-entries', badge: '2.0K', badgeType: 'default' },
+            { label: 'Out Entries (DEF)', icon: FolderUp, href: '/dashboard/out-entries', badge: '1.6K', badgeType: 'default' },
             { label: 'Combined Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
           ],
         },

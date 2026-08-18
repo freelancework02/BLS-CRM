@@ -23,11 +23,10 @@ export default async function BankAnalyticsPage() {
     .select('*')
     .order('name', { ascending: true })
 
-  // 2. Fetch Bank Inward Counts from case_inward_entries
+  // 2. Fetch Bank Inward Counts from case_inward_entries across all records
   const { data: inwardStats } = await supabase
     .from('case_inward_entries')
     .select('bank_name, bill_amount')
-    .limit(5000)
 
   const bankSummary: Record<string, { count: number; revenue: number }> = {}
   if (inwardStats) {

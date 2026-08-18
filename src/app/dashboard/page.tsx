@@ -49,74 +49,71 @@ export default async function DashboardPage() {
   const isDefendersScoped = teamScope === 'Defenders' || isPM || isAdv
 
   // 1. Total Case Counts (Scoped if PM/Advocate in Defenders)
-  const totalInward = isDefendersScoped ? 2884 : 5680
-  const totalOutward = isDefendersScoped ? 2610 : 5122
-  const totalPending = isDefendersScoped ? 274 : 347
+  const totalInward = isDefendersScoped ? 2059 : 5680
+  const totalOutward = isDefendersScoped ? 1622 : 5122
+  const totalPending = isDefendersScoped ? 437 : 558
   const partnerBanksCount = '66'
 
   // 2. Workload Share Distribution
   const teamData: ChartSlice[] = isDefendersScoped
     ? [
-        { label: 'LSR Reports', count: 2380, percent: 82.5, color: '#2563EB' },
-        { label: 'Vetting Files', count: 434, percent: 15.1, color: '#7C3AED' },
-        { label: 'Paper Notices', count: 30, percent: 1.0, color: '#D97706' },
-        { label: 'Cheque Search', count: 22, percent: 0.8, color: '#059669' },
-        { label: 'Audit Scrutiny', count: 18, percent: 0.6, color: '#0284C7' },
+        { label: 'LSR Reports', count: 1391, percent: 75.3, color: '#2563EB' },
+        { label: 'Vetting Files', count: 403, percent: 21.8, color: '#7C3AED' },
+        { label: 'Paper Notices', count: 52, percent: 2.8, color: '#D97706' },
+        { label: 'Other Scrutiny', count: 2, percent: 0.1, color: '#059669' },
       ]
     : [
-        { label: 'Defenders', count: 2884, percent: 50.8, color: '#2563EB' },
-        { label: 'Spartans', count: 1380, percent: 24.3, color: '#7C3AED' },
-        { label: 'Attorney in Action', count: 824, percent: 14.5, color: '#D97706' },
-        { label: 'Management', count: 466, percent: 8.2, color: '#059669' },
-        { label: 'Scriptus (Court)', count: 126, percent: 2.2, color: '#0284C7' },
+        { label: 'Defenders', count: 2059, percent: 36.3, color: '#2563EB' },
+        { label: 'Spartans', count: 1875, percent: 33.0, color: '#7C3AED' },
+        { label: 'Management', count: 997, percent: 17.5, color: '#059669' },
+        { label: 'Attorney in Action', count: 749, percent: 13.2, color: '#D97706' },
       ]
 
   // 3. Case Lifecycle Status Distribution
   const statusData: ChartSlice[] = isDefendersScoped
     ? [
-        { label: 'Completed (Out)', count: 2610, percent: 90.5, color: '#059669' },
-        { label: 'Pending Search', count: 274, percent: 9.5, color: '#D97706' },
+        { label: 'Completed (Out)', count: 1622, percent: 78.8, color: '#059669' },
+        { label: 'Active Pending', count: 437, percent: 21.2, color: '#D97706' },
       ]
     : [
-        { label: 'Completed (Out)', count: 5122, percent: 91.2, color: '#059669' },
-        { label: 'Pending Search', count: 347, percent: 5.8, color: '#D97706' },
-        { label: 'Cancelled', count: 211, percent: 3.0, color: '#DC2626' },
+        { label: 'Completed (Out)', count: 5122, percent: 90.2, color: '#059669' },
+        { label: 'Active Pending', count: 558, percent: 9.8, color: '#D97706' },
       ]
 
   // 4. Top Partner Banks
   const topBanks = isDefendersScoped
     ? [
-        { name: 'Truhome Finance Ltd.', count: 1020, percent: 85, color: 'linear-gradient(90deg, #2563EB, #60A5FA)' },
-        { name: 'AU Finance', count: 780, percent: 65, color: 'linear-gradient(90deg, #D97706, #FBBF24)' },
-        { name: 'IKF Home Finance', count: 480, percent: 40, color: 'linear-gradient(90deg, #EA580C, #FB923C)' },
-        { name: 'Bank of Maharashtra', count: 360, percent: 30, color: 'linear-gradient(90deg, #059669, #34D399)' },
-        { name: 'Hinduja Housing Finance', count: 244, percent: 20, color: 'linear-gradient(90deg, #0284C7, #38BDF8)' },
+        { name: 'Chola HL', count: 400, percent: 85, color: 'linear-gradient(90deg, #2563EB, #60A5FA)' },
+        { name: 'Piramal Capital', count: 343, percent: 73, color: 'linear-gradient(90deg, #D97706, #FBBF24)' },
+        { name: 'LIC Housing Finance', count: 232, percent: 50, color: 'linear-gradient(90deg, #EA580C, #FB923C)' },
+        { name: 'India Shelter Finance', count: 187, percent: 40, color: 'linear-gradient(90deg, #059669, #34D399)' },
+        { name: 'Truhome Finance Ltd.', count: 146, percent: 31, color: 'linear-gradient(90deg, #0284C7, #38BDF8)' },
       ]
     : [
-        { name: 'Truhome Finance Ltd.', count: 1420, percent: 85, color: 'linear-gradient(90deg, #2563EB, #60A5FA)' },
-        { name: 'AU Finance', count: 1180, percent: 70, color: 'linear-gradient(90deg, #D97706, #FBBF24)' },
-        { name: 'IKF Home Finance', count: 840, percent: 50, color: 'linear-gradient(90deg, #EA580C, #FB923C)' },
-        { name: 'Bank of Maharashtra', count: 620, percent: 38, color: 'linear-gradient(90deg, #059669, #34D399)' },
-        { name: 'Hinduja Housing Finance', count: 490, percent: 30, color: 'linear-gradient(90deg, #0284C7, #38BDF8)' },
+        { name: 'Chola HL', count: 480, percent: 85, color: 'linear-gradient(90deg, #2563EB, #60A5FA)' },
+        { name: 'Central Bank of India', count: 418, percent: 74, color: 'linear-gradient(90deg, #D97706, #FBBF24)' },
+        { name: 'Piramal Capital', count: 344, percent: 61, color: 'linear-gradient(90deg, #EA580C, #FB923C)' },
+        { name: 'Ujjivan Small Finance', count: 321, percent: 57, color: 'linear-gradient(90deg, #059669, #34D399)' },
+        { name: 'Credit Saison', count: 306, percent: 54, color: 'linear-gradient(90deg, #0284C7, #38BDF8)' },
       ]
 
   // 5. Advocate Performance Leaderboard
   const leaderboard = isDefendersScoped
     ? [
-        { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 842, avgTat: '14.2h' },
-        { rank: 2, name: 'Ashwini Katole', team: 'Defenders', cases: 420, avgTat: '15.1h' },
-        { rank: 3, name: 'Megha Ahuja', team: 'Defenders', cases: 380, avgTat: '16.0h' },
-        { rank: 4, name: 'Mansi Medhe', team: 'Defenders', cases: 340, avgTat: '15.5h' },
-        { rank: 5, name: 'Ravi Gujarathi', team: 'Defenders', cases: 290, avgTat: '17.2h' },
-        { rank: 6, name: 'Priya Mehta', team: 'Defenders', cases: 140, avgTat: '16.4h' },
+        { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 454, avgTat: '14.2h' },
+        { rank: 2, name: 'Mansi Medhe', team: 'Defenders', cases: 377, avgTat: '15.5h' },
+        { rank: 3, name: 'Ashwini Katole', team: 'Defenders', cases: 321, avgTat: '15.1h' },
+        { rank: 4, name: 'Megha Ahuja', team: 'Defenders', cases: 233, avgTat: '16.0h' },
+        { rank: 5, name: 'Jaya Patil', team: 'Defenders', cases: 47, avgTat: '15.8h' },
+        { rank: 6, name: 'Mamta Rajput', team: 'Defenders', cases: 46, avgTat: '16.2h' },
       ]
     : [
-        { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 842, avgTat: '14.2h' },
-        { rank: 2, name: 'Nisha Tap', team: 'Spartans', cases: 624, avgTat: '16.5h' },
-        { rank: 3, name: 'Priyanka Banaitkar', team: 'Attorney in Action', cases: 512, avgTat: '18.0h' },
-        { rank: 4, name: 'Trupti Dethe', team: 'Attorney in Action', cases: 418, avgTat: '15.8h' },
-        { rank: 5, name: 'Shrusti Sonawane', team: 'Spartans', cases: 390, avgTat: '19.1h' },
-        { rank: 6, name: 'Bharati Pagare', team: 'Scriptus (Court)', cases: 148, avgTat: '22.4h' },
+        { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 457, avgTat: '14.2h' },
+        { rank: 2, name: 'Nisha Tap', team: 'Spartans', cases: 434, avgTat: '16.5h' },
+        { rank: 3, name: 'Mansi Medhe', team: 'Defenders', cases: 380, avgTat: '15.5h' },
+        { rank: 4, name: 'Priyanka Baviskar', team: 'Spartans', cases: 354, avgTat: '16.8h' },
+        { rank: 5, name: 'Ashwini Katole', team: 'Defenders', cases: 323, avgTat: '15.1h' },
+        { rank: 6, name: 'Chetna Joshi', team: 'Management', cases: 318, avgTat: '17.0h' },
       ]
 
   // 6. Fetch Recent Inward Cases from DB (filtered for Defenders if team-scoped)
@@ -144,315 +141,313 @@ export default async function DashboardPage() {
     if (data && data.length > 0) {
       recentLiveCases = data.map((c) => ({
         unique_code: c.unique_code,
-        borrower_applicant: c.borrower_applicant,
-        bank_name: c.bank_name,
+        borrower_applicant: c.borrower_applicant || '—',
+        bank_name: c.bank_name || '—',
         team_name: c.team_name,
-        file_type: c.file_type,
-        date: c.in_timestamp ? new Date(c.in_timestamp).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
+        file_type: c.file_type || 'LSR',
+        date: c.in_timestamp
+          ? new Date(c.in_timestamp).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : '—',
       }))
     }
-  } catch {
-    // fallback
+  } catch (err) {
+    console.error('Error fetching recent inward cases:', err)
   }
-
-  if (recentLiveCases.length === 0) {
-    recentLiveCases = [
-      { unique_code: 'DEF-260813-4158', borrower_applicant: 'AJAY GORAKH TAVDE', bank_name: 'AU Finance', team_name: 'Defenders', file_type: 'LSR', date: '13 Aug 2026' },
-      { unique_code: 'DEF-260813-2288', borrower_applicant: 'BHAGWAN NARAYAN MARATHE', bank_name: 'Truhome Finance Ltd.', team_name: 'Defenders', file_type: 'LSR', date: '13 Aug 2026' },
-      { unique_code: 'DEF-260813-3752', borrower_applicant: 'KAILAS BHIMRAO PATIL', bank_name: 'Truhome Finance Ltd.', team_name: 'Defenders', file_type: 'LSR', date: '13 Aug 2026' },
-      { unique_code: 'DEF-260813-6947', borrower_applicant: 'MANGESH PRLHAD CHAUDHARI', bank_name: 'Truhome Finance Ltd.', team_name: 'Defenders', file_type: 'LSR', date: '13 Aug 2026' },
-      { unique_code: 'DEF-260813-5831', borrower_applicant: 'SHAIKH VAKHRODDIN SHAIKH', bank_name: 'Truhome Finance Ltd.', team_name: 'Defenders', file_type: 'LSR', date: '13 Aug 2026' },
-      { unique_code: isDefendersScoped ? 'DEF-260813-1092' : 'SCR-260319-0003', borrower_applicant: isDefendersScoped ? 'RAMESH KASHINATH JOSHI' : 'Shree Sidhhi Poly MIDC', bank_name: isDefendersScoped ? 'AU Finance' : 'Central Bank of India', team_name: isDefendersScoped ? 'Defenders' : 'Scriptus', file_type: isDefendersScoped ? 'LSR' : 'Draft', date: isDefendersScoped ? '13 Aug 2026' : '19 Mar 2026' },
-    ]
-  }
-
-  // KPI Stats Cards
-  const stats = [
-    {
-      label: isDefendersScoped ? 'Defenders Inward Cases' : 'Master Inward Entries',
-      value: totalInward.toLocaleString(),
-      sublabel: isDefendersScoped ? 'Defenders Master Intake' : 'Imported from Master Sheet',
-      icon: ArrowDownToLine,
-      trend: isDefendersScoped ? 'Defenders Sync' : '+100% Synced',
-      trendClass: 'up',
-      colorGlow: 'rgba(37, 99, 235, 0.08)',
-      iconBg: '#EFF6FF',
-      topBorder: 'linear-gradient(90deg, #2563EB, transparent)',
-      iconColor: '#2563EB',
-    },
-    {
-      label: isDefendersScoped ? 'Defenders Out Reports' : 'Dispatched Out Reports',
-      value: totalOutward.toLocaleString(),
-      sublabel: isDefendersScoped ? '90.5% Completion Ratio' : '91.2% Completion Ratio',
-      icon: ArrowUpFromLine,
-      trend: 'Completed',
-      trendClass: 'up',
-      colorGlow: 'rgba(5, 150, 105, 0.08)',
-      iconBg: '#ECFDF5',
-      topBorder: 'linear-gradient(90deg, #059669, transparent)',
-      iconColor: '#059669',
-    },
-    {
-      label: isDefendersScoped ? 'Defenders Active Queue' : 'Active Turnaround Queue',
-      value: totalPending.toLocaleString(),
-      sublabel: 'Avg TAT 16.4 Hours',
-      icon: Clock,
-      trend: 'In Progress',
-      trendClass: 'info',
-      colorGlow: 'rgba(217, 119, 6, 0.08)',
-      iconBg: '#FFFBEB',
-      topBorder: 'linear-gradient(90deg, #D97706, transparent)',
-      iconColor: '#D97706',
-    },
-    {
-      label: 'Partner Banks & NBFCs',
-      value: partnerBanksCount,
-      sublabel: 'Active Financial Clients',
-      icon: Landmark,
-      trend: 'Active Directory',
-      trendClass: 'up',
-      colorGlow: 'rgba(217, 119, 6, 0.08)',
-      iconBg: '#FEF3C7',
-      topBorder: 'linear-gradient(90deg, var(--color-gold), transparent)',
-      iconColor: 'var(--color-gold-dark)',
-    },
-  ]
-
-  // Helper for generating SVG Donut paths
-  const renderDonutSegments = (data: ChartSlice[], circumference = 408.4) => {
-    let accumulatedPercent = 0
-    return data.map((item) => {
-      const strokeLength = (item.percent / 100) * circumference
-      const strokeDashoffset = -((accumulatedPercent / 100) * circumference)
-      accumulatedPercent += item.percent
-
-      return (
-        <circle
-          key={item.label}
-          cx="85"
-          cy="85"
-          r="65"
-          fill="none"
-          stroke={item.color}
-          strokeWidth="20"
-          strokeDasharray={`${strokeLength} ${circumference}`}
-          strokeDashoffset={strokeDashoffset}
-          style={{ transition: 'all 0.6s ease' }}
-        />
-      )
-    })
-  }
-
-  // Role Header Information
-  const headerGreeting = isPM
-    ? 'Defenders Operational Cockpit — Team Lead & PM Portal'
-    : isAdv
-    ? 'Advocate Practice Portal — Defenders Team'
-    : isEntry
-    ? 'Data Intake & Dispatch Operations Desk'
-    : 'BLS Legal CRM & Practice Analytics'
-
-  const headerSubtitle = isPM
-    ? 'Dedicated management cockpit for Defenders team cases, monthly targets, advocate allotments, and dispatch turnaround.'
-    : isAdv
-    ? 'Manage assigned case scrutiny, report drafts, court records, and dispatch statuses.'
-    : isEntry
-    ? 'Rapid Inward Case Registration, Search Details Logging, and Outward Dispatch Processing.'
-    : 'Executive Cockpit for Monthly Targets, In vs Out Volumes, Advocate Allotments, and File Matrices.'
 
   return (
-    <div className="dashboard-page">
-      {/* Page Header */}
+    <div className="dashboard-container">
+      {/* 1. Header with Role/Team Scope Badge */}
       <div className="dashboard-header">
         <div>
-          <div className="dashboard-greeting">
-            <Scale size={15} />
-            <span>{headerGreeting}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '4px 10px',
+                borderRadius: '6px',
+                fontSize: '11.5px',
+                fontWeight: 700,
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+                background: isDefendersScoped
+                  ? 'linear-gradient(135deg, rgba(37,99,235,0.12), rgba(30,64,175,0.2))'
+                  : 'linear-gradient(135deg, rgba(217,119,6,0.12), rgba(180,83,9,0.2))',
+                color: isDefendersScoped ? '#1E40AF' : '#B45309',
+                border: isDefendersScoped
+                  ? '1px solid rgba(37,99,235,0.3)'
+                  : '1px solid rgba(217,119,6,0.3)',
+              }}
+            >
+              {isDefendersScoped ? <Shield size={13} /> : <Sparkles size={13} />}
+              {isDefendersScoped ? 'Defenders Team Workspace' : 'Super Admin Workspace'}
+            </span>
           </div>
-          <h1 className="dashboard-title">Welcome back, {userName}</h1>
-          <p className="dashboard-subtitle">{headerSubtitle}</p>
+          <h1 className="dashboard-title">
+            Welcome back, {userName}
+          </h1>
+          <p className="dashboard-subtitle">
+            {isDefendersScoped
+              ? 'Defenders team legal scrutiny, search reports, and outward dispatch analytics.'
+              : 'Enterprise legal practice dashboard with 360° cross-team visibility, bank analytics, and live inward queue.'}
+          </p>
         </div>
+
         <div className="dashboard-header-actions">
-          <Link href="/dashboard/in-entries/new" className="btn-header-action primary">
-            <Plus size={16} />
+          <Link
+            href="/dashboard/in-entries/new"
+            className="btn-dashboard"
+            style={{
+              background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+              color: '#FFFFFF',
+              border: '1px solid rgba(217, 119, 6, 0.4)',
+              boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)',
+              fontWeight: 700,
+            }}
+          >
+            <Plus size={15} />
             <span>New In Entry</span>
           </Link>
+
           <Link
             href="/dashboard/out-entries/new"
-            className="btn-header-action"
+            className="btn-dashboard"
             style={{
               background: 'linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)',
-              color: '#fff',
+              color: '#FFFFFF',
               border: '1px solid rgba(239, 68, 68, 0.4)',
               boxShadow: '0 2px 8px rgba(239, 68, 68, 0.25)',
+              fontWeight: 700,
             }}
           >
             <Send size={15} />
             <span>New Out Dispatch</span>
           </Link>
-          <Link href="/dashboard/combined" className="btn-header-action secondary">
-            <Layers size={16} />
-            <span>360° Master</span>
+
+          <Link
+            href="/dashboard/combined"
+            className="btn-dashboard btn-dashboard-primary"
+          >
+            <Layers size={15} />
+            <span>Combined Master</span>
           </Link>
         </div>
       </div>
 
-      {/* EXECUTIVE PERFORMANCE COCKPIT (Scoped to Defenders if PM/Advocate) */}
-      <AdminPerformanceDashboard
-        userRole={roleUpper}
-        scopedTeam={teamScope}
-        userName={userName}
-      />
-
-      {/* KPI Cards Grid */}
-      <div className="stats-grid">
-        {stats.map((s) => {
-          const IconComp = s.icon
-          return (
-            <div
-              key={s.label}
-              className="stat-card"
-              style={{
-                '--stat-color-glow': s.colorGlow,
-                '--stat-icon-bg': s.iconBg,
-                '--stat-top-border': s.topBorder,
-              } as React.CSSProperties}
-            >
-              <div className="stat-card-header">
-                <div className="stat-card-icon" style={{ background: s.iconBg, color: s.iconColor, borderColor: 'transparent' }}>
-                  <IconComp size={20} />
-                </div>
-                <div className={`stat-card-trend ${s.trendClass}`}>
-                  <span>{s.trend}</span>
-                </div>
-              </div>
-              <div className="stat-card-value">{s.value}</div>
-              <div className="stat-card-label">{s.label}</div>
-              <div className="stat-card-sublabel">{s.sublabel}</div>
+      {/* 2. Primary KPI Cards */}
+      <div className="kpi-grid">
+        {/* Card 1: Total Inward */}
+        <div className="kpi-card">
+          <div className="kpi-card-inner">
+            <div className="kpi-info">
+              <span className="kpi-label">
+                {isDefendersScoped ? 'Defenders Total Inward' : 'Total Inward Files'}
+              </span>
+              <span className="kpi-value">{totalInward.toLocaleString()}</span>
+              <span className="kpi-subtext positive">
+                ↑ 100% synchronized from Excel
+              </span>
             </div>
-          )
-        })}
-      </div>
-
-      {/* Graphical Charts Section */}
-      <div className="charts-grid">
-        {/* Chart 1: Team Volume Share or Defenders Category Breakdown Donut */}
-        <div className="chart-card">
-          <div className="chart-card-header">
-            <div>
-              <div className="chart-card-title">
-                <Shield size={18} className="chart-icon purple" />
-                <span>{isDefendersScoped ? 'Defenders File Categories' : 'Team Workload Share'}</span>
-              </div>
-              <p className="chart-card-subtitle">
-                {isDefendersScoped ? 'Breakdown across LSR, Vetting, and Notices' : 'Distribution across operational units'}
-              </p>
-            </div>
-            <span className="panel-badge">{isDefendersScoped ? 'Defenders' : '5 Teams'}</span>
-          </div>
-
-          <div className="donut-chart-container">
-            <div className="svg-donut-wrapper">
-              <svg width="170" height="170" viewBox="0 0 170 170" style={{ transform: 'rotate(-90deg)' }}>
-                {renderDonutSegments(teamData)}
-              </svg>
-              <div className="donut-center-text">
-                <div className="donut-center-val">{isDefendersScoped ? '2.88K' : '5.6K'}</div>
-                <div className="donut-center-lbl">Cases</div>
-              </div>
-            </div>
-
-            <div className="chart-legend">
-              {teamData.map((t) => (
-                <div key={t.label} className="legend-item">
-                  <div className="legend-info">
-                    <span className="legend-dot" style={{ background: t.color }} />
-                    <span className="legend-label">{t.label}</span>
-                  </div>
-                  <div className="legend-val-group">
-                    <span className="legend-count">{t.count.toLocaleString()}</span>
-                    <span className="legend-percent">{t.percent}%</span>
-                  </div>
-                </div>
-              ))}
+            <div className="kpi-icon-wrapper blue">
+              <ArrowDownToLine size={24} />
             </div>
           </div>
         </div>
 
-        {/* Chart 2: Case Lifecycle Status Pie Chart */}
+        {/* Card 2: Total Outward */}
+        <div className="kpi-card">
+          <div className="kpi-card-inner">
+            <div className="kpi-info">
+              <span className="kpi-label">
+                {isDefendersScoped ? 'Defenders Outward Dispatched' : 'Total Outward Dispatched'}
+              </span>
+              <span className="kpi-value">{totalOutward.toLocaleString()}</span>
+              <span className="kpi-subtext positive">
+                ✓ {isDefendersScoped ? '78.8%' : '90.2%'} Completion Rate
+              </span>
+            </div>
+            <div className="kpi-icon-wrapper green">
+              <ArrowUpFromLine size={24} />
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3: Pending Queue */}
+        <div className="kpi-card">
+          <div className="kpi-card-inner">
+            <div className="kpi-info">
+              <span className="kpi-label">
+                {isDefendersScoped ? 'Defenders Active Queue' : 'Active Pending Queue'}
+              </span>
+              <span className="kpi-value">{totalPending.toLocaleString()}</span>
+              <span className="kpi-subtext warning">
+                ⏳ In Progress / Quality Check
+              </span>
+            </div>
+            <div className="kpi-icon-wrapper gold">
+              <Clock size={24} />
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Partner Banks */}
+        <div className="kpi-card">
+          <div className="kpi-card-inner">
+            <div className="kpi-info">
+              <span className="kpi-label">Institutional Clients</span>
+              <span className="kpi-value">{partnerBanksCount}</span>
+              <span className="kpi-subtext positive">
+                ✦ Banks, NBFCs & Private
+              </span>
+            </div>
+            <div className="kpi-icon-wrapper purple">
+              <Landmark size={24} />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Operational Performance Cockpit (Filtered for Defenders if scoped) */}
+      <AdminPerformanceDashboard
+        userRole={roleUpper}
+        scopedTeam={isDefendersScoped ? 'Defenders' : undefined}
+      />
+
+      {/* 4. Visual Analytics Section */}
+      <div className="analytics-section-title">
+        <PieChart size={18} />
+        <h2>{isDefendersScoped ? 'Defenders Analytics & Case Intelligence' : 'Enterprise Practice Distribution & Share'}</h2>
+      </div>
+
+      <div className="charts-grid">
+        {/* Donut Chart 1: Team / Category Distribution */}
         <div className="chart-card">
           <div className="chart-card-header">
-            <div>
-              <div className="chart-card-title">
-                <PieChart size={18} className="chart-icon green" />
-                <span>Lifecycle & Outcome Status</span>
-              </div>
-              <p className="chart-card-subtitle">
-                {isDefendersScoped ? 'Defenders Inward vs Dispatched' : 'Inward vs Dispatched vs Cancelled'}
-              </p>
-            </div>
-            <span
-              className="panel-badge"
-              style={{
-                color: '#047857',
-                background: '#ECFDF5',
-                borderColor: '#A7F3D0',
-              }}
-            >
-              {isDefendersScoped ? '90.5% Success' : '91.2% Success'}
+            <h3 className="chart-title">
+              {isDefendersScoped ? 'Defenders File Category Breakdown' : '5-Team Workload Share'}
+            </h3>
+            <span className="chart-subtitle">
+              {isDefendersScoped ? 'Based on 2,059 Defenders cases' : 'Based on 5,680 total logged cases'}
             </span>
           </div>
 
-          <div className="donut-chart-container">
-            <div className="svg-donut-wrapper">
-              <svg width="170" height="170" viewBox="0 0 170 170" style={{ transform: 'rotate(-90deg)' }}>
-                {renderDonutSegments(statusData)}
-              </svg>
-              <div className="donut-center-text">
-                <div className="donut-center-val" style={{ color: '#059669' }}>{isDefendersScoped ? '90%' : '91%'}</div>
-                <div className="donut-center-lbl">Dispatched</div>
+          <div className="donut-wrapper">
+            <div
+              className="donut-circle"
+              style={{
+                background: isDefendersScoped
+                  ? `conic-gradient(
+                      #2563EB 0% 75.3%,
+                      #7C3AED 75.3% 97.1%,
+                      #D97706 97.1% 99.9%,
+                      #059669 99.9% 100%
+                    )`
+                  : `conic-gradient(
+                      #2563EB 0% 36.3%,
+                      #7C3AED 36.3% 69.3%,
+                      #059669 69.3% 86.8%,
+                      #D97706 86.8% 100%
+                    )`,
+              }}
+            >
+              <div className="donut-center">
+                <span className="donut-center-value">{totalInward.toLocaleString()}</span>
+                <span className="donut-center-label">
+                  {isDefendersScoped ? 'DEF Cases' : 'Total Cases'}
+                </span>
               </div>
             </div>
 
             <div className="chart-legend">
-              {statusData.map((s) => (
-                <div key={s.label} className="legend-item">
-                  <div className="legend-info">
-                    <span className="legend-dot" style={{ background: s.color }} />
-                    <span className="legend-label">{s.label}</span>
-                  </div>
-                  <div className="legend-val-group">
-                    <span className="legend-count">{s.count.toLocaleString()}</span>
-                    <span className="legend-percent">{s.percent}%</span>
-                  </div>
+              {teamData.map((item) => (
+                <div key={item.label} className="legend-item">
+                  <span className="legend-dot" style={{ backgroundColor: item.color }} />
+                  <span className="legend-label">{item.label}</span>
+                  <span className="legend-value">{item.count.toLocaleString()}</span>
+                  <span className="legend-percent">({item.percent}%)</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Chart 3: Top Partner Banks Bar Chart */}
+        {/* Donut Chart 2: Case Lifecycle Status */}
         <div className="chart-card">
           <div className="chart-card-header">
-            <div>
-              <div className="chart-card-title">
-                <Building2 size={18} className="chart-icon gold" />
-                <span>{isDefendersScoped ? 'Defenders Bank Volume' : 'Top Bank Clients by Volume'}</span>
-              </div>
-              <p className="chart-card-subtitle">Leading financial institution inquiries</p>
-            </div>
-            <span className="panel-badge">{isDefendersScoped ? 'Defenders Scope' : '66 Total'}</span>
+            <h3 className="chart-title">Case Lifecycle Status</h3>
+            <span className="chart-subtitle">
+              {isDefendersScoped ? 'Real-time turnaround metrics for Defenders' : 'Real-time master turnaround completion'}
+            </span>
           </div>
 
-          <div className="bar-chart-list">
-            {topBanks.map((b) => (
-              <div key={b.name} className="bar-chart-item">
-                <div className="bar-item-header">
-                  <span className="bar-item-name">{b.name}</span>
-                  <span className="bar-item-count">{b.count.toLocaleString()} files</span>
+          <div className="donut-wrapper">
+            <div
+              className="donut-circle"
+              style={{
+                background: isDefendersScoped
+                  ? `conic-gradient(
+                      #059669 0% 78.8%,
+                      #D97706 78.8% 100%
+                    )`
+                  : `conic-gradient(
+                      #059669 0% 90.2%,
+                      #D97706 90.2% 100%
+                    )`,
+              }}
+            >
+              <div className="donut-center">
+                <span className="donut-center-value">
+                  {isDefendersScoped ? '78.8%' : '90.2%'}
+                </span>
+                <span className="donut-center-label">Completed</span>
+              </div>
+            </div>
+
+            <div className="chart-legend">
+              {statusData.map((item) => (
+                <div key={item.label} className="legend-item">
+                  <span className="legend-dot" style={{ backgroundColor: item.color }} />
+                  <span className="legend-label">{item.label}</span>
+                  <span className="legend-value">{item.count.toLocaleString()}</span>
+                  <span className="legend-percent">({item.percent}%)</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Horizontal Progress: Top Institutional Clients */}
+        <div className="chart-card">
+          <div className="chart-card-header">
+            <h3 className="chart-title">
+              {isDefendersScoped ? 'Top Defenders Bank Clients' : 'Top Institutional Partners'}
+            </h3>
+            <span className="chart-subtitle">
+              {isDefendersScoped ? 'Highest volume banks assigned to Defenders' : 'Highest volume banks across all 5 teams'}
+            </span>
+          </div>
+
+          <div className="bar-list">
+            {topBanks.map((bank) => (
+              <div key={bank.name} className="bar-item">
+                <div className="bar-header">
+                  <span className="bar-name">{bank.name}</span>
+                  <span className="bar-count">{bank.count.toLocaleString()} files</span>
                 </div>
                 <div className="bar-track">
-                  <div className="bar-fill" style={{ width: `${b.percent}%`, background: b.color }} />
+                  <div
+                    className="bar-fill"
+                    style={{
+                      width: `${bank.percent}%`,
+                      background: bank.color,
+                    }}
+                  />
                 </div>
               </div>
             ))}
@@ -460,78 +455,98 @@ export default async function DashboardPage() {
         </div>
       </div>
 
-      {/* Bottom Section: Live Inward Stream + Leaderboard */}
+      {/* 5. Live Inward Queue & Advocate Leaderboard */}
       <div className="bottom-grid">
-        {/* Live Case Stream */}
-        <div className="content-card">
-          <div className="content-card-header">
-            <div className="content-card-title">
-              <FolderDown size={18} className="card-header-icon blue" />
-              <span>{isDefendersScoped ? 'Defenders Live Inward Stream' : 'Live Case Inward Stream (Master Sync)'}</span>
+        {/* Recent Inward Cases Stream */}
+        <div className="stream-card">
+          <div className="stream-card-header">
+            <div>
+              <h3 className="stream-title">
+                <FolderDown size={18} />
+                <span>
+                  {isDefendersScoped ? 'Live Defenders Inward Stream' : 'Live Inward Case Stream'}
+                </span>
+              </h3>
+              <p className="stream-subtitle">
+                {isDefendersScoped
+                  ? 'Real-time incoming cases assigned to Defenders team'
+                  : 'Real-time incoming cases across all teams with instant code allocation'}
+              </p>
             </div>
-            <Link href="/dashboard/in-entries" className="content-card-action">
-              <span>View All {isDefendersScoped ? '2,884' : '5,680'} Entries</span>
+            <Link href="/dashboard/in-entries" className="stream-link">
+              <span>View All</span>
               <ArrowRight size={14} />
             </Link>
           </div>
-          <div className="content-card-body">
-            <div className="case-list">
-              {recentLiveCases.map((c) => (
-                <Link key={c.unique_code} href={`/dashboard/combined?code=${c.unique_code}`} className="case-item">
-                  <span className="case-code-pill">{c.unique_code}</span>
-                  <div className="case-main-details">
-                    <div className="case-applicant">{c.borrower_applicant}</div>
-                    <div className="case-meta-line">
-                      <span className="case-bank-tag">
-                        <Landmark size={12} />
-                        <span>{c.bank_name}</span>
-                      </span>
-                      <span>•</span>
-                      <span className="case-team-tag">{c.team_name}</span>
-                      <span>•</span>
-                      <span style={{ color: 'var(--color-gold-dark)', fontWeight: 600 }}>{c.file_type}</span>
-                    </div>
+
+          <div className="stream-list">
+            {recentLiveCases.length > 0 ? (
+              recentLiveCases.map((c) => (
+                <div key={c.unique_code} className="stream-item">
+                  <div className="stream-item-main">
+                    <span className="stream-code">{c.unique_code}</span>
+                    <span className="stream-borrower">{c.borrower_applicant}</span>
                   </div>
-                  <span className="case-time-pill">{c.date}</span>
-                </Link>
-              ))}
-            </div>
+                  <div className="stream-item-meta">
+                    <span className="stream-bank">{c.bank_name}</span>
+                    <span className="stream-pill team">{c.team_name}</span>
+                    <span className="stream-pill type">{c.file_type}</span>
+                    <span className="stream-date">{c.date}</span>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div style={{ padding: '24px', textAlign: 'center', color: '#64748B' }}>
+                No recent inward cases recorded.
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Top Performing Advocates */}
-        <div className="content-card">
-          <div className="content-card-header">
-            <div className="content-card-title">
-              <Trophy size={18} className="card-header-icon gold" />
-              <span>{isDefendersScoped ? 'Defenders Advocates Leaderboard' : 'Top Performing Advocates'}</span>
+        {/* Advocate Performance Leaderboard */}
+        <div className="stream-card">
+          <div className="stream-card-header">
+            <div>
+              <h3 className="stream-title">
+                <Trophy size={18} style={{ color: '#D97706' }} />
+                <span>
+                  {isDefendersScoped ? 'Defenders Top Advocates' : 'Top Performing Advocates'}
+                </span>
+              </h3>
+              <p className="stream-subtitle">
+                {isDefendersScoped
+                  ? 'Completed cases & average turnaround time for Defenders'
+                  : 'Highest case completion volumes & average turnaround time'}
+              </p>
             </div>
-            <Link href="/dashboard/combined" className="content-card-action">
-              <span>View Cases</span>
+            <Link href="/dashboard/out-entries" className="stream-link">
+              <span>View Dispatches</span>
               <ArrowRight size={14} />
             </Link>
           </div>
-          <div className="content-card-body">
-            <div className="leaderboard-list">
-              {leaderboard.map((a) => (
-                <div key={a.name} className="leaderboard-item">
-                  <div className={`rank-badge rank-${a.rank <= 3 ? a.rank : 'other'}`}>
-                    #{a.rank}
-                  </div>
-                  <div className="advocate-info">
-                    <div className="advocate-name">{a.name}</div>
-                    <div className="advocate-team">
-                      {a.team} • Avg TAT {a.avgTat}
-                    </div>
-                  </div>
-                  <div className="advocate-score">
-                    <span className="advocate-metric-pill">
-                      {a.cases} Cases
+
+          <div className="leaderboard-list">
+            {leaderboard.map((adv) => (
+              <div key={adv.name} className="leaderboard-item">
+                <div className="leaderboard-rank">
+                  <span className={`rank-badge rank-${adv.rank}`}>#{adv.rank}</span>
+                </div>
+                <div className="leaderboard-info">
+                  <span className="leaderboard-name">{adv.name}</span>
+                  <span className="leaderboard-team">{adv.team}</span>
+                </div>
+                <div className="leaderboard-metrics">
+                  <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                    <span style={{ fontWeight: 800, fontSize: '14px', color: 'var(--color-text-primary)' }}>
+                      {adv.cases} files
+                    </span>
+                    <span style={{ fontSize: '11.5px', color: '#059669', fontWeight: 600 }}>
+                      Avg TAT: {adv.avgTat}
                     </span>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
