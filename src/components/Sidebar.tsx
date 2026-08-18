@@ -113,7 +113,7 @@ export default function Sidebar({
   }, [pathname])
 
   const userName = propUserName || sessionUser?.full_name || 'Legal Admin'
-  const userRole = propUserRole || sessionUser?.primary_role || 'Super Admin'
+  const userRole = propUserRole || sessionUser?.primary_role || 'Admin'
   const roleUpper = (primaryRole || sessionUser?.workspace || sessionUser?.primary_role || 'SUPERADMIN').toUpperCase()
 
   const initials = userName
@@ -128,7 +128,7 @@ export default function Sidebar({
     if (roleUpper === 'PROJECT_MANAGER') {
       return [
         {
-          title: 'Defenders Management',
+          title: 'Defenders Team Leader',
           items: [
             { label: 'Defenders Dashboard', icon: LayoutDashboard, href: '/dashboard' },
           ],
@@ -216,10 +216,10 @@ export default function Sidebar({
       ]
     }
 
-    // Default Super Admin Navigation (Full Cross-Team Access)
+    // Default Admin Navigation (Full Cross-Team Access)
     return [
       {
-        title: 'Super Admin Overview',
+        title: 'Admin Overview',
         items: [
           { label: 'Executive Dashboard', icon: LayoutDashboard, href: '/dashboard' },
         ],
@@ -261,12 +261,12 @@ export default function Sidebar({
   const navSections = getNavSections()
   const workspaceSubtitle =
     roleUpper === 'PROJECT_MANAGER'
-      ? 'Defenders Manager Portal'
+      ? 'Defenders Team Leader Portal'
       : roleUpper === 'ADVOCATE'
       ? 'Advocate Portal (Defenders)'
       : roleUpper === 'ENTRY_OPERATOR'
       ? 'Entry Operator Portal'
-      : 'Super Admin Portal'
+      : 'Admin Portal'
 
   return (
     <>

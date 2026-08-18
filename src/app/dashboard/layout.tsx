@@ -4,8 +4,8 @@ import DashboardLayoutClient from '@/components/DashboardLayoutClient'
 import './layout.css'
 
 const ROLE_LABELS: Record<string, string> = {
-  SUPERADMIN:      'Super Admin',
-  PROJECT_MANAGER: 'Project Manager',
+  SUPERADMIN:      'Admin',
+  PROJECT_MANAGER: 'Team Leader',
   ADVOCATE:        'Advocate',
   ENTRY_OPERATOR:  'Entry Operator',
 }

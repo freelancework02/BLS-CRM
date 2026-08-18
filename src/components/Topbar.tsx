@@ -30,7 +30,7 @@ interface TopbarProps {
 export default function Topbar({
   userEmail = 'admin@bls.com',
   userName = 'BLS Admin',
-  userRole = 'Super Admin',
+  userRole = 'Admin',
   primaryRole = 'SUPERADMIN',
   workspace = 'SUPERADMIN',
   teamName,

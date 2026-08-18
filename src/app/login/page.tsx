@@ -304,7 +304,7 @@ export default function LoginPage() {
                   type="button"
                   className="preset-chip"
                   onClick={() => handlePresetLogin('admin', 'BLS@Admin#2026')}
-                  title="Super Admin Login"
+                  title="Admin Login"
                 >
                   <Shield size={11} />
                   <span>Admin</span>
@@ -313,10 +313,10 @@ export default function LoginPage() {
                   type="button"
                   className="preset-chip"
                   onClick={() => handlePresetLogin('rahul.sharma', 'BLS@Manager#2026')}
-                  title="Project Manager Login"
+                  title="Team Leader Login"
                 >
                   <Briefcase size={11} />
-                  <span>Manager</span>
+                  <span>Team Leader</span>
                 </button>
                 <button
                   type="button"

@@ -186,7 +186,7 @@ export default async function DashboardPage() {
               }}
             >
               {isDefendersScoped ? <Shield size={13} /> : <Sparkles size={13} />}
-              {isDefendersScoped ? 'Defenders Team Workspace' : 'Super Admin Workspace'}
+              {isDefendersScoped ? (isPM ? 'Defenders Team Leader Workspace' : 'Defenders Advocate Workspace') : 'Admin Workspace'}
             </span>
           </div>
           <h1 className="dashboard-title">

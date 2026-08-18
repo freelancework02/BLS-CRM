@@ -148,10 +148,12 @@ export function getUserTeamScope(employee: EmployeeSession | null): string | nul
 export function isSuperAdmin(employee: EmployeeSession | null): boolean {
   return employee?.primary_role === 'SUPERADMIN' || employee?.workspace === 'SUPERADMIN'
 }
+export const isAdmin = isSuperAdmin
 
 export function isProjectManager(employee: EmployeeSession | null): boolean {
   return employee?.primary_role === 'PROJECT_MANAGER' || employee?.workspace === 'PROJECT_MANAGER'
 }
+export const isTeamLeader = isProjectManager
 
 export function isAdvocate(employee: EmployeeSession | null): boolean {
   return employee?.primary_role === 'ADVOCATE' || employee?.workspace === 'ADVOCATE'
