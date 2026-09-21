@@ -297,14 +297,15 @@ export default function LoginPage() {
             </div>
 
             {/* Quick Demo Role Selector Chips */}
-            <div className="role-preset-toolbar">
+            <div className="role-preset-toolbar" suppressHydrationWarning>
               <span className="preset-label">Quick Logins:</span>
-              <div className="preset-chips">
+              <div className="preset-chips" suppressHydrationWarning>
                 <button
                   type="button"
                   className="preset-chip"
                   onClick={() => handlePresetLogin('admin', 'BLS@Admin#2026')}
                   title="Admin Login"
+                  suppressHydrationWarning
                 >
                   <Shield size={11} />
                   <span>Admin</span>
@@ -314,6 +315,7 @@ export default function LoginPage() {
                   className="preset-chip"
                   onClick={() => handlePresetLogin('rahul.sharma', 'BLS@Manager#2026')}
                   title="Team Leader Login"
+                  suppressHydrationWarning
                 >
                   <Briefcase size={11} />
                   <span>Team Leader</span>
@@ -323,6 +325,7 @@ export default function LoginPage() {
                   className="preset-chip"
                   onClick={() => handlePresetLogin('priya.mehta', 'BLS@Advocate#2026')}
                   title="Advocate Login"
+                  suppressHydrationWarning
                 >
                   <Scale size={11} />
                   <span>Advocate</span>
@@ -332,6 +335,7 @@ export default function LoginPage() {
                   className="preset-chip"
                   onClick={() => handlePresetLogin('amit.kumar', 'BLS@Entry#2026')}
                   title="Entry Operator Login"
+                  suppressHydrationWarning
                 >
                   <FileText size={11} />
                   <span>Operator</span>
@@ -340,7 +344,7 @@ export default function LoginPage() {
             </div>
 
             {/* Login Form */}
-            <form className="login-form" onSubmit={handleSubmit} noValidate>
+            <form className="login-form" onSubmit={handleSubmit} noValidate suppressHydrationWarning>
               {/* Error Alert */}
               {error && (
                 <div className="form-error" role="alert" aria-live="polite">
@@ -350,11 +354,11 @@ export default function LoginPage() {
               )}
 
               {/* Identifier Input */}
-              <div className="form-group">
+              <div className="form-group" suppressHydrationWarning>
                 <label htmlFor="identifier" className="form-label">
                   Username / Email / Mobile Number
                 </label>
-                <div className="form-input-wrapper">
+                <div className="form-input-wrapper" suppressHydrationWarning>
                   <input
                     id="identifier"
                     type="text"
@@ -366,6 +370,7 @@ export default function LoginPage() {
                     autoComplete="username"
                     required
                     disabled={loading}
+                    suppressHydrationWarning
                   />
                   <span className="form-input-icon" aria-hidden="true">
                     <Mail size={17} />
@@ -374,11 +379,11 @@ export default function LoginPage() {
               </div>
 
               {/* Password Input */}
-              <div className="form-group">
+              <div className="form-group" suppressHydrationWarning>
                 <label htmlFor="password" className="form-label">
                   Security Password
                 </label>
-                <div className="form-input-wrapper">
+                <div className="form-input-wrapper" suppressHydrationWarning>
                   <input
                     id="password"
                     type={showPassword ? 'text' : 'password'}
@@ -390,6 +395,7 @@ export default function LoginPage() {
                     autoComplete="current-password"
                     required
                     disabled={loading}
+                    suppressHydrationWarning
                   />
                   <span className="form-input-icon" aria-hidden="true">
                     <Lock size={17} />
@@ -401,6 +407,7 @@ export default function LoginPage() {
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     id="toggle-password"
                     tabIndex={0}
+                    suppressHydrationWarning
                   >
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
@@ -422,6 +429,7 @@ export default function LoginPage() {
                 type="submit"
                 className="btn-login"
                 disabled={loading || !identifier || !password}
+                suppressHydrationWarning
               >
                 {loading ? (
                   <div className="btn-spinner" aria-hidden="true" />

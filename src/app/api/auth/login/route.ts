@@ -4,6 +4,7 @@ import { authenticateUser } from '@/lib/auth'
 export async function POST(request: NextRequest) {
   try {
     const { identifier, password } = await request.json()
+    console.log('[AUTH] Attempting login for:', identifier)
 
     if (!identifier || !password) {
       return NextResponse.json(

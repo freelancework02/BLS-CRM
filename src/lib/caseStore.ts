@@ -1,0 +1,387 @@
+import fs from 'fs'
+import path from 'path'
+
+export type AgingColor = 'GREEN' | 'YELLOW' | 'ORANGE' | 'RED' | 'CLOSED'
+
+export interface CaseAgingInfo {
+  days: number
+  color: AgingColor
+  label: string
+  badgeClass: string
+}
+
+export interface InwardCaseRecord {
+  unique_code: string
+  in_timestamp: string | null
+  entry_maker_email: string
+  entry_maker_name: string
+  team_name: string
+  bank_name: string
+  branch: string | null
+  source_of_report: string | null
+  contact_number: string | null
+  borrower_applicant: string
+  file_type: string
+  case_type: string | null
+  years_of_search: string
+  property_details: string | null
+  alloted_to: string
+  bill_amount: number
+  advance_payment_details: string
+  advance_payment_type: string | null
+  advance_amount_paid: number
+  payee_bank_name: string | null
+  cheque_number: string | null
+  is_closed: boolean
+  aging_days: number
+  aging_color: AgingColor
+  sla_status: string
+}
+
+export interface OutwardCaseRecord {
+  unique_code: string
+  out_timestamp: string | null
+  team_name: string
+  report_collector_name: string | null
+  report_collector_contact: string | null
+  report_made_by: string
+  report_checked_by: string
+  billing: string
+  status: string
+  final_payment_mode: string
+  bank_account_final_payment: string | null
+  final_payment_amount: number
+  remark: string | null
+  no_of_years_of_search: string
+  out_entry_maker_email: string
+  out_entry_maker_name: string
+}
+
+interface CaseStoreData {
+  inward: InwardCaseRecord[]
+  outward: OutwardCaseRecord[]
+}
+
+const STORE_PATH = path.join(process.cwd(), 'data', 'case_store.json')
+
+let cachedStore: CaseStoreData | null = null
+let cachedOutMap: Map<string, OutwardCaseRecord> | null = null
+
+/**
+ * Calculates Aging SLA according to exact specification:
+ * - Days 1 & 2: Green
+ * - Days 3 & 4: Yellow
+ * - Days 5 & 6: Orange
+ * - Days 7+ until closed: Red
+ * - Closed: Closed / Dispatched
+ */
+export function calculateCaseAging(
+  inTimestamp: string | null | undefined,
+  isClosed: boolean,
+  outTimestamp?: string | null
+): CaseAgingInfo {
+  if (isClosed || outTimestamp) {
+    return {
+      days: 0,
+      color: 'CLOSED',
+      label: 'Closed',
+      badgeClass: 'aging-closed',
+    }
+  }
+
+  if (!inTimestamp) {
+    return {
+      days: 1,
+      color: 'GREEN',
+      label: 'Day 1 (Green)',
+      badgeClass: 'aging-green',
+    }
+  }
+
+  const inDate = new Date(inTimestamp).getTime()
+  const now = Date.now()
+  const diffDays = Math.max(1, Math.floor((now - inDate) / (1000 * 60 * 60 * 24)) + 1)
+
+  if (diffDays <= 2) {
+    return {
+      days: diffDays,
+      color: 'GREEN',
+      label: `Day ${diffDays} (Green)`,
+      badgeClass: 'aging-green',
+    }
+  } else if (diffDays <= 4) {
+    return {
+      days: diffDays,
+      color: 'YELLOW',
+      label: `Day ${diffDays} (Yellow)`,
+      badgeClass: 'aging-yellow',
+    }
+  } else if (diffDays <= 6) {
+    return {
+      days: diffDays,
+      color: 'ORANGE',
+      label: `Day ${diffDays} (Orange)`,
+      badgeClass: 'aging-orange',
+    }
+  } else {
+    return {
+      days: diffDays,
+      color: 'RED',
+      label: `Day ${diffDays}+ (Red Alert)`,
+      badgeClass: 'aging-red',
+    }
+  }
+}
+
+let lastMtime = 0
+
+function loadStore(): CaseStoreData {
+  try {
+    if (fs.existsSync(STORE_PATH)) {
+      const stats = fs.statSync(STORE_PATH)
+      if (cachedStore && stats.mtimeMs === lastMtime) {
+        return cachedStore
+      }
+      const raw = fs.readFileSync(STORE_PATH, 'utf-8')
+      cachedStore = JSON.parse(raw)
+      lastMtime = stats.mtimeMs
+      cachedOutMap = new Map()
+      cachedStore!.outward.forEach((out) => {
+        if (out.unique_code) cachedOutMap!.set(out.unique_code, out)
+      })
+      return cachedStore!
+    }
+  } catch (err) {
+    console.error('Failed to load case store from file:', err)
+  }
+
+  if (cachedStore) return cachedStore
+  cachedStore = { inward: [], outward: [] }
+  cachedOutMap = new Map()
+  return cachedStore
+}
+
+function persistStore() {
+  if (!cachedStore) return
+  try {
+    const dir = path.dirname(STORE_PATH)
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(STORE_PATH, JSON.stringify(cachedStore), 'utf-8')
+    lastMtime = fs.statSync(STORE_PATH).mtimeMs
+  } catch (err) {
+    console.error('Failed to persist case store:', err)
+  }
+}
+
+export interface InwardQueryParams {
+  page?: number
+  pageSize?: number
+  query?: string
+  team?: string
+  bank?: string
+  sla?: 'all' | 'green' | 'yellow' | 'orange' | 'red' | 'closed' | string
+}
+
+export function getInwardEntries({
+  page = 1,
+  pageSize = 25,
+  query = '',
+  team = '',
+  bank = '',
+  sla = 'all',
+}: InwardQueryParams) {
+  const store = loadStore()
+  const q = query.trim().toLowerCase()
+  const slaFilter = (sla || 'all').toUpperCase()
+
+  // Compute live color summary
+  const colorCounts = {
+    ALL: store.inward.length,
+    GREEN: 0,
+    YELLOW: 0,
+    ORANGE: 0,
+    RED: 0,
+    CLOSED: 0,
+  }
+
+  // Update dynamic aging on current records
+  store.inward.forEach((r) => {
+    const aging = calculateCaseAging(r.in_timestamp, r.is_closed)
+    r.aging_days = aging.days
+    r.aging_color = aging.color
+    r.sla_status = aging.label
+    colorCounts[aging.color]++
+  })
+
+  let filtered = store.inward.filter((r) => {
+    // 1. Team filter
+    if (team && r.team_name.toLowerCase() !== team.toLowerCase()) {
+      return false
+    }
+
+    // 2. Bank filter
+    if (bank && r.bank_name.toLowerCase() !== bank.toLowerCase()) {
+      return false
+    }
+
+    // 3. SLA Color filter
+    if (slaFilter && slaFilter !== 'ALL') {
+      if (r.aging_color !== slaFilter) return false
+    }
+
+    // 4. Search query
+    if (q) {
+      const matchCode = r.unique_code.toLowerCase().includes(q)
+      const matchBorrower = (r.borrower_applicant || '').toLowerCase().includes(q)
+      const matchBank = (r.bank_name || '').toLowerCase().includes(q)
+      const matchProperty = (r.property_details || '').toLowerCase().includes(q)
+      if (!matchCode && !matchBorrower && !matchBank && !matchProperty) return false
+    }
+
+    return true
+  })
+
+  // Sort by in_timestamp descending (newest on top)
+  filtered.sort((a, b) => {
+    const tA = a.in_timestamp ? new Date(a.in_timestamp).getTime() : 0
+    const tB = b.in_timestamp ? new Date(b.in_timestamp).getTime() : 0
+    return tB - tA
+  })
+
+  const totalCount = filtered.length
+  const totalPages = Math.ceil(totalCount / pageSize)
+  const from = (page - 1) * pageSize
+  const records = filtered.slice(from, from + pageSize)
+
+  return {
+    records,
+    totalCount,
+    totalPages,
+    colorCounts,
+    currentPage: page,
+  }
+}
+
+export interface CombinedQueryParams {
+  page?: number
+  pageSize?: number
+  query?: string
+  team?: string
+  status?: string
+}
+
+export function getCombinedEntries({
+  page = 1,
+  pageSize = 25,
+  query = '',
+  team = '',
+  status = 'all',
+}: CombinedQueryParams) {
+  const store = loadStore()
+  const q = query.trim().toLowerCase()
+  const outMap = cachedOutMap || new Map()
+
+  const combined = store.inward.map((inRec) => {
+    const outRec = outMap.get(inRec.unique_code)
+    let tat: number | null = null
+    if (inRec.in_timestamp && outRec?.out_timestamp) {
+      const t1 = new Date(inRec.in_timestamp).getTime()
+      const t2 = new Date(outRec.out_timestamp).getTime()
+      tat = Math.max(0, Math.round(((t2 - t1) / (1000 * 60 * 60)) * 10) / 10)
+    }
+
+    const aging = calculateCaseAging(inRec.in_timestamp, inRec.is_closed, outRec?.out_timestamp)
+
+    return {
+      unique_code: inRec.unique_code,
+      status: outRec?.status || (inRec.is_closed ? 'Out' : 'Pending'),
+      in_timestamp: inRec.in_timestamp,
+      out_timestamp: outRec?.out_timestamp || null,
+      tat_hours: tat,
+      team_name: inRec.team_name,
+      bank_name: inRec.bank_name,
+      borrower_applicant: inRec.borrower_applicant,
+      file_type: inRec.file_type,
+      cheque_number: inRec.cheque_number || null,
+      alloted_to: inRec.alloted_to || 'Unassigned',
+      report_made_by: outRec?.report_made_by || '—',
+      report_checked_by: outRec?.report_checked_by || '—',
+      bill_amount: inRec.bill_amount || 0,
+      billing: outRec?.billing || 'Yes',
+      final_payment_mode: outRec?.final_payment_mode || 'Credit',
+      aging,
+    }
+  })
+
+  let filtered = combined.filter((r) => {
+    if (team && r.team_name.toLowerCase() !== team.toLowerCase()) return false
+    if (status && status !== 'all') {
+      if (status === 'pending' && r.status !== 'Pending') return false
+      if (status === 'out' && r.status !== 'Out') return false
+      if (status === 'cancel' && r.status !== 'Cancel') return false
+    }
+    if (q) {
+      const matchCode = r.unique_code.toLowerCase().includes(q)
+      const matchBorrower = (r.borrower_applicant || '').toLowerCase().includes(q)
+      const matchBank = (r.bank_name || '').toLowerCase().includes(q)
+      if (!matchCode && !matchBorrower && !matchBank) return false
+    }
+    return true
+  })
+
+  filtered.sort((a, b) => {
+    const tA = a.in_timestamp ? new Date(a.in_timestamp).getTime() : 0
+    const tB = b.in_timestamp ? new Date(b.in_timestamp).getTime() : 0
+    return tB - tA
+  })
+
+  const totalCount = filtered.length
+  const totalPages = Math.ceil(totalCount / pageSize)
+  const from = (page - 1) * pageSize
+  const records = filtered.slice(from, from + pageSize)
+
+  return {
+    records,
+    totalCount,
+    totalPages,
+    currentPage: page,
+  }
+}
+
+export function addInwardEntry(entry: Omit<InwardCaseRecord, 'is_closed' | 'aging_days' | 'aging_color' | 'sla_status'>) {
+  const store = loadStore()
+  const aging = calculateCaseAging(entry.in_timestamp, false)
+
+  const newRec: InwardCaseRecord = {
+    ...entry,
+    is_closed: false,
+    aging_days: aging.days,
+    aging_color: aging.color,
+    sla_status: aging.label,
+  }
+
+  // Prepend to top of inward list
+  store.inward.unshift(newRec)
+  persistStore()
+  return newRec
+}
+
+export function addOutwardEntry(outEntry: OutwardCaseRecord) {
+  const store = loadStore()
+  store.outward.unshift(outEntry)
+  if (cachedOutMap) {
+    cachedOutMap.set(outEntry.unique_code, outEntry)
+  }
+
+  // Automatically mark matching inward case as closed
+  const inwardRec = store.inward.find((r) => r.unique_code === outEntry.unique_code)
+  if (inwardRec) {
+    inwardRec.is_closed = true
+    inwardRec.aging_color = 'CLOSED'
+    inwardRec.aging_days = 0
+    inwardRec.sla_status = 'Closed / Dispatched'
+  }
+
+  persistStore()
+  return outEntry
+}

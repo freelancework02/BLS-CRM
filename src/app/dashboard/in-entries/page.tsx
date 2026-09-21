@@ -9,15 +9,17 @@ import {
   ChevronRight,
   RotateCcw,
   Shield,
-  Layers
+  Clock,
+  AlertTriangle,
+  CheckCircle2
 } from 'lucide-react'
-import { createClient } from '@/lib/supabase/server'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
+import { getInwardEntries } from '@/lib/caseStore'
 import '@/components/DataTable.css'
 
 export const metadata: Metadata = {
   title: 'In Entries — BLS Legal CRM',
-  description: 'Master Inward Case Entries matching Excel In Sheet with all 22 attributes.',
+  description: 'Master Inward Case Entries with Dynamic Aging SLA (Green, Yellow, Orange, Red) & 22 Attributes.',
 }
 
 interface PageProps {
@@ -33,33 +35,25 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
   const query = (resolvedParams.q as string) || ''
   const teamFilter = teamScope || (resolvedParams.team as string) || ''
   const bankFilter = (resolvedParams.bank as string) || ''
+  const slaFilter = ((resolvedParams.sla as string) || 'all').toLowerCase()
   const pageSize = 25
 
-  const supabase = await createClient()
-
-  let dbQuery = supabase
-    .from('case_inward_entries')
-    .select('*', { count: 'exact' })
-    .order('in_timestamp', { ascending: false })
-
-  if (query) {
-    dbQuery = dbQuery.or(`borrower_applicant.ilike.%${query}%,unique_code.ilike.%${query}%,property_details.ilike.%${query}%`)
-  }
-
-  if (teamFilter) {
-    dbQuery = dbQuery.eq('team_name', teamFilter)
-  }
-
-  if (bankFilter) {
-    dbQuery = dbQuery.eq('bank_name', bankFilter)
-  }
+  const {
+    records,
+    totalCount,
+    totalPages,
+    colorCounts
+  } = getInwardEntries({
+    page,
+    pageSize,
+    query,
+    team: teamFilter,
+    bank: bankFilter,
+    sla: slaFilter,
+  })
 
   const from = (page - 1) * pageSize
-  const to = from + pageSize - 1
-  const { data: records, count } = await dbQuery.range(from, to)
-
-  const totalCount = count || 0
-  const totalPages = Math.ceil(totalCount / pageSize)
+  const to = from + records.length - 1
 
   const getTeamClass = (team: string) => {
     if (team.includes('Defender')) return 'team-defenders'
@@ -79,12 +73,10 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
             <span>{teamScope ? `${teamScope} Team Scope` : 'Master File Repository'}</span>
           </div>
           <h1 className="data-page-title">
-            {teamScope ? `${teamScope} Inward Cases` : 'Inward Case Entries'}
+            {teamScope ? `${teamScope} Inward Cases` : 'Inward Case Entries & Aging SLA'}
           </h1>
           <p className="data-page-desc">
-            {teamScope
-              ? `Filtered repository of all ${totalCount.toLocaleString()} inward case entries for ${teamScope} team.`
-              : `Exact match of 'In' sheet (${totalCount.toLocaleString()} total logged files across all teams).`}
+            Track real-time TAT progression: 🟢 Days 1-2 (Green), 🟡 Days 3-4 (Yellow), 🟠 Days 5-6 (Orange), 🔴 Days 7+ (Red Alert until closed).
           </p>
         </div>
         <div>
@@ -92,13 +84,14 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
             href="/dashboard/in-entries/new"
             className="btn-page"
             style={{
-              background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
+              background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
               color: '#FFFFFF',
               fontWeight: 700,
-              padding: '9px 16px',
+              padding: '9px 18px',
               fontSize: '13px',
-              border: '1px solid rgba(217, 119, 6, 0.4)',
-              boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)',
+              borderRadius: '10px',
+              border: '1px solid rgba(37, 99, 235, 0.4)',
+              boxShadow: '0 2px 8px rgba(37, 99, 235, 0.25)',
             }}
           >
             <Plus size={16} />
@@ -107,15 +100,62 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
         </div>
       </div>
 
+      {/* SLA Aging Filter Tabs (Green -> Yellow -> Orange -> Red -> Closed) */}
+      <div className="sla-tabs-toolbar">
+        <Link
+          href={`/dashboard/in-entries?q=${query}&team=${teamFilter}&bank=${bankFilter}&sla=all`}
+          className={`sla-tab-btn ${slaFilter === 'all' ? 'active all' : ''}`}
+        >
+          <span>All Cases</span>
+          <span className="sla-count-pill">{colorCounts.ALL.toLocaleString()}</span>
+        </Link>
+        <Link
+          href={`/dashboard/in-entries?q=${query}&team=${teamFilter}&bank=${bankFilter}&sla=green`}
+          className={`sla-tab-btn ${slaFilter === 'green' ? 'active green' : ''}`}
+        >
+          <span>🟢 Days 1-2 (Green)</span>
+          <span className="sla-count-pill">{colorCounts.GREEN}</span>
+        </Link>
+        <Link
+          href={`/dashboard/in-entries?q=${query}&team=${teamFilter}&bank=${bankFilter}&sla=yellow`}
+          className={`sla-tab-btn ${slaFilter === 'yellow' ? 'active yellow' : ''}`}
+        >
+          <span>🟡 Days 3-4 (Yellow)</span>
+          <span className="sla-count-pill">{colorCounts.YELLOW}</span>
+        </Link>
+        <Link
+          href={`/dashboard/in-entries?q=${query}&team=${teamFilter}&bank=${bankFilter}&sla=orange`}
+          className={`sla-tab-btn ${slaFilter === 'orange' ? 'active orange' : ''}`}
+        >
+          <span>🟠 Days 5-6 (Orange)</span>
+          <span className="sla-count-pill">{colorCounts.ORANGE}</span>
+        </Link>
+        <Link
+          href={`/dashboard/in-entries?q=${query}&team=${teamFilter}&bank=${bankFilter}&sla=red`}
+          className={`sla-tab-btn ${slaFilter === 'red' ? 'active red' : ''}`}
+        >
+          <span>🔴 Days 7+ Overdue (Red)</span>
+          <span className="sla-count-pill">{colorCounts.RED}</span>
+        </Link>
+        <Link
+          href={`/dashboard/in-entries?q=${query}&team=${teamFilter}&bank=${bankFilter}&sla=closed`}
+          className={`sla-tab-btn ${slaFilter === 'closed' ? 'active closed' : ''}`}
+        >
+          <span>✓ Dispatched / Closed</span>
+          <span className="sla-count-pill">{colorCounts.CLOSED.toLocaleString()}</span>
+        </Link>
+      </div>
+
       {/* Search & Filters */}
       <form method="GET" className="table-controls-card">
+        <input type="hidden" name="sla" value={slaFilter} />
         <div className="search-input-group">
           <Search size={16} className="search-icon" />
           <input
             type="text"
             name="q"
             defaultValue={query}
-            placeholder="Search by Borrower, Unique Code, Property..."
+            placeholder="Search by Borrower, Unique Code, Property, Bank..."
             className="search-input"
           />
         </div>
@@ -153,34 +193,36 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
           <button
             type="submit"
             className="btn-page"
-            style={{ background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', color: '#FFFFFF', border: '1px solid rgba(217,119,6,0.4)', fontWeight: 700 }}
+            style={{ background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)', color: '#FFFFFF', border: '1px solid rgba(37,99,235,0.4)', fontWeight: 700 }}
           >
             <Filter size={14} />
             <span>Filter</span>
           </button>
 
-          {(query || (!teamScope && teamFilter) || bankFilter) && (
+          {(query || (!teamScope && teamFilter) || bankFilter || slaFilter !== 'all') && (
             <Link href="/dashboard/in-entries" className="btn-page">
               <RotateCcw size={13} />
-              <span>Clear</span>
+              <span>Reset</span>
             </Link>
           )}
         </div>
       </form>
 
-      {/* Table */}
+      {/* Table with SLA Aging Column & Row Accents */}
       <div className="table-card">
         <div className="table-responsive-wrapper">
           <table className="custom-table">
             <thead>
               <tr>
                 <th>Unique Code</th>
+                <th style={{ minWidth: '150px' }}>SLA Aging</th>
                 <th>In Timestamp</th>
                 <th>Team</th>
                 <th>Bank / NBFC</th>
                 <th>Branch</th>
                 <th>Borrower / Applicant</th>
                 <th>File Type</th>
+                <th>Cheque No.</th>
                 <th>Case Type</th>
                 <th>Years of Search</th>
                 <th>Gat / CTS No.</th>
@@ -192,11 +234,17 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
             <tbody>
               {records && records.length > 0 ? (
                 records.map((r) => (
-                  <tr key={r.unique_code}>
+                  <tr key={r.unique_code} className={`row-aging-${r.aging_color.toLowerCase()}`}>
                     <td>
                       <Link href={`/dashboard/combined?code=${r.unique_code}`} className="table-code">
                         {r.unique_code}
                       </Link>
+                    </td>
+                    <td>
+                      <span className={`aging-badge ${r.aging_color.toLowerCase()}`}>
+                        <span className="aging-dot" />
+                        <span>{r.sla_status}</span>
+                      </span>
                     </td>
                     <td>
                       {r.in_timestamp ? new Date(r.in_timestamp).toLocaleString('en-IN', {
@@ -212,6 +260,15 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
                     <td>{r.branch || '—'}</td>
                     <td style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{r.borrower_applicant}</td>
                     <td style={{ color: 'var(--color-gold-dark)', fontWeight: 600 }}>{r.file_type}</td>
+                    <td>
+                      {r.cheque_number ? (
+                        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#D97706', background: '#FEF3C7', padding: '2px 8px', borderRadius: '4px', fontSize: '12px' }}>
+                          {r.cheque_number}
+                        </span>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
                     <td>{r.case_type || '—'}</td>
                     <td>{r.years_of_search}</td>
                     <td>{r.property_details || '—'}</td>
@@ -229,8 +286,12 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={13} style={{ textAlign: 'center', padding: '32px', color: '#64748B' }}>
-                    No inward case records matching current filters.
+                  <td colSpan={15} style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                      <Clock size={28} style={{ color: '#94A3B8' }} />
+                      <strong style={{ color: '#334155' }}>No inward case records found</strong>
+                      <span style={{ fontSize: '12px' }}>Try switching the SLA Aging filter tab above or clearing search criteria.</span>
+                    </div>
                   </td>
                 </tr>
               )}
@@ -241,12 +302,12 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
         {/* Footer / Pagination */}
         <div className="table-footer">
           <div>
-            Showing <strong>{from + 1}</strong> to <strong>{Math.min(to + 1, totalCount)}</strong> of{' '}
+            Showing <strong>{records.length > 0 ? from + 1 : 0}</strong> to <strong>{Math.min(to + 1, totalCount)}</strong> of{' '}
             <strong>{totalCount.toLocaleString()}</strong> records
           </div>
           <div className="pagination-group">
             {page > 1 && (
-              <Link href={`/dashboard/in-entries?page=${page - 1}&q=${query}${teamScope ? '' : `&team=${teamFilter}`}`} className="btn-page">
+              <Link href={`/dashboard/in-entries?page=${page - 1}&q=${query}&sla=${slaFilter}${teamScope ? '' : `&team=${teamFilter}`}`} className="btn-page">
                 <ChevronLeft size={14} />
                 <span>Previous</span>
               </Link>
@@ -255,7 +316,7 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
               Page {page} of {totalPages || 1}
             </span>
             {page < totalPages && (
-              <Link href={`/dashboard/in-entries?page=${page + 1}&q=${query}${teamScope ? '' : `&team=${teamFilter}`}`} className="btn-page">
+              <Link href={`/dashboard/in-entries?page=${page + 1}&q=${query}&sla=${slaFilter}${teamScope ? '' : `&team=${teamFilter}`}`} className="btn-page">
                 <span>Next</span>
                 <ChevronRight size={14} />
               </Link>

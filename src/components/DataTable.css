@@ -315,3 +315,166 @@
   align-items: center;
   gap: 6px;
 }
+
+/* ============================================================
+   SLA AGING FILTER TABS & BADGES (Green -> Yellow -> Orange -> Red)
+   ============================================================ */
+.sla-tabs-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.sla-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  border: 1px solid var(--color-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.sla-tab-btn:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+  color: var(--color-text-primary);
+}
+
+.sla-tab-btn.active {
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.sla-tab-btn.active.all {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1E40AF;
+}
+
+.sla-tab-btn.active.green {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+  color: #047857;
+}
+
+.sla-tab-btn.active.yellow {
+  background: #FEF9C3;
+  border-color: #FDE047;
+  color: #A16207;
+}
+
+.sla-tab-btn.active.orange {
+  background: #FFEDD5;
+  border-color: #FDBA74;
+  color: #C2410C;
+}
+
+.sla-tab-btn.active.red {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #B91C1C;
+}
+
+.sla-tab-btn.active.closed {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #334155;
+}
+
+.sla-count-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+/* Aging SLA Badges */
+.aging-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.aging-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.aging-badge.green {
+  background: #ECFDF5;
+  color: #047857;
+  border: 1px solid #A7F3D0;
+}
+.aging-badge.green .aging-dot { background: #10B981; }
+
+.aging-badge.yellow {
+  background: #FEF9C3;
+  color: #A16207;
+  border: 1px solid #FDE047;
+}
+.aging-badge.yellow .aging-dot { background: #EAB308; }
+
+.aging-badge.orange {
+  background: #FFEDD5;
+  color: #C2410C;
+  border: 1px solid #FDBA74;
+}
+.aging-badge.orange .aging-dot { background: #F97316; }
+
+.aging-badge.red {
+  background: #FEF2F2;
+  color: #B91C1C;
+  border: 1px solid #FECACA;
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.1);
+}
+.aging-badge.red .aging-dot { background: #EF4444; }
+
+.aging-badge.closed {
+  background: #F1F5F9;
+  color: #475569;
+  border: 1px solid #E2E8F0;
+}
+.aging-badge.closed .aging-dot { background: #94A3B8; }
+
+/* Table Row Left Border Accent */
+.custom-table tbody tr.row-aging-green {
+  border-left: 4px solid #10B981;
+}
+.custom-table tbody tr.row-aging-yellow {
+  border-left: 4px solid #EAB308;
+}
+.custom-table tbody tr.row-aging-orange {
+  border-left: 4px solid #F97316;
+}
+.custom-table tbody tr.row-aging-red {
+  border-left: 4px solid #EF4444;
+  background: rgba(254, 242, 242, 0.25);
+}
+.custom-table tbody tr.row-aging-red:hover {
+  background: rgba(254, 242, 242, 0.6) !important;
+}
+.custom-table tbody tr.row-aging-closed {
+  border-left: 4px solid #CBD5E1;
+}
+

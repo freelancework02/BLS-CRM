@@ -7,37 +7,20 @@ import {
   RotateCcw,
   ChevronLeft,
   ChevronRight,
-  Shield
+  Shield,
+  Clock
 } from 'lucide-react'
-import { createClient } from '@/lib/supabase/server'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
+import { getCombinedEntries } from '@/lib/caseStore'
 import '@/components/DataTable.css'
 
 export const metadata: Metadata = {
   title: 'Combined Master — BLS Legal CRM',
-  description: 'Full 360-degree Case Lifecycle matching 37-column Excel Combined Sheet.',
+  description: 'Full 360-degree Case Lifecycle matching 37-column Excel Combined Sheet with Aging SLA tracking.',
 }
 
 interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
-}
-
-interface CombinedRow {
-  unique_code: string
-  status: string
-  in_timestamp: string | null
-  out_timestamp: string | null
-  tat_hours: number | null
-  team_name: string
-  bank_name: string
-  borrower_applicant: string
-  file_type: string
-  alloted_to: string
-  report_made_by: string
-  report_checked_by: string
-  bill_amount: number
-  billing: string
-  final_payment_mode: string
 }
 
 export default async function CombinedMasterPage({ searchParams }: PageProps) {
@@ -48,139 +31,21 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
   const page = parseInt((resolvedParams.page as string) || '1', 10)
   const query = (resolvedParams.q as string) || (resolvedParams.code as string) || ''
   const teamFilter = teamScope || (resolvedParams.team as string) || ''
-  const statusFilter = (resolvedParams.status as string) || ''
+  const statusFilter = (resolvedParams.status as string) || 'all'
   const pageSize = 20
 
-  const supabase = await createClient()
+  const {
+    records,
+    totalCount,
+    totalPages
+  } = getCombinedEntries({
+    page,
+    pageSize,
+    query,
+    team: teamFilter,
+    status: statusFilter,
+  })
 
-  let records: CombinedRow[] = []
-  let totalCount = 0
-
-  if (statusFilter === 'Out' || statusFilter === 'Cancel') {
-    // 1. Query outward entries first when filtering by outward status
-    let outQuery = supabase
-      .from('case_outward_entries')
-      .select('*', { count: 'exact' })
-      .order('out_timestamp', { ascending: false })
-
-    if (teamFilter) {
-      outQuery = outQuery.eq('team_name', teamFilter)
-    }
-
-    if (statusFilter === 'Out') {
-      outQuery = outQuery.ilike('status', '%Out%')
-    } else if (statusFilter === 'Cancel') {
-      outQuery = outQuery.ilike('status', '%Cancel%')
-    }
-
-    if (query) {
-      outQuery = outQuery.or(`unique_code.ilike.%${query}%,report_made_by.ilike.%${query}%,report_checked_by.ilike.%${query}%`)
-    }
-
-    const from = (page - 1) * pageSize
-    const to = from + pageSize - 1
-    const { data: outRecords, count } = await outQuery.range(from, to)
-    totalCount = count || 0
-
-    if (outRecords && outRecords.length > 0) {
-      const uniqueCodes = outRecords.map((r) => r.unique_code).filter(Boolean)
-      const { data: inData } = await supabase
-        .from('case_inward_entries')
-        .select('*')
-        .in('unique_code', uniqueCodes)
-
-      const inMap = new Map((inData || []).map((r) => [r.unique_code, r]))
-
-      records = outRecords.map((outRec) => {
-        const inRec = inMap.get(outRec.unique_code)
-        let tat: number | null = null
-        if (inRec?.in_timestamp && outRec.out_timestamp) {
-          const t1 = new Date(inRec.in_timestamp).getTime()
-          const t2 = new Date(outRec.out_timestamp).getTime()
-          tat = Math.max(0, Math.round(((t2 - t1) / (1000 * 60 * 60)) * 10) / 10)
-        }
-
-        return {
-          unique_code: outRec.unique_code,
-          status: outRec.status || 'Out',
-          in_timestamp: inRec?.in_timestamp || outRec.out_timestamp,
-          out_timestamp: outRec.out_timestamp,
-          tat_hours: tat,
-          team_name: inRec?.team_name || outRec.team_name || teamFilter || 'Defenders',
-          bank_name: inRec?.bank_name || '—',
-          borrower_applicant: inRec?.borrower_applicant || '—',
-          file_type: inRec?.file_type || 'LSR',
-          alloted_to: inRec?.alloted_to || 'Unassigned',
-          report_made_by: outRec.report_made_by || '—',
-          report_checked_by: outRec.report_checked_by || '—',
-          bill_amount: inRec?.bill_amount || 0,
-          billing: outRec.billing || 'Yes',
-          final_payment_mode: outRec.final_payment_mode || 'Credit',
-        }
-      })
-    }
-  } else {
-    // 2. Default: Query inward entries as master spine and join outward dispatches
-    let inQuery = supabase
-      .from('case_inward_entries')
-      .select('*', { count: 'exact' })
-      .order('in_timestamp', { ascending: false })
-
-    if (teamFilter) {
-      inQuery = inQuery.eq('team_name', teamFilter)
-    }
-
-    if (query) {
-      inQuery = inQuery.or(`borrower_applicant.ilike.%${query}%,unique_code.ilike.%${query}%,property_details.ilike.%${query}%`)
-    }
-
-    const from = (page - 1) * pageSize
-    const to = from + pageSize - 1
-    const { data: inRecords, count } = await inQuery.range(from, to)
-    totalCount = count || 0
-
-    if (inRecords && inRecords.length > 0) {
-      const uniqueCodes = inRecords.map((r) => r.unique_code).filter(Boolean)
-      const { data: outData } = await supabase
-        .from('case_outward_entries')
-        .select('*')
-        .in('unique_code', uniqueCodes)
-
-      const outMap = new Map((outData || []).map((r) => [r.unique_code, r]))
-
-      records = inRecords.map((inRec) => {
-        const outRec = outMap.get(inRec.unique_code)
-        let tat: number | null = null
-        if (inRec.in_timestamp && outRec?.out_timestamp) {
-          const t1 = new Date(inRec.in_timestamp).getTime()
-          const t2 = new Date(outRec.out_timestamp).getTime()
-          tat = Math.max(0, Math.round(((t2 - t1) / (1000 * 60 * 60)) * 10) / 10)
-        }
-
-        const rawStatus = outRec?.status || (outRec ? 'Out' : 'Pending')
-
-        return {
-          unique_code: inRec.unique_code,
-          status: rawStatus,
-          in_timestamp: inRec.in_timestamp,
-          out_timestamp: outRec?.out_timestamp || null,
-          tat_hours: tat,
-          team_name: inRec.team_name,
-          bank_name: inRec.bank_name,
-          borrower_applicant: inRec.borrower_applicant,
-          file_type: inRec.file_type,
-          alloted_to: inRec.alloted_to || 'Unassigned',
-          report_made_by: outRec?.report_made_by || '—',
-          report_checked_by: outRec?.report_checked_by || '—',
-          bill_amount: inRec.bill_amount || 0,
-          billing: outRec?.billing || 'Yes',
-          final_payment_mode: outRec?.final_payment_mode || 'Credit',
-        }
-      })
-    }
-  }
-
-  const totalPages = Math.ceil(totalCount / pageSize)
   const from = (page - 1) * pageSize
   const to = from + records.length - 1
 
@@ -194,11 +59,11 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
             <span>{teamScope ? `${teamScope} 360° Lifecycle` : '360° Case Lifecycle'}</span>
           </div>
           <h1 className="data-page-title">
-            {teamScope ? `${teamScope} Master Records` : 'Combined Master Records'}
+            {teamScope ? `${teamScope} Master Records` : 'Combined Master Records & Aging SLA'}
           </h1>
           <p className="data-page-desc">
             {teamScope
-              ? `Full 360-degree case lifecycle matching all attributes for ${teamScope} team (${totalCount.toLocaleString()} cases).`
+              ? `Full 360-degree case lifecycle for ${teamScope} team (${totalCount.toLocaleString()} total cases).`
               : `Full 360-degree Case Lifecycle matching 37-column Excel Combined Sheet (${totalCount.toLocaleString()} total cases).`}
           </p>
         </div>
@@ -248,38 +113,39 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
           )}
 
           <select name="status" defaultValue={statusFilter} className="filter-select">
-            <option value="">All Statuses</option>
-            <option value="Out">Completed (Out)</option>
-            <option value="Cancel">Cancelled</option>
-            <option value="Pending">Pending</option>
+            <option value="all">All Lifecycle Statuses</option>
+            <option value="out">Completed / Dispatched</option>
+            <option value="pending">Active Pending</option>
+            <option value="cancel">Cancelled Cases</option>
           </select>
 
           <button
             type="submit"
             className="btn-page"
-            style={{ background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)', color: '#FFFFFF', border: '1px solid rgba(217,119,6,0.4)', fontWeight: 700 }}
+            style={{ background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)', color: '#FFFFFF', border: '1px solid rgba(37,99,235,0.4)', fontWeight: 700 }}
           >
             <Filter size={14} />
             <span>Filter</span>
           </button>
 
-          {(query || (!teamScope && teamFilter) || statusFilter) && (
+          {(query || (!teamScope && teamFilter) || (statusFilter && statusFilter !== 'all')) && (
             <Link href="/dashboard/combined" className="btn-page">
               <RotateCcw size={13} />
-              <span>Clear</span>
+              <span>Reset</span>
             </Link>
           )}
         </div>
       </form>
 
-      {/* Master 360 Table */}
+      {/* Table */}
       <div className="table-card">
         <div className="table-responsive-wrapper">
           <table className="custom-table">
             <thead>
               <tr>
                 <th>Unique Code</th>
-                <th>Lifecycle</th>
+                <th>Status</th>
+                <th style={{ minWidth: '140px' }}>SLA Aging</th>
                 <th>In Timestamp</th>
                 <th>Out Timestamp</th>
                 <th>TAT (Hours)</th>
@@ -287,6 +153,7 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
                 <th>Bank / NBFC</th>
                 <th>Borrower / Applicant</th>
                 <th>File Type</th>
+                <th>Cheque No.</th>
                 <th>Alloted To</th>
                 <th>Report Made By</th>
                 <th>Report Checked By</th>
@@ -304,13 +171,19 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
                   const tat = r.tat_hours
 
                   return (
-                    <tr key={r.unique_code}>
+                    <tr key={r.unique_code} className={`row-aging-${r.aging.color.toLowerCase()}`}>
                       <td>
                         <span className="table-code">{r.unique_code}</span>
                       </td>
                       <td>
                         <span className={`status-badge ${isCancel ? 'cancel' : isPending ? 'pending' : 'out'}`}>
                           {isCancel ? 'Cancelled' : isPending ? 'Pending' : 'Out'}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`aging-badge ${r.aging.color.toLowerCase()}`}>
+                          <span className="aging-dot" />
+                          <span>{r.aging.label}</span>
                         </span>
                       </td>
                       <td>
@@ -330,6 +203,15 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
                       <td style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{r.bank_name}</td>
                       <td style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{r.borrower_applicant}</td>
                       <td style={{ color: 'var(--color-gold-dark)', fontWeight: 600 }}>{r.file_type}</td>
+                      <td>
+                        {r.cheque_number ? (
+                          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, color: '#D97706', background: '#FEF3C7', padding: '2px 8px', borderRadius: '4px', fontSize: '12px' }}>
+                            {r.cheque_number}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
                       <td style={{ color: '#1E40AF', fontWeight: 600 }}>{r.alloted_to}</td>
                       <td style={{ color: '#1E40AF', fontWeight: 600 }}>{r.report_made_by}</td>
                       <td style={{ color: '#B45309', fontWeight: 600 }}>{r.report_checked_by}</td>
@@ -343,8 +225,12 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
                 })
               ) : (
                 <tr>
-                  <td colSpan={15} style={{ textAlign: 'center', padding: '32px', color: '#64748B' }}>
-                    No matching combined records found.
+                  <td colSpan={17} style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                      <Clock size={28} style={{ color: '#94A3B8' }} />
+                      <strong style={{ color: '#334155' }}>No combined case records found</strong>
+                      <span style={{ fontSize: '12px' }}>Check search filters or reset filter selections.</span>
+                    </div>
                   </td>
                 </tr>
               )}

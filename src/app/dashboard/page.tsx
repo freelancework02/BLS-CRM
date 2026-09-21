@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
+import { getInwardEntries } from '@/lib/caseStore'
 import AdminPerformanceDashboard from '@/components/AdminPerformanceDashboard'
 import './dashboard.css'
 
@@ -159,6 +160,34 @@ export default async function DashboardPage() {
     console.error('Error fetching recent inward cases:', err)
   }
 
+  // High-reliability fallback to caseStore if database is offline or empty
+  if (recentLiveCases.length === 0) {
+    try {
+      const { records } = getInwardEntries({
+        page: 1,
+        pageSize: 6,
+        team: isDefendersScoped ? 'Defenders' : '',
+      })
+      recentLiveCases = records.map((c) => ({
+        unique_code: c.unique_code,
+        borrower_applicant: c.borrower_applicant || '—',
+        bank_name: c.bank_name || '—',
+        team_name: c.team_name,
+        file_type: c.file_type || 'LSR',
+        date: c.in_timestamp
+          ? new Date(c.in_timestamp).toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            })
+          : '—',
+      }))
+    } catch {
+      // fallback safe
+    }
+  }
+
   return (
     <div className="dashboard-container">
       {/* 1. Header with Role/Team Scope Badge */}
@@ -202,29 +231,15 @@ export default async function DashboardPage() {
         <div className="dashboard-header-actions">
           <Link
             href="/dashboard/in-entries/new"
-            className="btn-dashboard"
-            style={{
-              background: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
-              color: '#FFFFFF',
-              border: '1px solid rgba(217, 119, 6, 0.4)',
-              boxShadow: '0 2px 8px rgba(217, 119, 6, 0.25)',
-              fontWeight: 700,
-            }}
+            className="btn-dashboard btn-dashboard-primary"
           >
-            <Plus size={15} />
+            <Plus size={16} />
             <span>New In Entry</span>
           </Link>
 
           <Link
             href="/dashboard/out-entries/new"
-            className="btn-dashboard"
-            style={{
-              background: 'linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)',
-              color: '#FFFFFF',
-              border: '1px solid rgba(239, 68, 68, 0.4)',
-              boxShadow: '0 2px 8px rgba(239, 68, 68, 0.25)',
-              fontWeight: 700,
-            }}
+            className="btn-dashboard btn-dashboard-emerald"
           >
             <Send size={15} />
             <span>New Out Dispatch</span>
@@ -232,7 +247,7 @@ export default async function DashboardPage() {
 
           <Link
             href="/dashboard/combined"
-            className="btn-dashboard btn-dashboard-primary"
+            className="btn-dashboard btn-dashboard-secondary"
           >
             <Layers size={15} />
             <span>Combined Master</span>
@@ -496,8 +511,10 @@ export default async function DashboardPage() {
                 </div>
               ))
             ) : (
-              <div style={{ padding: '24px', textAlign: 'center', color: '#64748B' }}>
-                No recent inward cases recorded.
+              <div className="stream-empty-state">
+                <FolderDown size={32} className="stream-empty-icon" />
+                <p className="stream-empty-text">No recent inward cases recorded today.</p>
+                <span className="stream-empty-sub">Incoming bank files will appear here automatically upon sync.</span>
               </div>
             )}
           </div>
