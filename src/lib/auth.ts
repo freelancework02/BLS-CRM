@@ -81,7 +81,7 @@ const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string;
     primary_role: 'ENTRY_OPERATOR',
     roles: [{ name: 'ENTRY_OPERATOR', label: 'Entry Operator', workspace: 'ENTRY_OPERATOR' }],
     teams: [],
-    projects: [{ id: 'p1', name: 'Inward & Outward Register', code: 'IOR', data_scope: 'GLOBAL_ENTRY' }],
+    projects: [{ id: 'p1', name: 'In & Out Entry Register', code: 'IOR', data_scope: 'GLOBAL_ENTRY' }],
     permissions: ['entry:create', 'entry:read'],
     menus: []
   },

@@ -146,11 +146,11 @@ export default function NewInEntryPage() {
       <div className="form-header-box">
         <div className="form-badge-pill">
           <FolderDown size={14} />
-          <span>In Register</span>
+          <span>In Entry Desk</span>
         </div>
-        <h1 className="form-main-title">In Register form</h1>
+        <h1 className="form-main-title">New In Entry Form</h1>
         <p className="form-subtitle-desc">
-          Official case registration form matching the exact structure, questions, and dropdown data of the In Register Google Form.
+          Official case registration form to record In Entry with dynamic unique ID generation.
         </p>
         <div style={{ marginTop: '8px', fontSize: '12px', color: '#DC2626', fontWeight: 600 }}>
           * Indicates required question
@@ -715,15 +715,15 @@ export default function NewInEntryPage() {
         <div className="form-actions-bar">
           <Link href="/dashboard/in-entries" className="btn-cancel-form">
             <ArrowLeft size={15} />
-            <span>Cancel & Back to List</span>
+            <span>Cancel & Back to In Entries</span>
           </Link>
           <button type="submit" disabled={submitting} className="btn-submit-form">
             {submitting ? (
-              <span>Registering Entry...</span>
+              <span>Registering In Entry...</span>
             ) : (
               <>
                 <FolderDown size={16} />
-                <span>Submit</span>
+                <span>Submit In Entry</span>
               </>
             )}
           </button>

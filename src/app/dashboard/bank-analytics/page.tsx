@@ -4,7 +4,8 @@ import {
   Landmark,
   ArrowRight,
   CheckCircle2,
-  Building2
+  Building2,
+  FileSpreadsheet
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import '@/components/DataTable.css'
@@ -49,10 +50,32 @@ export default async function BankAnalyticsPage() {
             <Landmark size={14} />
             <span>Financial Institutions</span>
           </div>
-          <h1 className="data-page-title">Bank & NBFC Analytics</h1>
+          <h1 className="data-page-title">Bank &amp; NBFC Analytics</h1>
           <p className="data-page-desc">
-            Complete directory of all 66 partner financial institutions with inquiry counts and billing.
+            Complete directory of partner financial institutions with inquiry counts and billing.
           </p>
+        </div>
+        <div>
+          <Link
+            href="/dashboard/bank-reports"
+            className="btn-page"
+            style={{
+              background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+              color: '#FFFFFF',
+              fontWeight: 700,
+              padding: '9px 16px',
+              fontSize: '13px',
+              borderRadius: '8px',
+              border: '1px solid rgba(5, 150, 105, 0.4)',
+              boxShadow: '0 2px 8px rgba(5, 150, 105, 0.25)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+            }}
+          >
+            <FileSpreadsheet size={16} />
+            <span>Bank-Wise Collection &amp; Export Reports</span>
+          </Link>
         </div>
       </div>
 

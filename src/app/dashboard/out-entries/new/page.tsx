@@ -126,7 +126,7 @@ export default function NewOutEntryPage() {
       const data = await res.json()
 
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to submit outward dispatch.')
+        throw new Error(data.error || 'Failed to submit Out Entry.')
       }
 
       setSuccessCode(uniqueCode.trim().toUpperCase())
@@ -147,9 +147,9 @@ export default function NewOutEntryPage() {
           <FolderUp size={14} />
           <span>Out Register</span>
         </div>
-        <h1 className="form-main-title">Out Register form </h1>
+        <h1 className="form-main-title">New Out Entry Form</h1>
         <p className="form-subtitle-desc">
-          Enter Valid Unique Code
+          Enter Valid Unique Code to record Out Entry
         </p>
         <div style={{ marginTop: '8px', fontSize: '12px', color: '#DC2626', fontWeight: 600 }}>
           * Indicates required question
@@ -162,7 +162,7 @@ export default function NewOutEntryPage() {
           <div className="success-banner-text">
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px', fontWeight: 700, color: '#065F46' }}>
               <CheckCircle2 size={20} style={{ color: '#059669' }} />
-              <span>Outward Report Successfully Dispatched & Logged!</span>
+              <span>Out Entry Successfully Registered & Logged!</span>
             </div>
             <div style={{ marginTop: '4px', fontSize: '13.5px' }}>
               Case Code: <span className="success-code-highlight" style={{ fontSize: '15px', fontWeight: 800 }}>{successCode}</span> | Status: <strong style={{ color: '#059669' }}>{status}</strong>
@@ -525,15 +525,15 @@ export default function NewOutEntryPage() {
         <div className="form-actions-bar">
           <Link href="/dashboard/out-entries" className="btn-cancel-form">
             <ArrowLeft size={15} />
-            <span>Cancel & Back to Dispatches</span>
+            <span>Cancel & Back to Out Entries</span>
           </Link>
           <button type="submit" disabled={submitting} className="btn-submit-form" style={{ background: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)' }}>
             {submitting ? (
-              <span>Submitting Out Register...</span>
+              <span>Submitting Out Entry...</span>
             ) : (
               <>
                 <Send size={16} />
-                <span>Submit</span>
+                <span>Submit Out Entry</span>
               </>
             )}
           </button>

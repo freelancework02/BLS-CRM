@@ -15,8 +15,8 @@ import { getCombinedEntries } from '@/lib/caseStore'
 import '@/components/DataTable.css'
 
 export const metadata: Metadata = {
-  title: 'Combined Master — BLS Legal CRM',
-  description: 'Full 360-degree Case Lifecycle matching 37-column Excel Combined Sheet with Aging SLA tracking.',
+  title: 'In & Out Master — BLS Legal CRM',
+  description: 'Full 360-degree In & Out Case Lifecycle matching 37-column Excel Combined Sheet with Aging SLA tracking.',
 }
 
 interface PageProps {
@@ -56,15 +56,15 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
         <div>
           <div className="data-page-tag">
             {teamScope ? <Shield size={14} /> : <Layers size={14} />}
-            <span>{teamScope ? `${teamScope} 360° Lifecycle` : '360° Case Lifecycle'}</span>
+            <span>{teamScope ? `${teamScope} In & Out Lifecycle` : '360° In & Out Lifecycle'}</span>
           </div>
           <h1 className="data-page-title">
-            {teamScope ? `${teamScope} Master Records` : 'Combined Master Records & Aging SLA'}
+            {teamScope ? `${teamScope} In & Out Records` : 'In & Out Master Records & Aging SLA'}
           </h1>
           <p className="data-page-desc">
             {teamScope
-              ? `Full 360-degree case lifecycle for ${teamScope} team (${totalCount.toLocaleString()} total cases).`
-              : `Full 360-degree Case Lifecycle matching 37-column Excel Combined Sheet (${totalCount.toLocaleString()} total cases).`}
+              ? `Full In & Out case lifecycle for ${teamScope} team (${totalCount.toLocaleString()} total cases).`
+              : `Full 360-degree In & Out Case Lifecycle matching 37-column Excel Combined Sheet (${totalCount.toLocaleString()} total cases).`}
           </p>
         </div>
       </div>
@@ -113,9 +113,9 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
           )}
 
           <select name="status" defaultValue={statusFilter} className="filter-select">
-            <option value="all">All Lifecycle Statuses</option>
-            <option value="out">Completed / Dispatched</option>
-            <option value="pending">Active Pending</option>
+            <option value="all">All In & Out Statuses</option>
+            <option value="out">Out (Completed)</option>
+            <option value="pending">In (Active Pending)</option>
             <option value="cancel">Cancelled Cases</option>
           </select>
 
@@ -177,7 +177,7 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
                       </td>
                       <td>
                         <span className={`status-badge ${isCancel ? 'cancel' : isPending ? 'pending' : 'out'}`}>
-                          {isCancel ? 'Cancelled' : isPending ? 'Pending' : 'Out'}
+                          {isCancel ? 'Cancelled' : isPending ? 'In (Pending)' : 'Out'}
                         </span>
                       </td>
                       <td>
@@ -228,7 +228,7 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
                   <td colSpan={17} style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                       <Clock size={28} style={{ color: '#94A3B8' }} />
-                      <strong style={{ color: '#334155' }}>No combined case records found</strong>
+                      <strong style={{ color: '#334155' }}>No In & Out case records found</strong>
                       <span style={{ fontSize: '12px' }}>Check search filters or reset filter selections.</span>
                     </div>
                   </td>
@@ -242,7 +242,7 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
         <div className="table-footer">
           <div>
             Showing <strong>{records.length > 0 ? from + 1 : 0}</strong> to <strong>{Math.min(to + 1, totalCount)}</strong> of{' '}
-            <strong>{totalCount.toLocaleString()}</strong> combined records
+            <strong>{totalCount.toLocaleString()}</strong> In & Out records
           </div>
           <div className="pagination-group">
             {page > 1 && (

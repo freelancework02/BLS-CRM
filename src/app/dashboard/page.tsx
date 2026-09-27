@@ -223,8 +223,8 @@ export default async function DashboardPage() {
           </h1>
           <p className="dashboard-subtitle">
             {isDefendersScoped
-              ? 'Defenders team legal scrutiny, search reports, and outward dispatch analytics.'
-              : 'Enterprise legal practice dashboard with 360° cross-team visibility, bank analytics, and live inward queue.'}
+              ? 'Defenders team legal scrutiny, search reports, and Out entry analytics.'
+              : 'Enterprise legal practice dashboard with 360° cross-team visibility, bank analytics, and live In queue.'}
           </p>
         </div>
 
@@ -242,7 +242,7 @@ export default async function DashboardPage() {
             className="btn-dashboard btn-dashboard-emerald"
           >
             <Send size={15} />
-            <span>New Out Dispatch</span>
+            <span>New Out Entry</span>
           </Link>
 
           <Link
@@ -262,7 +262,7 @@ export default async function DashboardPage() {
           <div className="kpi-card-inner">
             <div className="kpi-info">
               <span className="kpi-label">
-                {isDefendersScoped ? 'Defenders Total Inward' : 'Total Inward Files'}
+                {isDefendersScoped ? 'Defenders Total In' : 'Total In Entries'}
               </span>
               <span className="kpi-value">{totalInward.toLocaleString()}</span>
               <span className="kpi-subtext positive">
@@ -280,7 +280,7 @@ export default async function DashboardPage() {
           <div className="kpi-card-inner">
             <div className="kpi-info">
               <span className="kpi-label">
-                {isDefendersScoped ? 'Defenders Outward Dispatched' : 'Total Outward Dispatched'}
+                {isDefendersScoped ? 'Defenders Total Out' : 'Total Out Entries'}
               </span>
               <span className="kpi-value">{totalOutward.toLocaleString()}</span>
               <span className="kpi-subtext positive">
@@ -479,13 +479,13 @@ export default async function DashboardPage() {
               <h3 className="stream-title">
                 <FolderDown size={18} />
                 <span>
-                  {isDefendersScoped ? 'Live Defenders Inward Stream' : 'Live Inward Case Stream'}
+                  {isDefendersScoped ? 'Live Defenders In Stream' : 'Live In Entry Stream'}
                 </span>
               </h3>
               <p className="stream-subtitle">
                 {isDefendersScoped
-                  ? 'Real-time incoming cases assigned to Defenders team'
-                  : 'Real-time incoming cases across all teams with instant code allocation'}
+                  ? 'Real-time In entries assigned to Defenders team'
+                  : 'Real-time In entries across all teams with instant code allocation'}
               </p>
             </div>
             <Link href="/dashboard/in-entries" className="stream-link">
@@ -513,7 +513,7 @@ export default async function DashboardPage() {
             ) : (
               <div className="stream-empty-state">
                 <FolderDown size={32} className="stream-empty-icon" />
-                <p className="stream-empty-text">No recent inward cases recorded today.</p>
+                <p className="stream-empty-text">No recent In entries recorded today.</p>
                 <span className="stream-empty-sub">Incoming bank files will appear here automatically upon sync.</span>
               </div>
             )}
@@ -532,12 +532,12 @@ export default async function DashboardPage() {
               </h3>
               <p className="stream-subtitle">
                 {isDefendersScoped
-                  ? 'Completed cases & average turnaround time for Defenders'
-                  : 'Highest case completion volumes & average turnaround time'}
+                  ? 'Completed Out entries & average turnaround time for Defenders'
+                  : 'Highest Out entry completion volumes & average turnaround time'}
               </p>
             </div>
             <Link href="/dashboard/out-entries" className="stream-link">
-              <span>View Dispatches</span>
+              <span>View Out Entries</span>
               <ArrowRight size={14} />
             </Link>
           </div>

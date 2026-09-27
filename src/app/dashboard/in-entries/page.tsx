@@ -19,7 +19,7 @@ import '@/components/DataTable.css'
 
 export const metadata: Metadata = {
   title: 'In Entries — BLS Legal CRM',
-  description: 'Master Inward Case Entries with Dynamic Aging SLA (Green, Yellow, Orange, Red) & 22 Attributes.',
+  description: 'Master In Entries with Dynamic Aging SLA (Green, Yellow, Orange, Red) & 22 Attributes.',
 }
 
 interface PageProps {
@@ -70,13 +70,13 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
         <div>
           <div className="data-page-tag">
             {teamScope ? <Shield size={14} /> : <FolderDown size={14} />}
-            <span>{teamScope ? `${teamScope} Team Scope` : 'Master File Repository'}</span>
+            <span>{teamScope ? `${teamScope} Team Scope` : 'In Entry Repository'}</span>
           </div>
           <h1 className="data-page-title">
-            {teamScope ? `${teamScope} Inward Cases` : 'Inward Case Entries & Aging SLA'}
+            {teamScope ? `${teamScope} In Entries` : 'In Entries & Aging SLA'}
           </h1>
           <p className="data-page-desc">
-            Track real-time TAT progression: 🟢 Days 1-2 (Green), 🟡 Days 3-4 (Yellow), 🟠 Days 5-6 (Orange), 🔴 Days 7+ (Red Alert until closed).
+            Track real-time TAT progression: 🟢 Days 1-2 (Green), 🟡 Days 3-4 (Yellow), 🟠 Days 5-7 (Orange), 🔴 Day 8+ (Red Alert until Out).
           </p>
         </div>
         <div>
@@ -95,7 +95,7 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
             }}
           >
             <Plus size={16} />
-            <span>New Inward Entry</span>
+            <span>New In Entry</span>
           </Link>
         </div>
       </div>
@@ -127,21 +127,21 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
           href={`/dashboard/in-entries?q=${query}&team=${teamFilter}&bank=${bankFilter}&sla=orange`}
           className={`sla-tab-btn ${slaFilter === 'orange' ? 'active orange' : ''}`}
         >
-          <span>🟠 Days 5-6 (Orange)</span>
+          <span>🟠 Days 5-7 (Orange)</span>
           <span className="sla-count-pill">{colorCounts.ORANGE}</span>
         </Link>
         <Link
           href={`/dashboard/in-entries?q=${query}&team=${teamFilter}&bank=${bankFilter}&sla=red`}
           className={`sla-tab-btn ${slaFilter === 'red' ? 'active red' : ''}`}
         >
-          <span>🔴 Days 7+ Overdue (Red)</span>
+          <span>🔴 Day 8+ (Red Alert)</span>
           <span className="sla-count-pill">{colorCounts.RED}</span>
         </Link>
         <Link
           href={`/dashboard/in-entries?q=${query}&team=${teamFilter}&bank=${bankFilter}&sla=closed`}
           className={`sla-tab-btn ${slaFilter === 'closed' ? 'active closed' : ''}`}
         >
-          <span>✓ Dispatched / Closed</span>
+          <span>✓ Out (Closed)</span>
           <span className="sla-count-pill">{colorCounts.CLOSED.toLocaleString()}</span>
         </Link>
       </div>
@@ -289,7 +289,7 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
                   <td colSpan={15} style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
                       <Clock size={28} style={{ color: '#94A3B8' }} />
-                      <strong style={{ color: '#334155' }}>No inward case records found</strong>
+                      <strong style={{ color: '#334155' }}>No In Entry records found</strong>
                       <span style={{ fontSize: '12px' }}>Try switching the SLA Aging filter tab above or clearing search criteria.</span>
                     </div>
                   </td>

@@ -457,24 +457,118 @@
 }
 .aging-badge.closed .aging-dot { background: #94A3B8; }
 
-/* Table Row Left Border Accent */
-.custom-table tbody tr.row-aging-green {
-  border-left: 4px solid #10B981;
+/* ============================================================
+   SLA AGING ENTIRE ROW BACKGROUND & ACCENT STYLING
+   ============================================================ */
+
+/* 1. Red Alert — Day 8+ (Severe Alert / Critical Overdue) */
+.custom-table tbody tr.row-aging-red,
+.custom-table tbody tr.row-aging-red > td {
+  background-color: #FEF2F2 !important;
+  border-bottom: 1px solid #FECACA !important;
+  color: #7F1D1D;
 }
-.custom-table tbody tr.row-aging-yellow {
-  border-left: 4px solid #EAB308;
-}
-.custom-table tbody tr.row-aging-orange {
-  border-left: 4px solid #F97316;
-}
+
 .custom-table tbody tr.row-aging-red {
-  border-left: 4px solid #EF4444;
-  background: rgba(254, 242, 242, 0.25);
+  border-left: 6px solid #DC2626 !important;
 }
-.custom-table tbody tr.row-aging-red:hover {
-  background: rgba(254, 242, 242, 0.6) !important;
+
+.custom-table tbody tr.row-aging-red:hover,
+.custom-table tbody tr.row-aging-red:hover > td {
+  background-color: #FEE2E2 !important;
 }
+
+.custom-table tbody tr.row-aging-red td .table-code {
+  background: #FFFFFF;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+  font-weight: 800;
+}
+
+/* 2. Orange — Days 5-7 (Critical Escalation) */
+.custom-table tbody tr.row-aging-orange,
+.custom-table tbody tr.row-aging-orange > td {
+  background-color: #FFF7ED !important;
+  border-bottom: 1px solid #FED7AA !important;
+  color: #7C2D12;
+}
+
+.custom-table tbody tr.row-aging-orange {
+  border-left: 6px solid #EA580C !important;
+}
+
+.custom-table tbody tr.row-aging-orange:hover,
+.custom-table tbody tr.row-aging-orange:hover > td {
+  background-color: #FFEDD5 !important;
+}
+
+.custom-table tbody tr.row-aging-orange td .table-code {
+  background: #FFFFFF;
+  border-color: #FDBA74;
+  color: #C2410C;
+}
+
+/* 3. Yellow — Days 3-4 (Warning / Attention) */
+.custom-table tbody tr.row-aging-yellow,
+.custom-table tbody tr.row-aging-yellow > td {
+  background-color: #FEFCE8 !important;
+  border-bottom: 1px solid #FEF08A !important;
+  color: #713F12;
+}
+
+.custom-table tbody tr.row-aging-yellow {
+  border-left: 6px solid #CA8A04 !important;
+}
+
+.custom-table tbody tr.row-aging-yellow:hover,
+.custom-table tbody tr.row-aging-yellow:hover > td {
+  background-color: #FEF9C3 !important;
+}
+
+.custom-table tbody tr.row-aging-yellow td .table-code {
+  background: #FFFFFF;
+  border-color: #FDE047;
+  color: #A16207;
+}
+
+/* 4. Green — Days 1-2 (Fresh Intake / In Target) */
+.custom-table tbody tr.row-aging-green,
+.custom-table tbody tr.row-aging-green > td {
+  background-color: #F0FDF4 !important;
+  border-bottom: 1px solid #BBF7D0 !important;
+  color: #14532D;
+}
+
+.custom-table tbody tr.row-aging-green {
+  border-left: 6px solid #16A34A !important;
+}
+
+.custom-table tbody tr.row-aging-green:hover,
+.custom-table tbody tr.row-aging-green:hover > td {
+  background-color: #DCFCE7 !important;
+}
+
+.custom-table tbody tr.row-aging-green td .table-code {
+  background: #FFFFFF;
+  border-color: #86EFAC;
+  color: #15803D;
+}
+
+/* 5. Closed — Dispatched / Completed */
+.custom-table tbody tr.row-aging-closed,
+.custom-table tbody tr.row-aging-closed > td {
+  background-color: #F8FAFC !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+  color: #334155;
+}
+
 .custom-table tbody tr.row-aging-closed {
-  border-left: 4px solid #CBD5E1;
+  border-left: 6px solid #94A3B8 !important;
 }
+
+.custom-table tbody tr.row-aging-closed:hover,
+.custom-table tbody tr.row-aging-closed:hover > td {
+  background-color: #F1F5F9 !important;
+}
+
 

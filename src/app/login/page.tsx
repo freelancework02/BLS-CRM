@@ -212,7 +212,7 @@ export default function LoginPage() {
                 </div>
                 <div className="feature-card-text">
                   <div className="feature-card-title">360° Case Lifecycles</div>
-                  <div className="feature-card-desc">End-to-end inward intake to final outward dispatch tracking.</div>
+                  <div className="feature-card-desc">End-to-end In Entry to Out Entry lifecycle tracking.</div>
                 </div>
               </div>
 

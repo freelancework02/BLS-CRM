@@ -16,6 +16,8 @@ import {
   Scale,
   Building2,
   Landmark,
+  FileSpreadsheet,
+  Wallet,
   X,
   Sparkles,
   CheckCircle2
@@ -46,15 +48,16 @@ const navSections: NavSection[] = [
     title: 'Quick Actions',
     items: [
       { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Form', badgeType: 'warning' },
-      { label: 'New Out Dispatch', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
+      { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
     ],
   },
   {
     title: 'Master Data & Entries',
     items: [
-      { label: 'In Entries', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
-      { label: 'Out Entries', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
-      { label: 'Combined Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+      { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
+      { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
+      { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+      { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
       { label: 'Court Drafts', icon: Gavel, href: '/dashboard/court-drafts' },
     ],
   },
@@ -68,8 +71,9 @@ const navSections: NavSection[] = [
     ],
   },
   {
-    title: 'Analytics & Directory',
+    title: 'Analytics & Reports',
     items: [
+      { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
       { label: 'Bank Analytics', icon: Landmark, href: '/dashboard/bank-analytics' },
     ],
   },
@@ -137,15 +141,16 @@ export default function Sidebar({
           title: 'Quick Operations',
           items: [
             { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Form', badgeType: 'warning' },
-            { label: 'New Out Dispatch', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
+            { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
           ],
         },
         {
           title: 'Defenders Master Data',
           items: [
-            { label: 'In Entries (DEF)', icon: FolderDown, href: '/dashboard/in-entries', badge: '2.0K', badgeType: 'default' },
-            { label: 'Out Entries (DEF)', icon: FolderUp, href: '/dashboard/out-entries', badge: '1.6K', badgeType: 'default' },
-            { label: 'Combined Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+            { label: 'In Entry (DEF)', icon: FolderDown, href: '/dashboard/in-entries', badge: '2.0K', badgeType: 'default' },
+            { label: 'Out Entry (DEF)', icon: FolderUp, href: '/dashboard/out-entries', badge: '1.6K', badgeType: 'default' },
+            { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+            { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
           ],
         },
         {
@@ -155,8 +160,9 @@ export default function Sidebar({
           ],
         },
         {
-          title: 'Analytics & Directory',
+          title: 'Analytics & Reports',
           items: [
+            { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
             { label: 'Bank Analytics', icon: Landmark, href: '/dashboard/bank-analytics' },
           ],
         },
@@ -175,16 +181,23 @@ export default function Sidebar({
           title: 'Quick Actions',
           items: [
             { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Form', badgeType: 'warning' },
-            { label: 'New Out Dispatch', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
+            { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
           ],
         },
         {
           title: 'Legal Master Records',
           items: [
-            { label: 'In Entries (Defenders)', icon: FolderDown, href: '/dashboard/in-entries', badge: 'DEF', badgeType: 'default' },
-            { label: 'Out Entries (Defenders)', icon: FolderUp, href: '/dashboard/out-entries', badge: 'DEF', badgeType: 'default' },
-            { label: 'Combined Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+            { label: 'In Entry (Defenders)', icon: FolderDown, href: '/dashboard/in-entries', badge: 'DEF', badgeType: 'default' },
+            { label: 'Out Entry (Defenders)', icon: FolderUp, href: '/dashboard/out-entries', badge: 'DEF', badgeType: 'default' },
+            { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+            { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
             { label: 'Court Drafts', icon: Gavel, href: '/dashboard/court-drafts' },
+          ],
+        },
+        {
+          title: 'Reports & Audits',
+          items: [
+            { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
           ],
         },
       ]
@@ -201,16 +214,23 @@ export default function Sidebar({
         {
           title: 'Data Entry Forms',
           items: [
-            { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Intake', badgeType: 'warning' },
-            { label: 'New Out Dispatch', icon: Send, href: '/dashboard/out-entries/new', badge: 'Dispatch', badgeType: 'danger' },
+            { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'In', badgeType: 'warning' },
+            { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Out', badgeType: 'danger' },
           ],
         },
         {
-          title: 'Intake & Dispatch Logs',
+          title: 'In & Out Entry Logs',
           items: [
-            { label: 'In Entries Log', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
-            { label: 'Out Entries Log', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
-            { label: 'Combined Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+            { label: 'In Entry Log', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
+            { label: 'Out Entry Log', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
+            { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+            { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
+          ],
+        },
+        {
+          title: 'Reconciliation & Reports',
+          items: [
+            { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
           ],
         },
       ]
@@ -228,15 +248,16 @@ export default function Sidebar({
         title: 'Quick Actions',
         items: [
           { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Form', badgeType: 'warning' },
-          { label: 'New Out Dispatch', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
+          { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
         ],
       },
       {
         title: 'Master Data & Entries',
         items: [
-          { label: 'In Entries', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
-          { label: 'Out Entries', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
-          { label: 'Combined Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+          { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
+          { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
+          { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
+          { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
           { label: 'Court Drafts', icon: Gavel, href: '/dashboard/court-drafts' },
         ],
       },
@@ -250,8 +271,9 @@ export default function Sidebar({
         ],
       },
       {
-        title: 'Analytics & Directory',
+        title: 'Analytics & Reports',
         items: [
+          { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
           { label: 'Bank Analytics', icon: Landmark, href: '/dashboard/bank-analytics' },
         ],
       },

@@ -423,7 +423,7 @@ export default function AdminPerformanceDashboard({
           <div className="admin-panel-header">
             <div className="admin-panel-title">
               <TableProperties size={17} className="panel-icon gold" />
-              <span>Team Intake vs Dispatch Performance</span>
+              <span>Team In vs Out Performance</span>
             </div>
             <span className="panel-badge">Live System Sync</span>
           </div>
@@ -433,8 +433,8 @@ export default function AdminPerformanceDashboard({
               <thead>
                 <tr>
                   <th style={{ width: '32%' }}>Operational Team</th>
-                  <th style={{ textAlign: 'center', width: '15%' }}>Inward</th>
-                  <th style={{ textAlign: 'center', width: '15%' }}>Outward</th>
+                  <th style={{ textAlign: 'center', width: '15%' }}>In Entry</th>
+                  <th style={{ textAlign: 'center', width: '15%' }}>Out Entry</th>
                   <th style={{ textAlign: 'center', width: '15%' }}>Pending</th>
                   <th style={{ width: '23%' }}>Completion Rate</th>
                 </tr>
@@ -525,8 +525,8 @@ export default function AdminPerformanceDashboard({
               <span>Volume Comparison (In vs Out)</span>
             </div>
             <div className="chart-legend-simple">
-              <span className="legend-box in-box">Inward</span>
-              <span className="legend-box out-box">Outward</span>
+              <span className="legend-box in-box">In</span>
+              <span className="legend-box out-box">Out</span>
             </div>
           </div>
 
@@ -586,13 +586,13 @@ export default function AdminPerformanceDashboard({
         </div>
       </div>
 
-      {/* ADVOCATE INWARD vs OUTWARD BREAKDOWN */}
+      {/* ADVOCATE IN vs OUT BREAKDOWN */}
       <div className="admin-advocate-breakdown">
         <div className="advocate-breakdown-header">
           <div>
             <div className="admin-panel-title">
               <Users size={18} className="panel-icon gold" />
-              <span>Individual Advocate Allotment & Dispatch Matrix</span>
+              <span>Individual Advocate Allotment & Out Entry Matrix</span>
             </div>
             <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
               Direct comparison of case files allotted vs completed reports per advocate
@@ -636,12 +636,12 @@ export default function AdminPerformanceDashboard({
         </div>
 
         <div className="advocate-side-by-side-grid">
-          {/* Inward Allotted Table */}
+          {/* In Entry Allotted Table */}
           <div className="advocate-table-card">
             <div className="advocate-table-header in-head">
               <div className="head-title">
                 <ArrowDownToLine size={16} />
-                <span>Cases Allotted To (Inward Intake)</span>
+                <span>Cases Allotted To (In Entry)</span>
               </div>
               <span className="count-pill in-pill">
                 {current.advocates[selectedTeamTab].in.reduce((acc, x) => acc + x.count, 0)} Total Files
@@ -652,7 +652,7 @@ export default function AdminPerformanceDashboard({
                 <thead>
                   <tr>
                     <th>Advocate Name</th>
-                    <th style={{ textAlign: 'right' }}>Allotted Inward</th>
+                    <th style={{ textAlign: 'right' }}>Allotted In</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -676,12 +676,12 @@ export default function AdminPerformanceDashboard({
             </div>
           </div>
 
-          {/* Outward Completed Table */}
+          {/* Out Entry Completed Table */}
           <div className="advocate-table-card">
             <div className="advocate-table-header out-head">
               <div className="head-title">
                 <ArrowUpFromLine size={16} />
-                <span>Reports Completed By (Outward Dispatches)</span>
+                <span>Reports Completed By (Out Entry)</span>
               </div>
               <span className="count-pill out-pill">
                 {current.advocates[selectedTeamTab].out.reduce((acc, x) => acc + x.count, 0)} Total Files
@@ -692,7 +692,7 @@ export default function AdminPerformanceDashboard({
                 <thead>
                   <tr>
                     <th>Advocate Name</th>
-                    <th style={{ textAlign: 'right' }}>Completed Outward</th>
+                    <th style={{ textAlign: 'right' }}>Completed Out</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -731,21 +731,21 @@ export default function AdminPerformanceDashboard({
             </p>
           </div>
 
-          {/* Tab Switcher for Outward vs Inward */}
+          {/* Tab Switcher for Out Entry vs In Entry */}
           <div className="crosstab-toggle-pills">
             <button
               className={`crosstab-toggle-btn ${activeCrosstabTab === 'OUT' ? 'active green' : ''}`}
               onClick={() => setActiveCrosstabTab('OUT')}
             >
               <FileCheck size={14} />
-              <span>Outward Completed ({current.grandTotal.out})</span>
+              <span>Out Entry Completed ({current.grandTotal.out})</span>
             </button>
             <button
               className={`crosstab-toggle-btn ${activeCrosstabTab === 'IN' ? 'active blue' : ''}`}
               onClick={() => setActiveCrosstabTab('IN')}
             >
               <FileSpreadsheet size={14} />
-              <span>Inward Logged ({current.grandTotal.in})</span>
+              <span>In Entry Logged ({current.grandTotal.in})</span>
             </button>
           </div>
         </div>

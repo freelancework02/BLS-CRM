@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       unique_code: newOutRecord.unique_code,
-      message: 'Outward report dispatched and registered successfully into CRM. Inward case marked as Closed.',
+      message: 'Out Entry registered successfully into CRM. In Entry marked as Out (Closed).',
       data: newOutRecord,
     })
   } catch (err: unknown) {

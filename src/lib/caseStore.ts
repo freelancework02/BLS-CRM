@@ -71,8 +71,8 @@ let cachedOutMap: Map<string, OutwardCaseRecord> | null = null
  * Calculates Aging SLA according to exact specification:
  * - Days 1 & 2: Green
  * - Days 3 & 4: Yellow
- * - Days 5 & 6: Orange
- * - Days 7+ until closed: Red
+ * - Days 5, 6 & 7: Orange
+ * - Day 8+ until closed: Red Alert
  * - Closed: Closed / Dispatched
  */
 export function calculateCaseAging(
@@ -116,7 +116,7 @@ export function calculateCaseAging(
       label: `Day ${diffDays} (Yellow)`,
       badgeClass: 'aging-yellow',
     }
-  } else if (diffDays <= 6) {
+  } else if (diffDays <= 7) {
     return {
       days: diffDays,
       color: 'ORANGE',
@@ -127,7 +127,7 @@ export function calculateCaseAging(
     return {
       days: diffDays,
       color: 'RED',
-      label: `Day ${diffDays}+ (Red Alert)`,
+      label: 'Day 8+ (Red Alert)',
       badgeClass: 'aging-red',
     }
   }
@@ -379,9 +379,299 @@ export function addOutwardEntry(outEntry: OutwardCaseRecord) {
     inwardRec.is_closed = true
     inwardRec.aging_color = 'CLOSED'
     inwardRec.aging_days = 0
-    inwardRec.sla_status = 'Closed / Dispatched'
+    inwardRec.sla_status = 'Out (Closed)'
   }
 
   persistStore()
   return outEntry
 }
+
+export interface BankReportFilter {
+  periodType?: 'monthly' | 'yearly' | 'custom' | 'all'
+  year?: string
+  month?: string
+  startDate?: string
+  endDate?: string
+  bank?: string
+  team?: string
+}
+
+export interface BankCollectionSummary {
+  bank_name: string
+  total_cases: number
+  completed_cases: number
+  pending_cases: number
+  total_billed: number
+  advance_collected: number
+  final_collected: number
+  total_collected: number
+  pending_amount: number
+  collection_rate: number
+  avg_tat_hours: number | null
+}
+
+export interface DetailedCaseItem {
+  unique_code: string
+  date: string
+  out_date: string | null
+  bank_name: string
+  branch: string | null
+  borrower_applicant: string
+  file_type: string
+  team_name: string
+  bill_amount: number
+  advance_amount_paid: number
+  final_payment_amount: number
+  total_collected: number
+  balance_amount: number
+  status: string
+  payment_mode: string
+  report_made_by: string
+  tat_hours: number | null
+}
+
+export interface BankReportResult {
+  periodLabel: string
+  kpis: {
+    total_banks: number
+    total_cases: number
+    completed_cases: number
+    pending_cases: number
+    total_billed: number
+    advance_collected: number
+    final_collected: number
+    total_collected: number
+    pending_amount: number
+    collection_rate: number
+    avg_tat_hours: number | null
+  }
+  bankSummaries: BankCollectionSummary[]
+  detailedCases: DetailedCaseItem[]
+  allBankNames: string[]
+}
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+]
+
+export function getBankWiseReport(filter: BankReportFilter = {}): BankReportResult {
+  const store = loadStore()
+  const outMap = cachedOutMap || new Map()
+
+  const periodType = filter.periodType || 'all'
+  const filterYear = filter.year || '2026'
+  const filterMonth = filter.month ? String(filter.month).padStart(2, '0') : ''
+  const filterStart = filter.startDate ? filter.startDate.slice(0, 10) : ''
+  const filterEnd = filter.endDate ? filter.endDate.slice(0, 10) : ''
+  const filterBank = (filter.bank || '').trim().toLowerCase()
+  const filterTeam = (filter.team || '').trim().toLowerCase()
+
+  // Extract all distinct bank names from store
+  const bankNamesSet = new Set<string>()
+  store.inward.forEach((item) => {
+    if (item.bank_name) bankNamesSet.add(item.bank_name.trim())
+  })
+  const allBankNames = Array.from(bankNamesSet).sort((a, b) => a.localeCompare(b))
+
+  // Determine friendly period label
+  let periodLabel = 'All-Time Records'
+  if (periodType === 'monthly') {
+    const mIdx = parseInt(filterMonth, 10) - 1
+    const mName = mIdx >= 0 && mIdx < 12 ? MONTH_NAMES[mIdx] : `Month ${filterMonth}`
+    periodLabel = `${mName} ${filterYear}`
+  } else if (periodType === 'yearly') {
+    periodLabel = `Financial Year ${filterYear}`
+  } else if (periodType === 'custom') {
+    periodLabel = `Custom Range: ${filterStart || 'Start'} to ${filterEnd || 'Present'}`
+  }
+
+  // Filter inward cases
+  const detailedCases: DetailedCaseItem[] = []
+  const bankMap = new Map<string, {
+    total_cases: number
+    completed_cases: number
+    pending_cases: number
+    total_billed: number
+    advance_collected: number
+    final_collected: number
+    tat_sum: number
+    tat_count: number
+  }>()
+
+  store.inward.forEach((inRec) => {
+    // 1. Team filter
+    if (filterTeam && filterTeam !== 'all') {
+      if ((inRec.team_name || '').toLowerCase() !== filterTeam) return
+    }
+
+    // 2. Bank filter
+    if (filterBank && filterBank !== 'all') {
+      if ((inRec.bank_name || '').toLowerCase() !== filterBank) return
+    }
+
+    // 3. Date filter
+    const inDateStr = inRec.in_timestamp ? inRec.in_timestamp.slice(0, 10) : ''
+    if (periodType === 'monthly' && inDateStr) {
+      const ym = inDateStr.slice(0, 7) // YYYY-MM
+      const expectedYm = `${filterYear}-${filterMonth}`
+      if (ym !== expectedYm) return
+    } else if (periodType === 'yearly' && inDateStr) {
+      const y = inDateStr.slice(0, 4)
+      if (y !== filterYear) return
+    } else if (periodType === 'custom') {
+      if (filterStart && inDateStr < filterStart) return
+      if (filterEnd && inDateStr > filterEnd) return
+    }
+
+    // Related outward record
+    const outRec = outMap.get(inRec.unique_code)
+
+    // Calculate TAT
+    let tatHours: number | null = null
+    if (inRec.in_timestamp && outRec?.out_timestamp) {
+      const t1 = new Date(inRec.in_timestamp).getTime()
+      const t2 = new Date(outRec.out_timestamp).getTime()
+      if (t2 >= t1) {
+        tatHours = Math.round(((t2 - t1) / (1000 * 60 * 60)) * 10) / 10
+      }
+    }
+
+    const bill = inRec.bill_amount || 0
+    const adv = inRec.advance_amount_paid || 0
+    const fin = outRec?.final_payment_amount || 0
+    const collected = adv + fin
+    const balance = Math.max(0, bill - collected)
+    const status = outRec?.status || (inRec.is_closed ? 'Out' : 'Pending')
+    const isCompleted = status.toLowerCase() === 'out' || inRec.is_closed
+
+    // Aggregate into bankMap
+    const bankKey = inRec.bank_name || 'Other'
+    if (!bankMap.has(bankKey)) {
+      bankMap.set(bankKey, {
+        total_cases: 0,
+        completed_cases: 0,
+        pending_cases: 0,
+        total_billed: 0,
+        advance_collected: 0,
+        final_collected: 0,
+        tat_sum: 0,
+        tat_count: 0,
+      })
+    }
+
+    const agg = bankMap.get(bankKey)!
+    agg.total_cases += 1
+    if (isCompleted) {
+      agg.completed_cases += 1
+    } else {
+      agg.pending_cases += 1
+    }
+    agg.total_billed += bill
+    agg.advance_collected += adv
+    agg.final_collected += fin
+    if (tatHours !== null) {
+      agg.tat_sum += tatHours
+      agg.tat_count += 1
+    }
+
+    detailedCases.push({
+      unique_code: inRec.unique_code,
+      date: inDateStr || '—',
+      out_date: outRec?.out_timestamp ? outRec.out_timestamp.slice(0, 10) : null,
+      bank_name: bankKey,
+      branch: inRec.branch || null,
+      borrower_applicant: inRec.borrower_applicant || '—',
+      file_type: inRec.file_type || 'LSR',
+      team_name: inRec.team_name,
+      bill_amount: bill,
+      advance_amount_paid: adv,
+      final_payment_amount: fin,
+      total_collected: collected,
+      balance_amount: balance,
+      status,
+      payment_mode: outRec?.final_payment_mode || (adv > 0 ? (inRec.advance_payment_type || 'Advance') : 'Credit / Pending'),
+      report_made_by: outRec?.report_made_by || inRec.alloted_to || '—',
+      tat_hours: tatHours,
+    })
+  })
+
+  // Build sorted bank summaries
+  const bankSummaries: BankCollectionSummary[] = []
+  let kpiTotalBilled = 0
+  let kpiTotalAdv = 0
+  let kpiTotalFinal = 0
+  let kpiCompleted = 0
+  let kpiPending = 0
+  let kpiTatSum = 0
+  let kpiTatCount = 0
+
+  bankMap.forEach((agg, bName) => {
+    const totCollected = agg.advance_collected + agg.final_collected
+    const pendingAmt = Math.max(0, agg.total_billed - totCollected)
+    const rate = agg.total_billed > 0
+      ? Math.min(100, Math.round((totCollected / agg.total_billed) * 1000) / 10)
+      : 0
+    const avgTat = agg.tat_count > 0
+      ? Math.round((agg.tat_sum / agg.tat_count) * 10) / 10
+      : null
+
+    bankSummaries.push({
+      bank_name: bName,
+      total_cases: agg.total_cases,
+      completed_cases: agg.completed_cases,
+      pending_cases: agg.pending_cases,
+      total_billed: agg.total_billed,
+      advance_collected: agg.advance_collected,
+      final_collected: agg.final_collected,
+      total_collected: totCollected,
+      pending_amount: pendingAmt,
+      collection_rate: rate,
+      avg_tat_hours: avgTat,
+    })
+
+    kpiTotalBilled += agg.total_billed
+    kpiTotalAdv += agg.advance_collected
+    kpiTotalFinal += agg.final_collected
+    kpiCompleted += agg.completed_cases
+    kpiPending += agg.pending_cases
+    kpiTatSum += agg.tat_sum
+    kpiTatCount += agg.tat_count
+  })
+
+  // Sort summaries descending by total_cases, then by total_billed
+  bankSummaries.sort((a, b) => {
+    if (b.total_cases !== a.total_cases) return b.total_cases - a.total_cases
+    return b.total_billed - a.total_billed
+  })
+
+  const totalCollectedAll = kpiTotalAdv + kpiTotalFinal
+  const pendingAmountAll = Math.max(0, kpiTotalBilled - totalCollectedAll)
+  const collectionRateAll = kpiTotalBilled > 0
+    ? Math.min(100, Math.round((totalCollectedAll / kpiTotalBilled) * 1000) / 10)
+    : 0
+  const avgTatAll = kpiTatCount > 0
+    ? Math.round((kpiTatSum / kpiTatCount) * 10) / 10
+    : null
+
+  return {
+    periodLabel,
+    kpis: {
+      total_banks: bankSummaries.length,
+      total_cases: detailedCases.length,
+      completed_cases: kpiCompleted,
+      pending_cases: kpiPending,
+      total_billed: kpiTotalBilled,
+      advance_collected: kpiTotalAdv,
+      final_collected: kpiTotalFinal,
+      total_collected: totalCollectedAll,
+      pending_amount: pendingAmountAll,
+      collection_rate: collectionRateAll,
+      avg_tat_hours: avgTatAll,
+    },
+    bankSummaries,
+    detailedCases,
+    allBankNames,
+  }
+}
+

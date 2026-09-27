@@ -16,7 +16,7 @@ import '@/components/DataTable.css'
 
 export const metadata: Metadata = {
   title: 'Out Entries — BLS Legal CRM',
-  description: 'Master Outward Dispatch Entries matching Excel Out Sheet.',
+  description: 'Master Out Entries matching Excel Out Sheet.',
 }
 
 interface PageProps {
@@ -66,15 +66,15 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
         <div>
           <div className="data-page-tag">
             {teamScope ? <Shield size={14} /> : <FolderUp size={14} />}
-            <span>{teamScope ? `${teamScope} Team Scope` : 'Dispatch & Quality Review'}</span>
+            <span>{teamScope ? `${teamScope} Team Scope` : 'Out Entry & Quality Review'}</span>
           </div>
           <h1 className="data-page-title">
-            {teamScope ? `${teamScope} Outward Dispatches` : 'Outward Dispatched Entries'}
+            {teamScope ? `${teamScope} Out Entries` : 'Out Entries'}
           </h1>
           <p className="data-page-desc">
             {teamScope
-              ? `Filtered repository of all ${totalCount.toLocaleString()} dispatched & verified reports for ${teamScope} team.`
-              : `Exact match of 'Out' sheet (${totalCount.toLocaleString()} total dispatched & verified files).`}
+              ? `Filtered repository of all ${totalCount.toLocaleString()} Out files for ${teamScope} team.`
+              : `Exact match of 'Out' sheet (${totalCount.toLocaleString()} total Out files).`}
           </p>
         </div>
         <div>
@@ -92,7 +92,7 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
             }}
           >
             <Plus size={16} />
-            <span>New Outward Dispatch</span>
+            <span>New Out Entry</span>
           </Link>
         </div>
       </div>
@@ -133,7 +133,7 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
 
           <select name="status" defaultValue={statusFilter} className="filter-select">
             <option value="">All Statuses (Out / Cancel / Pending)</option>
-            <option value="Out">Dispatched (Out)</option>
+            <option value="Out">Out (Completed)</option>
             <option value="Cancel">Cancelled (Cancel)</option>
             <option value="Pending">Pending</option>
           </select>
@@ -219,7 +219,7 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
               ) : (
                 <tr>
                   <td colSpan={12} style={{ textAlign: 'center', padding: '32px', color: '#64748B' }}>
-                    No outward dispatch records matching current filters.
+                    No Out Entry records matching current filters.
                   </td>
                 </tr>
               )}
