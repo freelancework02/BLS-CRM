@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers'
 import { createClient } from './supabase/server'
+import { loadEmployees } from './employeeStore'
 
 export const SESSION_COOKIE_NAME = 'bls_session_token'
 
@@ -18,6 +19,7 @@ export interface EmployeeSession {
   projects: Array<{ id: string; name: string; code: string; data_scope: string }>
   permissions: string[]
   menus: Array<{ key: string; label: string; icon: string; path: string; sort_order: number }>
+  allowed_menus?: string[]
 }
 
 const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string; mobile: string }> = [
@@ -127,10 +129,63 @@ export async function authenticateUser(identifier: string, password: string, ip?
       }
     }
   } catch {
-    // If remote DB call fails (e.g. offline/network issue), proceed to fallback verification
+    // If remote DB call fails, proceed to master store verification
   }
 
-  // Fallback credentials verification from password.txt
+  // Check persistent employee master store
+  try {
+    const employees = loadEmployees()
+    const matched = employees.find(
+      (u) =>
+        (u.username.toLowerCase() === cleanId ||
+         u.email.toLowerCase() === cleanId ||
+         u.mobile === cleanId ||
+         u.emp_code.toLowerCase() === cleanId) &&
+        u.password === cleanPass
+    )
+
+    if (matched) {
+      if (matched.status === 'INACTIVE') {
+        return {
+          success: false,
+          error: 'Your account is deactivated. Please contact the administrator.',
+        }
+      }
+
+      const tokenPayload = {
+        emp_id: matched.id,
+        username: matched.username,
+        ts: Date.now(),
+      }
+      const sessionToken = `bls_fb_${Buffer.from(JSON.stringify(tokenPayload)).toString('base64')}`
+
+      const cookieStore = await cookies()
+      cookieStore.set(SESSION_COOKIE_NAME, sessionToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7,
+      })
+
+      return {
+        success: true,
+        session_token: sessionToken,
+        employee: {
+          employee_id: matched.id,
+          full_name: matched.full_name,
+          email: matched.email,
+          username: matched.username,
+          workspace: matched.workspace,
+          primary_role: matched.primary_role,
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Error during employee store authentication:', err)
+  }
+
+  // Fallback credentials verification from hardcoded list
   const matchedUser = FALLBACK_USERS.find(
     (u) =>
       (u.username.toLowerCase() === cleanId ||
@@ -177,7 +232,7 @@ export async function authenticateUser(identifier: string, password: string, ip?
 }
 
 /**
- * Retrieves the current logged in employee context from the DB session or fallback token.
+ * Retrieves the current logged in employee context from the DB session, employee master store, or fallback token.
  */
 export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
   const cookieStore = await cookies()
@@ -192,6 +247,39 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
     try {
       const jsonStr = Buffer.from(token.replace('bls_fb_', ''), 'base64').toString('utf-8')
       const parsed = JSON.parse(jsonStr)
+
+      // First check in persistent employees master store
+      try {
+        const employees = loadEmployees()
+        const found = employees.find((u) => u.id === parsed.emp_id || u.username === parsed.username)
+        if (found) {
+          return {
+            valid: true,
+            employee_id: found.id,
+            emp_code: found.emp_code,
+            full_name: found.full_name,
+            email: found.email,
+            username: found.username,
+            workspace: found.workspace,
+            primary_role: found.primary_role,
+            roles: [{ name: found.primary_role, label: found.primary_role, workspace: found.workspace }],
+            teams: found.team_name ? [{
+              id: 't1',
+              name: found.team_name,
+              code: found.team_code || (found.team_name.toLowerCase().includes('spartan') ? 'SPT' : found.team_name.toLowerCase().includes('attorney') ? 'AIA' : found.team_name.toLowerCase().includes('manage') ? 'MGT' : 'DEF'),
+              role_in_team: found.role_in_team || 'MEMBER',
+            }] : [],
+            projects: [{ id: 'p1', name: 'Assigned Cases', code: 'AC', data_scope: 'ASSIGNED' }],
+            permissions: found.permissions || ['*'],
+            menus: [],
+            allowed_menus: found.allowed_menus,
+          }
+        }
+      } catch {
+        // ignore
+      }
+
+      // Check fallback users
       const user = FALLBACK_USERS.find((u) => u.employee_id === parsed.emp_id || u.username === parsed.username)
       if (user) {
         return {
@@ -241,7 +329,15 @@ export async function logoutUser() {
     }
   }
 
-  cookieStore.delete(SESSION_COOKIE_NAME)
+  // Explicitly expire cookie at root path to prevent sticky session issues
+  cookieStore.set(SESSION_COOKIE_NAME, '', {
+    path: '/',
+    maxAge: 0,
+    expires: new Date(0),
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+  })
 }
 
 /**

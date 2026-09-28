@@ -151,8 +151,7 @@ export default function LoginPage() {
         // fallback
       }
 
-      router.push('/dashboard')
-      router.refresh()
+      window.location.href = '/dashboard'
     } catch {
       setError('Unable to reach the authentication service. Please check your connection.')
       setLoading(false)

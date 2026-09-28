@@ -35,6 +35,7 @@ export default async function DashboardLayout({
       workspace={employee.workspace}
       teamName={teamName}
       teamCode={teamCode}
+      allowedMenus={employee.allowed_menus}
     >
       {children}
     </DashboardLayoutClient>

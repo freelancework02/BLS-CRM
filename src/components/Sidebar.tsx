@@ -20,7 +20,9 @@ import {
   Wallet,
   X,
   Sparkles,
-  CheckCircle2
+  CheckCircle2,
+  Users,
+  LogOut,
 } from 'lucide-react'
 import './Sidebar.css'
 
@@ -79,6 +81,26 @@ const navSections: NavSection[] = [
   },
 ]
 
+const HREF_TO_MENU_KEY: Record<string, string> = {
+  '/dashboard': 'dashboard',
+  '/dashboard/in-entries/new': 'in_entry_new',
+  '/dashboard/out-entries/new': 'out_entry_new',
+  '/dashboard/in-entries': 'in_entries',
+  '/dashboard/out-entries': 'out_entries',
+  '/dashboard/combined': 'combined_master',
+  '/dashboard/cash-diary': 'cash_diary',
+  '/dashboard/court-drafts': 'court_drafts',
+  '/dashboard/in-entries?team=Defenders': 'team_defenders',
+  '/dashboard/in-entries?team=Spartans': 'team_spartans',
+  '/dashboard/in-entries?team=Attorney+in+Action': 'team_aia',
+  '/dashboard/in-entries?team=Management': 'team_management',
+  '/dashboard/bank-reports': 'bank_reports',
+  '/dashboard/bank-analytics': 'bank_analytics',
+  '/dashboard/departments': 'department_master',
+  '/dashboard/banks': 'bank_master',
+  '/dashboard/employees': 'employee_master',
+}
+
 interface SidebarProps {
   isOpen?: boolean
   onClose?: () => void
@@ -89,6 +111,7 @@ interface SidebarProps {
   workspace?: string
   teamName?: string | null
   teamCode?: string | null
+  allowedMenus?: string[]
 }
 
 export default function Sidebar({
@@ -101,6 +124,7 @@ export default function Sidebar({
   workspace = 'SUPERADMIN',
   teamName = 'Defenders',
   teamCode = 'DEF',
+  allowedMenus,
 }: SidebarProps) {
   const pathname = usePathname()
   const [sessionUser, setSessionUser] = useState<{ full_name?: string; primary_role?: string; workspace?: string } | null>(null)
@@ -116,9 +140,16 @@ export default function Sidebar({
     }
   }, [pathname])
 
-  const userName = propUserName || sessionUser?.full_name || 'Legal Admin'
-  const userRole = propUserRole || sessionUser?.primary_role || 'Admin'
+const ROLE_LABELS: Record<string, string> = {
+  SUPERADMIN: 'Admin',
+  PROJECT_MANAGER: 'Team Leader',
+  ADVOCATE: 'Advocate',
+  ENTRY_OPERATOR: 'Entry Operator',
+}
+
   const roleUpper = (primaryRole || sessionUser?.workspace || sessionUser?.primary_role || 'SUPERADMIN').toUpperCase()
+  const userName = propUserName || sessionUser?.full_name || 'Legal Admin'
+  const userRole = propUserRole || ROLE_LABELS[roleUpper] || sessionUser?.primary_role || 'Admin'
 
   const initials = userName
     .split(' ')
@@ -127,28 +158,28 @@ export default function Sidebar({
     .toUpperCase()
     .slice(0, 2)
 
-  // Dynamic Navigation Sections based on Role
+  // Dynamic Navigation Sections based on Role (RBAC)
   const getNavSections = (): NavSection[] => {
     if (roleUpper === 'PROJECT_MANAGER') {
       return [
         {
-          title: 'Defenders Team Leader',
+          title: 'Overview',
           items: [
-            { label: 'Defenders Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+            { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
           ],
         },
         {
-          title: 'Quick Operations',
+          title: 'Quick Actions',
           items: [
             { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Form', badgeType: 'warning' },
             { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
           ],
         },
         {
-          title: 'Defenders Master Data',
+          title: 'Master Data & Entries',
           items: [
-            { label: 'In Entry (DEF)', icon: FolderDown, href: '/dashboard/in-entries', badge: '2.0K', badgeType: 'default' },
-            { label: 'Out Entry (DEF)', icon: FolderUp, href: '/dashboard/out-entries', badge: '1.6K', badgeType: 'default' },
+            { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: '2.0K', badgeType: 'default' },
+            { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '1.6K', badgeType: 'default' },
             { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
             { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
           ],
@@ -172,9 +203,9 @@ export default function Sidebar({
     if (roleUpper === 'ADVOCATE') {
       return [
         {
-          title: 'Advocate Workspace',
+          title: 'Overview',
           items: [
-            { label: 'Advocate Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+            { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
           ],
         },
         {
@@ -185,17 +216,17 @@ export default function Sidebar({
           ],
         },
         {
-          title: 'Legal Master Records',
+          title: 'Master Data & Entries',
           items: [
-            { label: 'In Entry (Defenders)', icon: FolderDown, href: '/dashboard/in-entries', badge: 'DEF', badgeType: 'default' },
-            { label: 'Out Entry (Defenders)', icon: FolderUp, href: '/dashboard/out-entries', badge: 'DEF', badgeType: 'default' },
+            { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: 'DEF', badgeType: 'default' },
+            { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: 'DEF', badgeType: 'default' },
             { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
             { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
             { label: 'Court Drafts', icon: Gavel, href: '/dashboard/court-drafts' },
           ],
         },
         {
-          title: 'Reports & Audits',
+          title: 'Analytics & Reports',
           items: [
             { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
           ],
@@ -206,29 +237,29 @@ export default function Sidebar({
     if (roleUpper === 'ENTRY_OPERATOR') {
       return [
         {
-          title: 'Data Operations',
+          title: 'Overview',
           items: [
-            { label: 'Operations Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+            { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
           ],
         },
         {
-          title: 'Data Entry Forms',
+          title: 'Quick Actions',
           items: [
             { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'In', badgeType: 'warning' },
             { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Out', badgeType: 'danger' },
           ],
         },
         {
-          title: 'In & Out Entry Logs',
+          title: 'Master Data & Entries',
           items: [
-            { label: 'In Entry Log', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
-            { label: 'Out Entry Log', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
+            { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
+            { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
             { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
             { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
           ],
         },
         {
-          title: 'Reconciliation & Reports',
+          title: 'Analytics & Reports',
           items: [
             { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
           ],
@@ -239,9 +270,9 @@ export default function Sidebar({
     // Default Admin Navigation (Full Cross-Team Access)
     return [
       {
-        title: 'Admin Overview',
+        title: 'Overview',
         items: [
-          { label: 'Executive Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+          { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
         ],
       },
       {
@@ -277,18 +308,34 @@ export default function Sidebar({
           { label: 'Bank Analytics', icon: Landmark, href: '/dashboard/bank-analytics' },
         ],
       },
+      {
+        title: 'Administration & Masters',
+        items: [
+          { label: 'Department Master', icon: Building2, href: '/dashboard/departments', badge: 'CRUD', badgeType: 'default' },
+          { label: 'Bank Master', icon: Landmark, href: '/dashboard/banks', badge: 'CRUD', badgeType: 'default' },
+          { label: 'Employee Master', icon: Users, href: '/dashboard/employees', badge: 'CRUD', badgeType: 'default' },
+        ],
+      },
     ]
   }
 
-  const navSections = getNavSections()
-  const workspaceSubtitle =
-    roleUpper === 'PROJECT_MANAGER'
-      ? 'Defenders Team Leader Portal'
-      : roleUpper === 'ADVOCATE'
-      ? 'Advocate Portal (Defenders)'
-      : roleUpper === 'ENTRY_OPERATOR'
-      ? 'Entry Operator Portal'
-      : 'Admin Portal'
+  const rawNavSections = getNavSections()
+  const userAllowedMenus = allowedMenus || (sessionUser as any)?.allowed_menus
+
+  // If user has specific menu assignments, filter items dynamically
+  const navSections = userAllowedMenus && Array.isArray(userAllowedMenus) && userAllowedMenus.length > 0 && !userAllowedMenus.includes('*')
+    ? rawNavSections
+        .map((sec) => ({
+          ...sec,
+          items: sec.items.filter((item) => {
+            const key = HREF_TO_MENU_KEY[item.href]
+            return !key || userAllowedMenus.includes(key)
+          }),
+        }))
+        .filter((sec) => sec.items.length > 0)
+    : rawNavSections
+
+  const workspaceSubtitle = `${ROLE_LABELS[roleUpper] || userRole || 'Admin'} Portal`
 
   return (
     <>
@@ -373,6 +420,43 @@ export default function Sidebar({
                 <span>{userRole}</span>
               </div>
             </div>
+            <button
+              type="button"
+              className="sidebar-logout-btn"
+              title="Sign Out"
+              aria-label="Sign Out"
+              onClick={async (e) => {
+                e.stopPropagation()
+                try {
+                  localStorage.removeItem('bls_session')
+                } catch {
+                  // ignore
+                }
+                await fetch('/api/auth/logout', { method: 'POST' })
+                window.location.href = '/login'
+              }}
+              style={{
+                marginLeft: 'auto',
+                background: 'rgba(239, 68, 68, 0.1)',
+                border: '1px solid rgba(239, 68, 68, 0.25)',
+                borderRadius: '8px',
+                padding: '6px',
+                color: '#ef4444',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.15s ease',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'rgba(239, 68, 68, 0.22)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'rgba(239, 68, 68, 0.1)'
+              }}
+            >
+              <LogOut size={15} />
+            </button>
           </div>
         </div>
       </aside>

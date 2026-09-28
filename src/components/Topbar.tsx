@@ -27,6 +27,13 @@ interface TopbarProps {
   onToggleSidebar?: () => void
 }
 
+const ROLE_LABELS: Record<string, string> = {
+  SUPERADMIN: 'Admin',
+  PROJECT_MANAGER: 'Team Leader',
+  ADVOCATE: 'Advocate',
+  ENTRY_OPERATOR: 'Entry Operator',
+}
+
 export default function Topbar({
   userEmail = 'admin@bls.com',
   userName = 'BLS Admin',
@@ -40,6 +47,9 @@ export default function Topbar({
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const [currentTime, setCurrentTime] = useState('')
   const dropdownRef = useRef<HTMLDivElement>(null)
+
+  const roleUpper = (primaryRole || workspace || 'SUPERADMIN').toUpperCase()
+  const displayRole = userRole && userRole !== 'SUPERADMIN' && userRole !== 'PROJECT_MANAGER' ? userRole : (ROLE_LABELS[roleUpper] || 'Admin')
 
   // Live clock
   useEffect(() => {
@@ -77,8 +87,7 @@ export default function Topbar({
       // ignore
     }
     await fetch('/api/auth/logout', { method: 'POST' })
-    router.push('/login')
-    router.refresh()
+    window.location.href = '/login'
   }
 
   const initials = userName
@@ -164,7 +173,7 @@ export default function Topbar({
             <div className="topbar-user-avatar" aria-hidden="true">{initials}</div>
             <div className="topbar-user-info">
               <span className="topbar-user-name">{userName}</span>
-              <span className="topbar-user-role">{userRole}</span>
+              <span className="topbar-user-role">{displayRole}</span>
             </div>
             <ChevronDown size={15} className={`topbar-chevron ${dropdownOpen ? 'rotated' : ''}`} />
           </button>
@@ -176,7 +185,7 @@ export default function Topbar({
                 <div className="dropdown-user-email">{userEmail}</div>
                 <div className="dropdown-role-tag">
                   <ShieldCheck size={12} />
-                  <span>{userRole}</span>
+                  <span>{displayRole}</span>
                 </div>
               </div>
 

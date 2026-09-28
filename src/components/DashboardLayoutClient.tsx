@@ -12,6 +12,7 @@ interface DashboardLayoutClientProps {
   workspace?: string
   teamName?: string | null
   teamCode?: string | null
+  allowedMenus?: string[]
   children: React.ReactNode
 }
 
@@ -23,6 +24,7 @@ export default function DashboardLayoutClient({
   workspace = 'SUPERADMIN',
   teamName,
   teamCode,
+  allowedMenus,
   children,
 }: DashboardLayoutClientProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -39,6 +41,7 @@ export default function DashboardLayoutClient({
         workspace={workspace}
         teamName={teamName}
         teamCode={teamCode}
+        allowedMenus={allowedMenus}
       />
       <Topbar
         userEmail={userEmail}
