@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BLS Legal CRM — Project Progress Report (Month 2)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-surface: #0c1220;
+      --bg-card: #111827;
+      --bg-card-hover: #152033;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(229, 169, 60, 0.35);
+      
+      --gold-primary: #e5a93c;
+      --gold-light: #f7cb73;
+      --gold-dark: #b88225;
+      --gold-gradient: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      --gold-glow: rgba(229, 169, 60, 0.18);
+      
+      --blue-accent: #3b82f6;
+      --emerald-accent: #10b981;
+      --purple-accent: #8b5cf6;
+      --amber-accent: #f59e0b;
+      --rose-accent: #f43f5e;
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      
+      --font-display: 'Cinzel', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Fixed Top Executive Control Bar */
+    .executive-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      transition: all 0.25s ease;
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--gold-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #070b14;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 0 16px var(--gold-glow);
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-btn-gold {
+      background: var(--gold-gradient);
+      color: #070b14;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 2px 12px var(--gold-glow);
+    }
+
+    .nav-btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 18px rgba(229, 169, 60, 0.35);
+    }
+
+    .slide-indicator {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--gold-primary);
+      background: rgba(229, 169, 60, 0.1);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(229, 169, 60, 0.25);
+    }
+
+    /* Presentation Deck Viewport */
+    .deck-container {
+      padding-top: 64px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Slide Section (Matches PDF 16:9 Landscape / Print Page) */
+    .slide-page {
+      width: 100%;
+      max-width: 1280px;
+      min-height: calc(100vh - 64px);
+      margin: 0 auto;
+      padding: 60px 70px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      background: radial-gradient(circle at 80% 20%, rgba(229, 169, 60, 0.03) 0%, transparent 60%);
+    }
+
+    /* Section Superheader */
+    .slide-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 16px;
+    }
+
+    .slide-tag::before {
+      content: '';
+      display: inline-block;
+      width: 24px;
+      height: 1.5px;
+      background: var(--gold-primary);
+    }
+
+    .slide-title {
+      font-family: var(--font-sans);
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #ffffff;
+      margin-bottom: 16px;
+    }
+
+    .slide-title-serif {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+      color: #ffffff;
+      margin-bottom: 24px;
+    }
+
+    .slide-title-serif em {
+      font-style: italic;
+      color: var(--gold-primary);
+      font-family: 'Cinzel', serif;
+    }
+
+    .slide-desc {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 960px;
+      line-height: 1.65;
+      margin-bottom: 40px;
+    }
+
+    /* Cover Page Styling */
+    .cover-slide {
+      justify-content: center;
+      align-items: flex-start;
+      padding: 90px 80px;
+      min-height: calc(100vh - 64px);
+      background: 
+        radial-gradient(ellipse at 85% 30%, rgba(229, 169, 60, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 15% 85%, rgba(37, 99, 235, 0.06) 0%, transparent 50%),
+        var(--bg-dark);
+    }
+
+    .cover-top-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .cover-top-meta span.divider {
+      color: rgba(229, 169, 60, 0.4);
+    }
+
+    .cover-sub-desc {
+      font-size: 20px;
+      color: #cbd5e1;
+      max-width: 760px;
+      line-height: 1.5;
+      margin-bottom: 50px;
+      font-weight: 300;
+    }
+
+    /* Overall Completion Badge (Ring) */
+    .progress-highlight-box {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      background: rgba(17, 24, 39, 0.7);
+      border: 1px solid rgba(229, 169, 60, 0.28);
+      border-radius: var(--radius-xl);
+      padding: 30px 42px;
+      margin-bottom: 60px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 24px rgba(229, 169, 60, 0.08);
+      max-width: 720px;
+    }
+
+    .ring-wrapper {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 8;
+    }
+
+    .ring-circle {
+      fill: none;
+      stroke: var(--gold-primary);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 326.7;
+      /* 69% of 326.7 = 225.4 -> dashoffset = 326.7 - 225.4 = 101.3 */
+      stroke-dashoffset: 101.3;
+      transition: stroke-dashoffset 1.5s ease-out;
+    }
+
+    .ring-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .ring-number {
+      font-size: 32px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1;
+      font-family: var(--font-sans);
+    }
+
+    .ring-label {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold-primary);
+      font-weight: 700;
+    }
+
+    .progress-highlight-text h3 {
+      font-size: 19px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .progress-highlight-text p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .progress-highlight-delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 4px 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 6px;
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Cover Footer Metadata */
+    .cover-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 36px;
+      width: 100%;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 32px;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meta-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 6px;
+    }
+
+    .meta-val {
+      font-size: 15px;
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+
+    .meta-val-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Clean Milestone Comparison Table */
+    .table-container {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 32px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    table.executive-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    table.executive-table th {
+      background: rgba(12, 18, 32, 0.9);
+      padding: 16px 20px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    table.executive-table td {
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-size: 14.5px;
+      vertical-align: middle;
+    }
+
+    table.executive-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.executive-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .status-completed {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+    }
+
+    .status-in-progress {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+    }
+
+    .status-ahead {
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      color: #c084fc;
+    }
+
+    .table-progress-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s ease-in-out;
+    }
+
+    .bar-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #ffffff;
+      min-width: 48px;
+      text-align: right;
+    }
+
+    /* Grid Cards for Key Achievements */
+    .kpi-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .achievement-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .achievement-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: all 0.25s ease;
+    }
+
+    .achievement-card:hover {
+      border-color: rgba(229, 169, 60, 0.35);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .achievement-card:hover::before {
+      background: var(--gold-gradient);
+    }
+
+    .achievement-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .achievement-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .achievement-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .achievement-delta {
+      font-size: 12px;
+      color: #34d399;
+      font-weight: 600;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Milestone Detail Layout (Columns) */
+    .milestone-detail-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      margin-top: 16px;
+    }
+
+    .feature-list-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 30px 32px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feature-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+    }
+
+    .feature-list-title {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      font-weight: 700;
+    }
+
+    .feature-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+    }
+
+    .feature-items-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14.5px;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .feature-bullet-check {
+      color: #10b981;
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .feature-bullet-arrow {
+      color: var(--gold-primary);
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .feature-item strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .feature-subtext {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Milestone Header Banner with Progress Bar */
+    .milestone-hero-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.9) 0%, rgba(12, 18, 32, 0.95) 100%);
+      border: 1px solid rgba(229, 169, 60, 0.25);
+      border-radius: var(--radius-lg);
+      padding: 28px 36px;
+      margin-bottom: 28px;
+    }
+
+    .milestone-hero-info h2 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .milestone-hero-info p {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    .milestone-pct-display {
+      text-align: right;
+    }
+
+    .milestone-pct-number {
+      font-size: 52px;
+      font-weight: 800;
+      color: var(--gold-primary);
+      line-height: 1;
+      font-family: var(--font-sans);
+    }
+
+    .milestone-pct-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .milestone-thin-progress {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .milestone-thin-fill {
+      height: 100%;
+      background: var(--gold-gradient);
+      border-radius: 2px;
+    }
+
+    /* Two-column functional breakdown */
+    .system-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      margin-bottom: 32px;
+    }
+
+    .matrix-category-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+    }
+
+    .matrix-category-card h3 {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .matrix-category-card h3::before {
+      content: '';
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold-primary);
+    }
+
+    .matrix-items-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .matrix-items-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+
+    .matrix-items-list li::before {
+      content: '—';
+      color: var(--gold-primary);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Priority Roadmap (What's Next) 3 Columns */
+    .priority-columns-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin-top: 10px;
+    }
+
+    .priority-column {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .priority-column-header {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .priority-high-header { color: #f43f5e; }
+    .priority-med-header { color: #f59e0b; }
+    .priority-low-header { color: #3b82f6; }
+
+    .priority-tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .priority-task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    .task-num-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      border: 1px solid currentColor;
+      margin-top: 1px;
+    }
+
+    .priority-high-num { color: #f43f5e; background: rgba(244, 63, 94, 0.1); }
+    .priority-med-num { color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+    .priority-low-num { color: #3b82f6; background: rgba(59, 130, 246, 0.1); }
+
+    /* Commercial Summary & Payment Table */
+    .commercial-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 32px;
+      margin-top: 16px;
+    }
+
+    .commercial-box {
+      background: linear-gradient(135deg, rgba(17, 24, 39, 0.8) 0%, rgba(12, 18, 32, 0.95) 100%);
+      border: 1px solid rgba(229, 169, 60, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 20px rgba(229, 169, 60, 0.08);
+    }
+
+    .commercial-box-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 12px;
+    }
+
+    .commercial-big-sum {
+      font-size: 46px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+      font-family: var(--font-sans);
+    }
+
+    .commercial-big-sum span {
+      color: var(--gold-primary);
+    }
+
+    .commercial-subtext {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    /* Slide Footer */
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 24px;
+      margin-top: 40px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--gold-primary);
+    }
+
+    .footer-page-num {
+      color: var(--gold-primary);
+      font-weight: 700;
+    }
+
+    /* Print Styles for Pixel Perfect PDF Export */
+    @media print {
+      body {
+        background: #070b14 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .executive-topbar {
+        display: none !important;
+      }
+
+      .deck-container {
+        padding-top: 0 !important;
+      }
+
+      .slide-page {
+        page-break-after: always !important;
+        break-after: page !important;
+        min-height: 100vh !important;
+        height: 100vh !important;
+        max-width: 100% !important;
+        padding: 40px 50px !important;
+        border: none !important;
+      }
+
+      .cover-slide {
+        min-height: 100vh !important;
+        height: 100vh !important;
+      }
+
+      .nav-btn, .executive-topbar {
+        display: none !important;
+      }
+    }
+
+    /* Responsive for Tablet & Mobile */
+    @media (max-width: 1024px) {
+      .slide-page {
+        padding: 40px 28px;
+        min-height: auto;
+      }
+      .slide-title-serif { font-size: 38px; }
+      .slide-title { font-size: 32px; }
+      .kpi-cards-grid { grid-template-columns: repeat(2, 1fr); }
+      .milestone-detail-layout { grid-template-columns: 1fr; }
+      .system-matrix-grid { grid-template-columns: 1fr; }
+      .priority-columns-grid { grid-template-columns: 1fr; }
+      .commercial-grid { grid-template-columns: 1fr; }
+      .cover-meta-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .kpi-cards-grid { grid-template-columns: 1fr; }
+      .cover-meta-grid { grid-template-columns: 1fr; }
+      .progress-highlight-box { flex-direction: column; text-align: center; }
+      .executive-topbar { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed Top Executive Bar -->
+  <header class="executive-topbar" id="executiveTopbar">
+    <div class="topbar-brand">
+      <div class="brand-mark">B</div>
+      <div class="brand-meta">
+        <span class="brand-title">BLS Legal CRM · Progress Report</span>
+        <span class="brand-sub">Bhokarikar Legal Services · Month 2 Review</span>
+      </div>
+    </div>
+
+    <div class="topbar-nav">
+      <span class="slide-indicator" id="slideIndicator">Slide 1 of 10</span>
+      <button class="nav-btn" onclick="prevSlide()" title="Previous Slide (←)">
+        <span>← Prev</span>
+      </button>
+      <button class="nav-btn" onclick="nextSlide()" title="Next Slide (→)">
+        <span>Next →</span>
+      </button>
+      <button class="nav-btn nav-btn-gold" onclick="window.print()" title="Print / Export to PDF">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span>Export PDF</span>
+      </button>
+      <a href="/dashboard" class="nav-btn" title="Open Live CRM System">
+        <span>Live System ↗</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Presentation Deck Container -->
+  <main class="deck-container" id="deckContainer">
+
+    <!-- ========================================== -->
+    <!-- SLIDE 1: COVER PAGE                        -->
+    <!-- ========================================== -->
+    <section class="slide-page cover-slide" id="slide-1">
+      <div>
+        <div class="cover-top-meta">
+          <span>PROJECT PROGRESS REPORT</span>
+          <span class="divider">·</span>
+          <span>MONTH 2 REVIEW</span>
+          <span class="divider">·</span>
+          <span>DIGITAL TRANSFORMATION</span>
+        </div>
+
+        <h1 class="slide-title-serif">
+          BLS Legal <em>CRM</em>
+        </h1>
+
+        <p class="cover-sub-desc">
+          Custom enterprise case management platform for <strong>Bhokarikar Legal Services</strong> — comprehensive development status, architectural deliverables, and milestone build review against the agreed project quotation.
+        </p>
+
+        <!-- Circular Completion Indicator -->
+        <div class="progress-highlight-box">
+          <div class="ring-wrapper">
+            <svg class="ring-svg" viewBox="0 0 120 120">
+              <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+              <circle class="ring-circle" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="ring-text">
+              <div class="ring-number">69%</div>
+              <div class="ring-label">Complete</div>
+            </div>
+          </div>
+
+          <div class="progress-highlight-text">
+            <h3>Overall Estimated Completion Across 4 Milestones</h3>
+            <p>
+              Weighted evenly by project phase (25% per milestone). Progress has surged from <strong>43% (Month 1)</strong> to <strong>69% (Month 2)</strong>, delivering core user masters, full bank analytics, court drafting engines, and early cash diary accounting.
+            </p>
+            <div class="progress-highlight-delta">
+              <span>▲ +26% Expansion Since Month 1 Progress Audit</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Metadata Grid -->
+      <div class="cover-meta-grid">
+        <div class="meta-item">
+          <span class="meta-label">PREPARED FOR</span>
+          <span class="meta-val">Bhokarikar Legal Services</span>
+          <span class="meta-val-sub">Corporate & Legal Operations</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">REPORT DATE</span>
+          <span class="meta-val">September 28, 2026</span>
+          <span class="meta-val-sub">Local Timestamp (IST)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">REPORTING PERIOD</span>
+          <span class="meta-val">Month 2 (Mid-Engagement)</span>
+          <span class="meta-val-sub">Roadmap Milestone 2 Review</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">PREPARED BY</span>
+          <span class="meta-val">Aawesh Manyar</span>
+          <span class="meta-val-sub">Project Manager · LBB (Let's Build Brand)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 2: EXECUTIVE SUMMARY & MATRIX        -->
+    <!-- ========================================== -->
+    <section class="slide-page" id="slide-2">
+      <div>
+        <span class="slide-tag">01 — OVERVIEW</span>
+        <h2 class="slide-title">Executive Summary</h2>
+        <p class="slide-desc">
+          The system continues rapid engineering against the 4-phase master schedule approved at kickoff. Phase 1 (Authentication & User Roles) is virtually 100% completed with on-screen staff and department management. Phase 2 (Case Intake & Bank Tracking) is 85% complete, and Phase 3 (Drafting & Court Records) has reached 55%. Additionally, Phase 4's Daily Cash Diary and Billing Performance Cockpit have been delivered ahead of schedule.
+        </p>
+
+        <!-- Milestone Progress Matrix Table -->
+        <div class="table-container">
+          <table class="executive-table">
+            <thead>
+              <tr>
+                <th>Milestone</th>
+                <th>Focus Area & Description</th>
+                <th>Quotation Budget</th>
+                <th>Month 1 Status</th>
+                <th>Current Status (Month 2)</th>
+                <th style="text-align: right;">Completion %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Milestone 1</strong></td>
+                <td>
+                  <strong>Authentication &amp; User Roles</strong>
+                  <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
+                    Secure sign-in, RBAC, Employee Master, Department Master, Profile section &amp; password updates
+                  </div>
+                </td>
+                <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹48,000 (25%)</td>
+                <td><span class="status-badge" style="background: rgba(255,255,255,0.06); color: #cbd5e1;">90%</span></td>
+                <td><span class="status-badge status-completed">✓ 100% Complete</span></td>
+                <td>
+                  <div class="table-progress-bar">
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 100%; background: #10b981;"></div>
+                    </div>
+                    <span class="bar-val" style="color: #34d399;">100%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td><strong>Milestone 2</strong></td>
+                <td>
+                  <strong>Case Intake &amp; Bank Tracking</strong>
+                  <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
+                    8-section In Entry, Outward dispatch, 66+ partner banks, TAT tracking &amp; reports
+                  </div>
+                </td>
+                <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹48,000 (25%)</td>
+                <td><span class="status-badge" style="background: rgba(255,255,255,0.06); color: #cbd5e1;">55%</span></td>
+                <td><span class="status-badge status-in-progress">⚡ Substantially Done</span></td>
+                <td>
+                  <div class="table-progress-bar">
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 85%; background: var(--gold-gradient);"></div>
+                    </div>
+                    <span class="bar-val" style="color: var(--gold-primary);">85%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td><strong>Milestone 3</strong></td>
+                <td>
+                  <strong>Drafting &amp; Court Records</strong>
+                  <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
+                    Court &amp; mortgage drafts register (Sheet2), quotation fees, litigation scrutiny
+                  </div>
+                </td>
+                <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹48,000 (25%)</td>
+                <td><span class="status-badge" style="background: rgba(255,255,255,0.06); color: #cbd5e1;">30%</span></td>
+                <td><span class="status-badge status-in-progress">⏳ In Active Build</span></td>
+                <td>
+                  <div class="table-progress-bar">
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 55%; background: #3b82f6;"></div>
+                    </div>
+                    <span class="bar-val" style="color: #60a5fa;">55%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <tr>
+                <td><strong>Milestone 4</strong></td>
+                <td>
+                  <strong>Accounts &amp; Possession Tracker</strong>
+                  <div style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
+                    Daily Cash Diary, office disbursement ledger, billing analytics cockpit
+                  </div>
+                </td>
+                <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹48,000 (25%)</td>
+                <td><span class="status-badge" style="background: rgba(255,255,255,0.06); color: #cbd5e1;">0%</span></td>
+                <td><span class="status-badge status-ahead">✦ Ahead of Schedule</span></td>
+                <td>
+                  <div class="table-progress-bar">
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width: 35%; background: #8b5cf6;"></div>
+                    </div>
+                    <span class="bar-val" style="color: #c084fc;">35%</span>
+                  </div>
+                </td>
+              </tr>
+
+              <tr style="background: rgba(229, 169, 60, 0.05); font-weight: 700;">
+                <td style="color: var(--gold-primary);">Engagement Total</td>
+                <td><strong>Complete 4-Phase Core CRM Development</strong></td>
+                <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹1,92,000 (100%)</td>
+                <td style="color: var(--text-muted);">43% (Month 1)</td>
+                <td><span class="status-badge status-completed">★ Overall Progress</span></td>
+                <td>
+                  <div class="table-progress-bar">
+                    <div class="bar-track" style="height: 10px; background: rgba(0,0,0,0.5);">
+                      <div class="bar-fill" style="width: 68.25%; background: var(--gold-gradient);"></div>
+                    </div>
+                    <span class="bar-val" style="color: var(--gold-light); font-size: 15px;">69%</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-left">
+          <span>BLS Legal CRM</span>
+          <span class="footer-dot"></span>
+          <span>Project Progress Report</span>
+          <span class="footer-dot"></span>
+          <span>Bhokarikar Legal Services</span>
+        </div>
+        <div class="footer-page-num">02</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 3: KEY OPERATIONAL ACHIEVEMENTS      -->
+    <!-- ========================================== -->
+    <section class="slide-page" id="slide-3">
+      <div>
+        <span class="slide-tag">02 — HIGHLIGHTS</span>
+        <h2 class="slide-title">Key Achievements (Month 2)</h2>
+        <p class="slide-desc">
+          Month 2 demonstrated marked velocity across database stabilization, administrative master screens, institutional financial reporting, and the deployment of our daily cash ledger.
+        </p>
+
+        <!-- 6 High Impact Cards -->
+        <div class="kpi-cards-grid">
+          <div class="achievement-card">
+            <div>
+              <div class="achievement-tag">
+                <span>LIVE PRODUCTION DATA</span>
+                <span>DATA</span>
+              </div>
+              <div class="achievement-title">5,680+ Cases</div>
+              <div class="achievement-desc">
+                Full inward historical dataset indexed and searchable in milliseconds, paired with 5,122+ outward records (90.2% completion rate).
+              </div>
+            </div>
+            <div class="achievement-delta">
+              <span>✓ 100% Real Case Data Synchronized</span>
+            </div>
+          </div>
+
+          <div class="achievement-card">
+            <div>
+              <div class="achievement-tag">
+                <span>NEW FEATURE · USER MGMT</span>
+                <span>RBAC MASTER</span>
+              </div>
+              <div class="achievement-title">Employee Master</div>
+              <div class="achievement-desc">
+                Complete on-screen user administration: add staff, assign passwords, toggle RBAC roles, and control granular sidebar menu permissions.
+              </div>
+            </div>
+            <div class="achievement-delta">
+              <span>✦ Milestone 1 Remaining Item Delivered</span>
+            </div>
+          </div>
+
+          <div class="achievement-card">
+            <div>
+              <div class="achievement-tag">
+                <span>NEW FEATURE · ACCOUNTS</span>
+                <span>EARLY ACCESS</span>
+              </div>
+              <div class="achievement-title">Daily Cash Diary</div>
+              <div class="achievement-desc">
+                Dedicated cash book module tracking daily firm receipts, advocate disbursements, client advances, and operational expenses with CSV export.
+              </div>
+            </div>
+            <div class="achievement-delta">
+              <span>★ Delivered 1 Month Ahead of Schedule</span>
+            </div>
+          </div>
+
+          <div class="achievement-card">
+            <div>
+              <div class="achievement-tag">
+                <span>INSTITUTIONAL PARTNERS</span>
+                <span>CLIENT NETWORK</span>
+              </div>
+              <div class="achievement-title">66+ Banks &amp; NBFCs</div>
+              <div class="achievement-desc">
+                Full Bank Master with custom billing arrangements, contacts, and automated reconciliation for Chola, Piramal, LIC HFL, and Central Bank.
+              </div>
+            </div>
+            <div class="achievement-delta">
+              <span>✓ Full Partner Directory Live</span>
+            </div>
+          </div>
+
+          <div class="achievement-card">
+            <div>
+              <div class="achievement-tag">
+                <span>SLA &amp; PERFORMANCE</span>
+                <span>VELOCITY</span>
+              </div>
+              <div class="achievement-title">14.2h Avg TAT</div>
+              <div class="achievement-desc">
+                Automated 48-hour SLA calculation with dynamic visual breach warnings, live aging status badges, and advocate leaderboard tracking.
+              </div>
+            </div>
+            <div class="achievement-delta">
+              <span>⚡ Beating 48-Hour Target by >60%</span>
+            </div>
+          </div>
+
+          <div class="achievement-card">
+            <div>
+              <div class="achievement-tag">
+                <span>LITIGATION &amp; DRAFTS</span>
+                <span>COURT MODULE</span>
+              </div>
+              <div class="achievement-title">Court Drafts Register</div>
+              <div class="achievement-desc">
+                Direct digital transformation of litigation matters, mortgage drafts, stamp duties, DHC charges, and allotted advocate tracking.
+              </div>
+            </div>
+            <div class="achievement-delta">
+              <span>✓ Litigation &amp; Drafting Workflow Live</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-left">
+          <span>BLS Legal CRM</span>
+          <span class="footer-dot"></span>
+          <span>Project Progress Report</span>
+          <span class="footer-dot"></span>
+          <span>Bhokarikar Legal Services</span>
+        </div>
+        <div class="footer-page-num">03</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 4: MILESTONE 1 DEEP DIVE             -->
+    <!-- ========================================== -->
+    <section class="slide-page" id="slide-4">
+      <div>
+        <div class="milestone-hero-banner">
+          <div class="milestone-hero-info">
+            <span class="slide-tag" style="margin-bottom: 8px;">MILESTONE 1 · ₹48,000 (25%)</span>
+            <h2>Authentication &amp; User Management</h2>
+            <p>Role-based access control, departmental hierarchies, staff credential management, personal profile &amp; self-service password update.</p>
+          </div>
+          <div class="milestone-pct-display">
+            <div class="milestone-pct-number" style="color: #10B981;">100%</div>
+            <div class="milestone-pct-sub">100% DELIVERED &amp; OPERATIONAL</div>
+          </div>
+        </div>
+
+        <div class="milestone-thin-progress">
+          <div class="milestone-thin-fill" style="width: 100%; background: #10B981;"></div>
+        </div>
+
+        <!-- 2 Column Breakdown -->
+        <div class="milestone-detail-layout">
+          <!-- Column 1: Completed -->
+          <div class="feature-list-card">
+            <div class="feature-list-header">
+              <span class="feature-list-title">COMPLETED DELIVERABLES</span>
+              <span class="feature-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">100% READY</span>
+            </div>
+            <div class="feature-items-wrapper">
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>User Profile &amp; Self-Service Password Update</strong>
+                  <span class="feature-subtext">Dedicated <code>/dashboard/profile</code> page allowing every user to update their account password, verify current password, check live password strength, and edit contact info.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Enterprise Multi-Role Authentication</strong>
+                  <span class="feature-subtext">Secure sign-in with 4 distinct roles: Admin, Team Leader (Project Manager), Advocate, and Entry Operator.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Employee &amp; Staff Master Panel</strong>
+                  <span class="feature-subtext">Live admin interface to create, edit, activate/deactivate staff, and view credentials securely with one-click copy.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Granular RBAC Menu Permissions</strong>
+                  <span class="feature-subtext">Admin can dynamically enable or restrict specific sidebar pages (Inward, Outward, Cash Diary, Reports) per employee.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Department &amp; Team Management</strong>
+                  <span class="feature-subtext">Full operational team directory (Defenders, Spartans, Attorney in Action, Management) with color coding and head assignments.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Team-Scoped Data Isolation</strong>
+                  <span class="feature-subtext">Team leaders and advocates only see their own team's cases (e.g. Defenders sees 2,059 cases), while SuperAdmin maintains global 360° oversight.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Remaining & Refinements -->
+          <div class="feature-list-card">
+            <div class="feature-list-header">
+              <span class="feature-list-title">FUTURE ENHANCEMENTS</span>
+              <span class="feature-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">PHASE 1 COMPLETE</span>
+            </div>
+            <div class="feature-items-wrapper">
+              <div class="feature-item">
+                <span class="feature-bullet-check" style="color: #34D399;">✓</span>
+                <div>
+                  <strong>Self-Service Password Management (Delivered)</strong>
+                  <span class="feature-subtext">Staff can now directly change their passwords from their personal profile section at any time.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>Staff Profile Picture Uploads</strong>
+                  <span class="feature-subtext">High-res avatar image uploads replacing generated initials when production cloud storage bucket is linked.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>Two-Factor Authentication (Optional Upgrade)</strong>
+                  <span class="feature-subtext">Time-based OTP verification for institutional security compliance during final hardening phase.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-left">
+          <span>BLS Legal CRM</span>
+          <span class="footer-dot"></span>
+          <span>Project Progress Report</span>
+          <span class="footer-dot"></span>
+          <span>Bhokarikar Legal Services</span>
+        </div>
+        <div class="footer-page-num">04</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 5: MILESTONE 2 DEEP DIVE             -->
+    <!-- ========================================== -->
+    <section class="slide-page" id="slide-5">
+      <div>
+        <div class="milestone-hero-banner">
+          <div class="milestone-hero-info">
+            <span class="slide-tag" style="margin-bottom: 8px;">MILESTONE 2 · ₹48,000 (25%)</span>
+            <h2>Sales &amp; Banking Module</h2>
+            <p>Case intake lifecycle, outward dispatch registry, partner bank network, and automated TAT tracking.</p>
+          </div>
+          <div class="milestone-pct-display">
+            <div class="milestone-pct-number">85%</div>
+            <div class="milestone-pct-sub">SURGED FROM 55% IN MONTH 1</div>
+          </div>
+        </div>
+
+        <div class="milestone-thin-progress">
+          <div class="milestone-thin-fill" style="width: 85%;"></div>
+        </div>
+
+        <!-- 2 Column Breakdown -->
+        <div class="milestone-detail-layout">
+          <!-- Column 1: Completed -->
+          <div class="feature-list-card">
+            <div class="feature-list-header">
+              <span class="feature-list-title">COMPLETED DELIVERABLES</span>
+              <span class="feature-badge" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">EXPANDED IN M2</span>
+            </div>
+            <div class="feature-items-wrapper">
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Comprehensive 8-Section In Entry Workflow</strong>
+                  <span class="feature-subtext">Captures Branch/DSA contact, borrower, 13-year search parameters, fees, advance cash/cheque, and instant unique code generation.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Outward Dispatch Verification &amp; Billing</strong>
+                  <span class="feature-subtext">Record report collector details, reviewing advocates, billing confirmation, and conditional payment methods (Cash, Online, Credit).</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>360° Combined Master Lifecycle</strong>
+                  <span class="feature-subtext">Unifies Inward and Outward registers into an end-to-end audit trail tracking exact turnaround duration and delivery status.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Bank &amp; Institution Master (66+ Institutions)</strong>
+                  <span class="feature-subtext">Searchable directory of partner banks with volume counters, SLA benchmarks, and relationship manager contacts.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Automated Bank-Wise Reporting &amp; CSV Export</strong>
+                  <span class="feature-subtext">Monthly, yearly, and custom period reconciliation with instantaneous CSV export for billing audits.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Remaining -->
+          <div class="feature-list-card">
+            <div class="feature-list-header">
+              <span class="feature-list-title">REMAINING SCOPE</span>
+              <span class="feature-badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">15% REMAINING</span>
+            </div>
+            <div class="feature-items-wrapper">
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>Pre-Intake Lead &amp; Prospect Tracking</strong>
+                  <span class="feature-subtext">Pipeline staging for bank inquiries before formal case unique code generation.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>Multi-Tier Project Lead Approval Gate</strong>
+                  <span class="feature-subtext">Formal electronic sign-off checklist required prior to final document handover to banks.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>Cloud Document Attachments</strong>
+                  <span class="feature-subtext">Direct PDF/Scanned Deed attachment upload to case file once cloud bucket hosting is activated.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-left">
+          <span>BLS Legal CRM</span>
+          <span class="footer-dot"></span>
+          <span>Project Progress Report</span>
+          <span class="footer-dot"></span>
+          <span>Bhokarikar Legal Services</span>
+        </div>
+        <div class="footer-page-num">05</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 6: MILESTONE 3 DEEP DIVE             -->
+    <!-- ========================================== -->
+    <section class="slide-page" id="slide-6">
+      <div>
+        <div class="milestone-hero-banner">
+          <div class="milestone-hero-info">
+            <span class="slide-tag" style="margin-bottom: 8px;">MILESTONE 3 · ₹48,000 (25%)</span>
+            <h2>Drafting &amp; Court Management</h2>
+            <p>Litigation tracking, court diary, mortgage drafting registry, and legal documentation workflows.</p>
+          </div>
+          <div class="milestone-pct-display">
+            <div class="milestone-pct-number">55%</div>
+            <div class="milestone-pct-sub">ADVANCED FROM 30% IN MONTH 1</div>
+          </div>
+        </div>
+
+        <div class="milestone-thin-progress">
+          <div class="milestone-thin-fill" style="width: 55%; background: linear-gradient(90deg, #3b82f6, #60a5fa);"></div>
+        </div>
+
+        <!-- 2 Column Breakdown -->
+        <div class="milestone-detail-layout">
+          <!-- Column 1: Completed -->
+          <div class="feature-list-card">
+            <div class="feature-list-header">
+              <span class="feature-list-title">COMPLETED DELIVERABLES</span>
+              <span class="feature-badge" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa;">FOUNDATION LIVE</span>
+            </div>
+            <div class="feature-items-wrapper">
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Court &amp; Mortgage Drafts Registry</strong>
+                  <span class="feature-subtext">Direct digital transformation of physical Sheet2: tracking litigation matters, mortgage drafts, DHC charges, and stamp duty fees.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Draft Workflow Attribution</strong>
+                  <span class="feature-subtext">Detailed record of draft maker, review advocate, allotted team member, and firm quotation amount.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Multilingual Case Categorization</strong>
+                  <span class="feature-subtext">Tracking Marathi &amp; English paper notices, title search reports (LSR), audit cases, and bank vetting files.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Target &amp; Realized Filing Tracking</strong>
+                  <span class="feature-subtext">Executive performance cockpit tracking monthly court filing targets (50 cases/mo) and LSR/Vetting volume quotas.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Remaining -->
+          <div class="feature-list-card">
+            <div class="feature-list-header">
+              <span class="feature-list-title">PLANNED NEXT IN MONTH 3</span>
+              <span class="feature-badge" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">45% UPCOMING</span>
+            </div>
+            <div class="feature-items-wrapper">
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>Interactive Court Diary &amp; Hearing Calendar</strong>
+                  <span class="feature-subtext">Daily listing of upcoming court dates, bench allocations, hearing stages, and automated adjournment notices.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>Standardized Marathi &amp; English Legal Notice Templates</strong>
+                  <span class="feature-subtext">Template generator for demand notices, paper publication notices, and standard mortgage covenants.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>Multiple Case Linking &amp; Cross-Litigation Index</strong>
+                  <span class="feature-subtext">Link DRT, Securitization, Section 138, and Civil court proceedings to a single primary borrower profile.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-left">
+          <span>BLS Legal CRM</span>
+          <span class="footer-dot"></span>
+          <span>Project Progress Report</span>
+          <span class="footer-dot"></span>
+          <span>Bhokarikar Legal Services</span>
+        </div>
+        <div class="footer-page-num">06</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 7: MILESTONE 4 DEEP DIVE             -->
+    <!-- ========================================== -->
+    <section class="slide-page" id="slide-7">
+      <div>
+        <div class="milestone-hero-banner">
+          <div class="milestone-hero-info">
+            <span class="slide-tag" style="margin-bottom: 8px;">MILESTONE 4 · ₹48,000 (25%)</span>
+            <h2>Accounts &amp; Possession Tracker</h2>
+            <p>Financial ledger, daily cash tracking, expense reconciliation, property possession workflows, and recovery audits.</p>
+          </div>
+          <div class="milestone-pct-display">
+            <div class="milestone-pct-number">35%</div>
+            <div class="milestone-pct-sub">AHEAD OF SCHEDULE (WAS 0% IN M1)</div>
+          </div>
+        </div>
+
+        <div class="milestone-thin-progress">
+          <div class="milestone-thin-fill" style="width: 35%; background: linear-gradient(90deg, #8b5cf6, #c084fc);"></div>
+        </div>
+
+        <!-- 2 Column Breakdown -->
+        <div class="milestone-detail-layout">
+          <!-- Column 1: Completed Early -->
+          <div class="feature-list-card">
+            <div class="feature-list-header">
+              <span class="feature-list-title">DELIVERED AHEAD OF SCHEDULE</span>
+              <span class="feature-badge" style="background: rgba(139, 92, 246, 0.15); color: #c084fc;">PHASE 4 EARLY ACCESS</span>
+            </div>
+            <div class="feature-items-wrapper">
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Daily Cash Diary &amp; Expense Ledger Module</strong>
+                  <span class="feature-subtext">Launched live cash book at <code>/dashboard/cash-diary</code> tracking daily physical cash inflows and outflows.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Categorized Disbursement Book</strong>
+                  <span class="feature-subtext">Tracking office expenses, advocate fees, client advance receipts, search fee disbursements, and runner expenses.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Real-Time Cash Balance Computation</strong>
+                  <span class="feature-subtext">Dynamic closing cash calculation with voucher/receipt number tracking and CSV cash book export.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-check">✓</span>
+                <div>
+                  <strong>Executive Realized Revenue Cockpit</strong>
+                  <span class="feature-subtext">Tracking monthly billed and realized practice revenue (₹7,50,200 August, ₹9,20,400 July, ₹1.84+ Cr total volume).</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Scheduled in Final Month -->
+          <div class="feature-list-card">
+            <div class="feature-list-header">
+              <span class="feature-list-title">PLANNED IN FINAL PHASE (MONTH 4)</span>
+              <span class="feature-badge" style="background: rgba(255, 255, 255, 0.08); color: var(--text-secondary);">SCHEDULED IN M4</span>
+            </div>
+            <div class="feature-items-wrapper">
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>SARFAESI Property Possession Tracker</strong>
+                  <span class="feature-subtext">Milestone tracking for Section 13(2) notices, Section 13(4) symbolic possession, and DM/CMM order tracking.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>Court Commissioner &amp; Physical Possession Logs</strong>
+                  <span class="feature-subtext">Police aid requests, court commissioner appointment dates, and physical possession handover reports.</span>
+                </div>
+              </div>
+              <div class="feature-item">
+                <span class="feature-bullet-arrow">›</span>
+                <div>
+                  <strong>One-Time Settlement (OTS) &amp; Recovery Milestones</strong>
+                  <span class="feature-subtext">Settlement proposal logs, bank approval letters, and recovery amount realization schedules.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-left">
+          <span>BLS Legal CRM</span>
+          <span class="footer-dot"></span>
+          <span>Project Progress Report</span>
+          <span class="footer-dot"></span>
+          <span>Bhokarikar Legal Services</span>
+        </div>
+        <div class="footer-page-num">07</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 8: WHAT'S BUILT SO FAR               -->
+    <!-- ========================================== -->
+    <section class="slide-page" id="slide-8">
+      <div>
+        <span class="slide-tag">03 — CURRENT STATE</span>
+        <h2 class="slide-title">System Functional Architecture</h2>
+        <p class="slide-desc">
+          A bird's eye view of all enterprise capabilities currently deployed and operating live within the Bhokarikar Legal Services CRM.
+        </p>
+
+        <!-- 4 Grid Functional Categories -->
+        <div class="system-matrix-grid">
+          <div class="matrix-category-card">
+            <h3>CASE REGISTRATION &amp; INTAKE</h3>
+            <ul class="matrix-items-list">
+              <li>Comprehensive 8-section Inward Entry form with automatic code sequencing</li>
+              <li>Searchable Inward registry with instant client, bank, and borrower filtering</li>
+              <li>Outward dispatch registry with 5,122+ records and collection details</li>
+              <li>Combined 360° master table reconciling intake to output with turnaround analytics</li>
+              <li>Automated 48-hour SLA calculation with dynamic visual breach tags</li>
+            </ul>
+          </div>
+
+          <div class="matrix-category-card">
+            <h3>INSTITUTIONAL CLIENTS &amp; REPORTS</h3>
+            <ul class="matrix-items-list">
+              <li>Complete directory of 66+ partner banks, NBFCs, and financial lenders</li>
+              <li>Bank-wise volume and revenue performance analytics</li>
+              <li>Monthly and annual collection reconciliation reports with 1-click CSV export</li>
+              <li>Custom date-range billing audit tailored for bank billing submissions</li>
+              <li>Top lender rankings (Chola HL, Central Bank, Piramal, Ujjivan, Credit Saison)</li>
+            </ul>
+          </div>
+
+          <div class="matrix-category-card">
+            <h3>USER &amp; DEPARTMENT MASTER (NEW)</h3>
+            <ul class="matrix-items-list">
+              <li>Employee Master interface with live CRUD operations and credential viewer</li>
+              <li>Role-Based Access Control (SuperAdmin, Team Leader, Advocate, Entry Operator)</li>
+              <li>Granular menu permissions per user to configure customized sidebars</li>
+              <li>Department &amp; operational team master with active/inactive management</li>
+              <li>Team-scoped data isolation ensuring advocates only see relevant case files</li>
+            </ul>
+          </div>
+
+          <div class="matrix-category-card">
+            <h3>COURT DRAFTS &amp; CASH LEDGER (NEW)</h3>
+            <ul class="matrix-items-list">
+              <li>Court &amp; Mortgage Drafts registry with quotation, DHC, and stamp duty logs</li>
+              <li>Daily Cash Diary module for managing physical cash inflows, receipts &amp; vouchers</li>
+              <li>Expense tracking for case disbursements, search charges, and runner fees</li>
+              <li>Admin Performance Cockpit with monthly billing totals and advocate leaderboards</li>
+              <li>Monthly target tracking for 1,200 LSR/Vetting files and 50 court filings</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-left">
+          <span>BLS Legal CRM</span>
+          <span class="footer-dot"></span>
+          <span>Project Progress Report</span>
+          <span class="footer-dot"></span>
+          <span>Bhokarikar Legal Services</span>
+        </div>
+        <div class="footer-page-num">08</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 9: COMMERCIAL & PAYMENT STATUS       -->
+    <!-- ========================================== -->
+    <section class="slide-page" id="slide-9">
+      <div>
+        <span class="slide-tag">04 — COMMERCIALS</span>
+        <h2 class="slide-title">Payment &amp; Milestone Reconciliation</h2>
+        <p class="slide-desc">
+          Review of deliverables against the agreed commercial quotation and milestone payment schedule.
+        </p>
+
+        <div class="commercial-grid">
+          <!-- Table -->
+          <div class="table-container" style="margin-bottom: 0;">
+            <table class="executive-table">
+              <thead>
+                <tr>
+                  <th>Phase</th>
+                  <th>Deliverable Milestone</th>
+                  <th>Amount</th>
+                  <th>Build Status</th>
+                  <th>Billing Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Month 1</strong></td>
+                  <td>Milestone 1: Authentication &amp; User Management</td>
+                  <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹48,000</td>
+                  <td><span class="status-badge status-completed">98% Done</span></td>
+                  <td style="color: #34d399; font-weight: 600;">Invoiced / Due</td>
+                </tr>
+
+                <tr>
+                  <td><strong>Month 2</strong></td>
+                  <td>Milestone 2: Sales &amp; Banking Module</td>
+                  <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹48,000</td>
+                  <td><span class="status-badge status-in-progress">85% Done</span></td>
+                  <td style="color: #fbbf24; font-weight: 600;">Current Phase Review</td>
+                </tr>
+
+                <tr>
+                  <td><strong>Month 3</strong></td>
+                  <td>Milestone 3: Drafting &amp; Court Module</td>
+                  <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹48,000</td>
+                  <td><span class="status-badge status-in-progress">55% Underway</span></td>
+                  <td style="color: var(--text-muted);">Scheduled Next</td>
+                </tr>
+
+                <tr>
+                  <td><strong>Month 4</strong></td>
+                  <td>Milestone 4: Accounts &amp; Possession Tracker</td>
+                  <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹48,000</td>
+                  <td><span class="status-badge status-ahead">35% Early Delivery</span></td>
+                  <td style="color: var(--text-muted);">Upcoming</td>
+                </tr>
+
+                <tr style="background: rgba(255, 255, 255, 0.02);">
+                  <td><strong>Month 5 &amp; 6</strong></td>
+                  <td>Implementation, Staff Training &amp; Maintenance (2 Mos)</td>
+                  <td style="font-family: var(--font-mono); color: var(--gold-primary);">₹30,000</td>
+                  <td><span class="status-badge" style="background: rgba(255,255,255,0.06); color: #94a3b8;">Planned</span></td>
+                  <td style="color: var(--text-muted);">Post-Deployment</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Highlight Commercial Card -->
+          <div class="commercial-box">
+            <span class="commercial-box-label">GRAND TOTAL ENGAGEMENT</span>
+            <div class="commercial-big-sum">
+              ₹2,22,000
+            </div>
+            <div class="commercial-subtext">
+              Comprehensive 6-month digital transformation engagement covering custom software design, development, live deployment, department training, and 2 months of post-go-live stabilization.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-left">
+          <span>BLS Legal CRM</span>
+          <span class="footer-dot"></span>
+          <span>Project Progress Report</span>
+          <span class="footer-dot"></span>
+          <span>Bhokarikar Legal Services</span>
+        </div>
+        <div class="footer-page-num">09</div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- SLIDE 10: WHAT'S NEXT & ROADMAP            -->
+    <!-- ========================================== -->
+    <section class="slide-page" id="slide-10">
+      <div>
+        <span class="slide-tag">05 — ROADMAP</span>
+        <h2 class="slide-title">What's Next (Month 3 Focus)</h2>
+        <p class="slide-desc">
+          Prioritized engineering queue heading into Month 3, focusing on court hearing schedules, litigation workflows, and document management.
+        </p>
+
+        <!-- 3 Priority Columns -->
+        <div class="priority-columns-grid">
+          <!-- High Priority -->
+          <div class="priority-column">
+            <div class="priority-column-header priority-high-header">
+              <span>HIGH PRIORITY (MONTH 3)</span>
+              <span>URGENT</span>
+            </div>
+            <div class="priority-tasks-list">
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-high-num">1</span>
+                <div>
+                  <strong>Court Diary &amp; Hearing Calendar</strong>
+                  <span class="feature-subtext">Listing upcoming hearing dates, benches, and automated adjournment logs.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-high-num">2</span>
+                <div>
+                  <strong>Case Edit &amp; Correction Flow</strong>
+                  <span class="feature-subtext">Audit-trailed editing flow to rectify typographical errors on active cases.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-high-num">3</span>
+                <div>
+                  <strong>Marathi &amp; English Notice Templates</strong>
+                  <span class="feature-subtext">Standardized automated generation of paper notices and bank demand letters.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-high-num">4</span>
+                <div>
+                  <strong>Cross-Case Litigation Linking</strong>
+                  <span class="feature-subtext">Link civil, DRT, and criminal 138 cases sharing the same borrower profile.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-high-num">5</span>
+                <div>
+                  <strong>Lead &amp; Inquiry Staging Module</strong>
+                  <span class="feature-subtext">Intake prospect stage for incoming inquiries ahead of formal code allotment.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Medium Priority -->
+          <div class="priority-column">
+            <div class="priority-column-header priority-med-header">
+              <span>MEDIUM PRIORITY</span>
+              <span>PLANNED</span>
+            </div>
+            <div class="priority-tasks-list">
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-med-num">6</span>
+                <div>
+                  <strong>SARFAESI Possession Tracker</strong>
+                  <span class="feature-subtext">Section 13(2), 13(4) and DM court commissioner scheduling logs.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-med-num">7</span>
+                <div>
+                  <strong>Cloud Document Uploads</strong>
+                  <span class="feature-subtext">Attach scanned deeds, index-II copies, and LSR PDFs directly to case cards.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-med-num">8</span>
+                <div>
+                  <strong>Automated Scheduled Daily Reports</strong>
+                  <span class="feature-subtext">Email digest of inward, outward, and pending files dispatched at 8:00 PM daily.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-med-num">9</span>
+                <div>
+                  <strong>On-Screen Activity &amp; Audit Logs</strong>
+                  <span class="feature-subtext">Track every update, status modification, and user action chronologically.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lower Priority / Post-Build -->
+          <div class="priority-column">
+            <div class="priority-column-header priority-low-header">
+              <span>DEPLOYMENT &amp; TRAINING</span>
+              <span>PHASE 5-6</span>
+            </div>
+            <div class="priority-tasks-list">
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-low-num">10</span>
+                <div>
+                  <strong>Self-Service Password Reset</strong>
+                  <span class="feature-subtext">Automated email verification link for forgotten staff passwords.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-low-num">11</span>
+                <div>
+                  <strong>Production VPS Server Hardening</strong>
+                  <span class="feature-subtext">SSL certificates, automated daily database backups, and DDoS mitigation.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-low-num">12</span>
+                <div>
+                  <strong>Department-Wise User Training</strong>
+                  <span class="feature-subtext">Guided onboarding sessions for Advocates, Team Leaders, and Entry Operators.</span>
+                </div>
+              </div>
+              <div class="priority-task-item">
+                <span class="task-num-badge priority-low-num">13</span>
+                <div>
+                  <strong>Transition Support from Excel</strong>
+                  <span class="feature-subtext">Full operational assistance as teams transition completely off legacy sheets.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-footer">
+        <div class="footer-left">
+          <span>BLS Legal CRM</span>
+          <span class="footer-dot"></span>
+          <span>Project Progress Report · Month 2 Review</span>
+          <span class="footer-dot"></span>
+          <span>Bhokarikar Legal Services</span>
+        </div>
+        <div class="footer-page-num">10</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Interactive Slide Navigation Script -->
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 10;
+
+    function updateSlideIndicator() {
+      const indicator = document.getElementById('slideIndicator');
+      if (indicator) {
+        indicator.textContent = `Slide ${currentSlide} of ${totalSlides}`;
+      }
+    }
+
+    function goToSlide(slideNum) {
+      if (slideNum < 1) slideNum = 1;
+      if (slideNum > totalSlides) slideNum = totalSlides;
+      currentSlide = slideNum;
+      
+      const targetElement = document.getElementById(`slide-${currentSlide}`);
+      if (targetElement) {
+        targetElement.scrollIntoView({ behavior: 'smooth' });
+      }
+      updateSlideIndicator();
+    }
+
+    function nextSlide() {
+      goToSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+      goToSlide(currentSlide - 1);
+    }
+
+    // Keyboard Arrow Navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === 'Space') {
+        nextSlide();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        prevSlide();
+      }
+    });
+
+    // Intersection Observer to detect active slide during manual scrolling
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          const num = parseInt(id.replace('slide-', ''), 10);
+          if (num && !isNaN(num)) {
+            currentSlide = num;
+            updateSlideIndicator();
+          }
+        }
+      });
+    }, { threshold: 0.5 });
+
+    document.querySelectorAll('.slide-page').forEach(slide => {
+      observer.observe(slide);
+    });
+  </script>
+</body>
+</html>

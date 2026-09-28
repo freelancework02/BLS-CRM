@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   Users,
   LogOut,
+  User,
 } from 'lucide-react'
 import './Sidebar.css'
 
@@ -44,6 +45,7 @@ const navSections: NavSection[] = [
     title: 'Overview',
     items: [
       { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+      { label: 'My Profile', icon: User, href: '/dashboard/profile' },
     ],
   },
   {
@@ -99,6 +101,7 @@ const HREF_TO_MENU_KEY: Record<string, string> = {
   '/dashboard/departments': 'department_master',
   '/dashboard/banks': 'bank_master',
   '/dashboard/employees': 'employee_master',
+  '/dashboard/profile': 'profile',
 }
 
 interface SidebarProps {
@@ -166,6 +169,7 @@ const ROLE_LABELS: Record<string, string> = {
           title: 'Overview',
           items: [
             { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+            { label: 'My Profile', icon: User, href: '/dashboard/profile' },
           ],
         },
         {
@@ -206,6 +210,7 @@ const ROLE_LABELS: Record<string, string> = {
           title: 'Overview',
           items: [
             { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+            { label: 'My Profile', icon: User, href: '/dashboard/profile' },
           ],
         },
         {
@@ -240,6 +245,7 @@ const ROLE_LABELS: Record<string, string> = {
           title: 'Overview',
           items: [
             { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+            { label: 'My Profile', icon: User, href: '/dashboard/profile' },
           ],
         },
         {
@@ -273,6 +279,7 @@ const ROLE_LABELS: Record<string, string> = {
         title: 'Overview',
         items: [
           { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+          { label: 'My Profile', icon: User, href: '/dashboard/profile' },
         ],
       },
       {
@@ -411,7 +418,12 @@ const ROLE_LABELS: Record<string, string> = {
 
         {/* User Footer Card */}
         <div className="sidebar-footer">
-          <div className="sidebar-footer-user" role="button" tabIndex={0} aria-label="User profile">
+          <Link
+            href="/dashboard/profile"
+            className="sidebar-footer-user"
+            title="Open My Profile & Change Password"
+            style={{ textDecoration: 'none', cursor: 'pointer' }}
+          >
             <div className="user-avatar" aria-hidden="true">{initials}</div>
             <div className="user-info">
               <div className="user-name">{userName}</div>
@@ -426,6 +438,7 @@ const ROLE_LABELS: Record<string, string> = {
               title="Sign Out"
               aria-label="Sign Out"
               onClick={async (e) => {
+                e.preventDefault()
                 e.stopPropagation()
                 try {
                   localStorage.removeItem('bls_session')
@@ -457,7 +470,7 @@ const ROLE_LABELS: Record<string, string> = {
             >
               <LogOut size={15} />
             </button>
-          </div>
+          </Link>
         </div>
       </aside>
     </>

@@ -194,19 +194,25 @@ export default function Topbar({
                   id="dropdown-profile"
                   className="dropdown-item"
                   role="menuitem"
-                  onClick={() => setDropdownOpen(false)}
+                  onClick={() => {
+                    setDropdownOpen(false)
+                    router.push('/dashboard/profile')
+                  }}
                 >
                   <User size={16} className="dropdown-item-icon" />
-                  <span>My Profile</span>
+                  <span>My Profile &amp; Password</span>
                 </button>
                 <button
                   id="dropdown-settings"
                   className="dropdown-item"
                   role="menuitem"
-                  onClick={() => setDropdownOpen(false)}
+                  onClick={() => {
+                    setDropdownOpen(false)
+                    router.push('/dashboard/profile')
+                  }}
                 >
                   <Settings size={16} className="dropdown-item-icon" />
-                  <span>System Settings</span>
+                  <span>Account Settings</span>
                 </button>
                 <button
                   id="dropdown-help"
