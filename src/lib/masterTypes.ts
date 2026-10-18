@@ -7,6 +7,7 @@ export interface CompanyDefinition {
   name: string
   fullName: string
   shortName: string
+  compactName: string
   legalDesignation: string
   tagline: string
   badge: string
@@ -20,6 +21,7 @@ export const COMPANIES: Record<CompanyEntity, CompanyDefinition> = {
     name: 'BLS - Bhokarikar Legal Services LLP',
     fullName: 'BLS - Bhokarikar Legal Services LLP',
     shortName: 'BLS Legal Services LLP',
+    compactName: 'BLS LLP',
     legalDesignation: 'Legal Services LLP',
     tagline: 'Legal Practice, Title Scrutiny, Vetting & Practice Analytics',
     badge: 'LLP Legal Practice',
@@ -31,6 +33,7 @@ export const COMPANIES: Record<CompanyEntity, CompanyDefinition> = {
     name: 'BLS Enforcement Private Limited',
     fullName: 'BLS Enforcement Private Limited',
     shortName: 'BLS Enforcement Pvt Ltd',
+    compactName: 'BLS Enforcement',
     legalDesignation: 'Enforcement Private Limited',
     tagline: 'SARFAESI Section 14 Physical Possession & Recovery Division',
     badge: 'SARFAESI Enforcement',

@@ -159,11 +159,7 @@ export default function Topbar({
             id="topbar-search"
             type="search"
             className="topbar-search-input"
-            placeholder={
-              activeCompany === 'BLS_ENFORCEMENT'
-                ? 'Search SARFAESI physical possession cases, borrowers, CJM orders...'
-                : 'Search cases, borrowers, documents, advocates...'
-            }
+            placeholder="Search cases, borrowers..."
             aria-label="Search cases and documents"
           />
           <span className="topbar-search-shortcut" aria-hidden="true">⌘K</span>
@@ -187,7 +183,10 @@ export default function Topbar({
             {activeCompany === 'BLS_ENFORCEMENT' ? <Shield size={15} /> : <Scale size={15} />}
           </div>
           <div className="company-switcher-info">
-            <span className="company-switcher-name">{activeCompanyDetails.shortName}</span>
+            <span className="company-switcher-name">
+              <span className="name-desktop">{activeCompanyDetails.shortName}</span>
+              <span className="name-mobile">{activeCompanyDetails.compactName || activeCompanyDetails.shortName}</span>
+            </span>
             <span className="company-switcher-badge">{activeCompanyDetails.badge}</span>
           </div>
           {allowedCompanies.length > 1 && (
@@ -196,40 +195,47 @@ export default function Topbar({
         </button>
 
         {companyDropdownOpen && allowedCompanies.length > 1 && (
-          <div className="company-switcher-dropdown">
-            <div className="company-dropdown-header">
-              <span className="company-dropdown-title">Select Corporate Entity</span>
-              <span className="company-dropdown-desc">Toggle workspace access</span>
+          <>
+            <div
+              className="company-switcher-backdrop"
+              onClick={() => setCompanyDropdownOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="company-switcher-dropdown">
+              <div className="company-dropdown-header">
+                <span className="company-dropdown-title">Select Corporate Entity</span>
+                <span className="company-dropdown-desc">Toggle workspace access</span>
+              </div>
+              <div className="company-dropdown-list">
+                {allowedCompanies.map((cKey) => {
+                  const comp = COMPANIES[cKey]
+                  if (!comp) return null
+                  const isCurrent = cKey === activeCompany
+                  return (
+                    <button
+                      key={cKey}
+                      type="button"
+                      className={`company-option-btn ${isCurrent ? 'active' : ''}`}
+                      onClick={() => handleSwitchCompany(cKey)}
+                      disabled={switchingCompany}
+                    >
+                      <div className={`company-option-icon ${cKey === 'BLS_ENFORCEMENT' ? 'enforcement' : 'llp'}`}>
+                        {cKey === 'BLS_ENFORCEMENT' ? <Shield size={18} /> : <Scale size={18} />}
+                      </div>
+                      <div className="company-option-content">
+                        <div className="company-option-title">{comp.name}</div>
+                        <div className="company-option-desc">{comp.tagline}</div>
+                        <span className={`company-option-tag ${cKey === 'BLS_ENFORCEMENT' ? 'enforcement' : 'llp'}`}>
+                          {comp.badge}
+                        </span>
+                      </div>
+                      {isCurrent && <ShieldCheck size={18} className="company-option-check" />}
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-            <div className="company-dropdown-list">
-              {allowedCompanies.map((cKey) => {
-                const comp = COMPANIES[cKey]
-                if (!comp) return null
-                const isCurrent = cKey === activeCompany
-                return (
-                  <button
-                    key={cKey}
-                    type="button"
-                    className={`company-option-btn ${isCurrent ? 'active' : ''}`}
-                    onClick={() => handleSwitchCompany(cKey)}
-                    disabled={switchingCompany}
-                  >
-                    <div className={`company-option-icon ${cKey === 'BLS_ENFORCEMENT' ? 'enforcement' : 'llp'}`}>
-                      {cKey === 'BLS_ENFORCEMENT' ? <Shield size={18} /> : <Scale size={18} />}
-                    </div>
-                    <div className="company-option-content">
-                      <div className="company-option-title">{comp.name}</div>
-                      <div className="company-option-desc">{comp.tagline}</div>
-                      <span className={`company-option-tag ${cKey === 'BLS_ENFORCEMENT' ? 'enforcement' : 'llp'}`}>
-                        {comp.badge}
-                      </span>
-                    </div>
-                    {isCurrent && <ShieldCheck size={18} className="company-option-check" />}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+          </>
         )}
       </div>
 

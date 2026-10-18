@@ -734,6 +734,105 @@
 }
 
 /* ------------------------------------------------------------
+   Responsive Breakpoints for Mobile
+   ------------------------------------------------------------ */
+@media (max-width: 768px) {
+  .bank-reports-root {
+    gap: 16px;
+  }
+
+  .reports-header-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .reports-title {
+    font-size: 20px;
+  }
+
+  .reports-header-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .btn-export {
+    width: 100%;
+    justify-content: center;
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+
+  .filter-toolbar-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .filter-toolbar-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .period-pill-group {
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .period-pill-btn {
+    flex: 1;
+    text-align: center;
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+
+  .filter-controls-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .filter-control-item,
+  .filter-control-item.fixed-sm {
+    max-width: 100%;
+    min-width: 100%;
+    width: 100%;
+  }
+
+  .filter-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .btn-reset-filters {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .reports-kpi-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .report-kpi-card {
+    padding: 14px 16px;
+  }
+
+  .report-tabs-bar {
+    overflow-x: auto;
+    width: 100%;
+  }
+
+  .tab-item-btn {
+    white-space: nowrap;
+    padding: 10px 14px;
+  }
+}
+
+/* ------------------------------------------------------------
    Print Optimization (@media print)
    ------------------------------------------------------------ */
 @media print {

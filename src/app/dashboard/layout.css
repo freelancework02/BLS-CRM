@@ -34,10 +34,11 @@
 @media (max-width: 768px) {
   .app-main {
     margin-left: 0;
+    margin-top: 58px;
     width: 100%;
   }
 
   .app-main-inner {
-    padding: 16px;
+    padding: 14px 12px 32px;
   }
 }

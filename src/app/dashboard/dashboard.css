@@ -1607,20 +1607,36 @@
   .dashboard-header {
     flex-direction: column;
     align-items: stretch;
+    gap: 14px;
+    margin-bottom: 18px;
   }
   .dashboard-header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
     width: 100%;
-    justify-content: flex-start;
+  }
+  .dashboard-header-actions .btn-dashboard {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 12px;
+    font-size: 13px;
   }
   .kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
   .admin-target-banner {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .admin-target-banner.hide-billing {
+    grid-template-columns: 1fr;
   }
   .month-filter-toolbar {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
   }
   .month-filter-tabs {
     flex-wrap: wrap;
@@ -1630,6 +1646,8 @@
     flex: 1;
     min-width: 140px;
     justify-content: center;
+    padding: 8px 10px;
+    font-size: 12px;
   }
   .crosstab-toggle-pills {
     width: 100%;
@@ -1638,14 +1656,22 @@
     flex: 1;
     justify-content: center;
   }
+  .admin-panel {
+    padding: 16px 14px;
+  }
 }
 
 @media (max-width: 540px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
+  .dashboard-title {
+    font-size: 20px;
   }
-  .admin-target-banner {
-    grid-template-columns: 1fr;
+  .dashboard-subtitle {
+    font-size: 12px;
+  }
+  .dashboard-header-actions .btn-dashboard {
+    font-size: 11.5px;
+    padding: 8px 6px;
+    gap: 5px;
   }
   .donut-wrapper {
     flex-direction: column;
@@ -1654,9 +1680,12 @@
   .stream-item {
     flex-direction: column;
     align-items: flex-start;
+    gap: 6px;
   }
   .stream-item-meta {
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
   }
 }

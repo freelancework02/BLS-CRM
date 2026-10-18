@@ -571,4 +571,45 @@
   background-color: #F1F5F9 !important;
 }
 
+/* ============================================================
+   RESPONSIVE BREAKPOINTS FOR DATA TABLES
+   ============================================================ */
+@media (max-width: 768px) {
+  .table-controls-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .search-input-group {
+    max-width: 100%;
+    min-width: 100%;
+    width: 100%;
+  }
+
+  .filter-group {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-select {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .btn-page {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .pagination-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
 
