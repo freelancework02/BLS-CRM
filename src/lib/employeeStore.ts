@@ -6,6 +6,7 @@ import {
   EmployeeRecord,
   EmployeeStats,
   EmployeeRole,
+  CompanyEntity,
   DEFAULT_ROLE_MENUS
 } from './masterTypes'
 
@@ -128,7 +129,7 @@ const INITIAL_EMPLOYEES: EmployeeRecord[] = [
     team_name: 'Attorney in Action',
     team_code: 'AIA',
     role_in_team: 'SENIOR_ADVOCATE',
-    allowed_menus: ['dashboard', 'in_entry_new', 'out_entry_new', 'in_entries', 'out_entries', 'combined_master', 'court_drafts', 'bank_reports'],
+    allowed_menus: ['dashboard', 'in_entry_new', 'out_entry_new', 'in_entries', 'out_entries', 'combined_master', 'bank_reports'],
     permissions: ['case:read', 'case:write'],
     status: 'ACTIVE',
     avatar_color: '#D97706',
@@ -246,6 +247,7 @@ export function createEmployee(
     emp_code: empCode,
     workspace: data.primary_role,
     allowed_menus: allowedMenus,
+    allowed_companies: ['BLS_LLP'],
     status: data.status || 'ACTIVE',
     created_at: now,
     updated_at: now,
@@ -268,6 +270,7 @@ export function updateEmployee(
     ...list[idx],
     ...data,
     ...(data.primary_role && { workspace: data.primary_role }),
+    ...(data.allowed_companies && { allowed_companies: data.allowed_companies }),
     updated_at: new Date().toISOString(),
   }
 

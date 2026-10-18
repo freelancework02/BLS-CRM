@@ -10,7 +10,6 @@ import {
   FolderDown,
   FolderUp,
   Layers,
-  Gavel,
   Shield,
   Swords,
   Scale,
@@ -25,6 +24,7 @@ import {
   LogOut,
   User,
 } from 'lucide-react'
+import { CompanyEntity } from '@/lib/masterTypes'
 import './Sidebar.css'
 
 interface NavItem {
@@ -62,7 +62,6 @@ const navSections: NavSection[] = [
       { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
       { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
       { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
-      { label: 'Court Drafts', icon: Gavel, href: '/dashboard/court-drafts' },
     ],
   },
   {
@@ -91,7 +90,6 @@ const HREF_TO_MENU_KEY: Record<string, string> = {
   '/dashboard/out-entries': 'out_entries',
   '/dashboard/combined': 'combined_master',
   '/dashboard/cash-diary': 'cash_diary',
-  '/dashboard/court-drafts': 'court_drafts',
   '/dashboard/in-entries?team=Defenders': 'team_defenders',
   '/dashboard/in-entries?team=Spartans': 'team_spartans',
   '/dashboard/in-entries?team=Attorney+in+Action': 'team_aia',
@@ -101,6 +99,7 @@ const HREF_TO_MENU_KEY: Record<string, string> = {
   '/dashboard/departments': 'department_master',
   '/dashboard/banks': 'bank_master',
   '/dashboard/employees': 'employee_master',
+  '/dashboard/possession-tracker': 'possession_tracker',
   '/dashboard/profile': 'profile',
 }
 
@@ -115,6 +114,7 @@ interface SidebarProps {
   teamName?: string | null
   teamCode?: string | null
   allowedMenus?: string[]
+  activeCompany?: CompanyEntity
 }
 
 export default function Sidebar({
@@ -128,6 +128,7 @@ export default function Sidebar({
   teamName = 'Defenders',
   teamCode = 'DEF',
   allowedMenus,
+  activeCompany = 'BLS_LLP',
 }: SidebarProps) {
   const pathname = usePathname()
   const [sessionUser, setSessionUser] = useState<{ full_name?: string; primary_role?: string; workspace?: string } | null>(null)
@@ -161,8 +162,20 @@ const ROLE_LABELS: Record<string, string> = {
     .toUpperCase()
     .slice(0, 2)
 
-  // Dynamic Navigation Sections based on Role (RBAC)
+  // Dynamic Navigation Sections based on Role (RBAC) & Active Corporate Entity
   const getNavSections = (): NavSection[] => {
+    if (activeCompany === 'BLS_ENFORCEMENT') {
+      return [
+        {
+          title: 'SARFAESI Operations',
+          items: [
+            { label: 'Possession Tracker', icon: Shield, href: '/dashboard/possession-tracker', badge: '127', badgeType: 'danger' },
+            { label: 'My Profile', icon: User, href: '/dashboard/profile' },
+          ],
+        },
+      ]
+    }
+
     if (roleUpper === 'PROJECT_MANAGER') {
       return [
         {
@@ -227,7 +240,6 @@ const ROLE_LABELS: Record<string, string> = {
             { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: 'DEF', badgeType: 'default' },
             { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
             { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
-            { label: 'Court Drafts', icon: Gavel, href: '/dashboard/court-drafts' },
           ],
         },
         {
@@ -296,7 +308,6 @@ const ROLE_LABELS: Record<string, string> = {
           { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
           { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
           { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
-          { label: 'Court Drafts', icon: Gavel, href: '/dashboard/court-drafts' },
         ],
       },
       {
@@ -329,8 +340,8 @@ const ROLE_LABELS: Record<string, string> = {
   const rawNavSections = getNavSections()
   const userAllowedMenus = allowedMenus || (sessionUser as any)?.allowed_menus
 
-  // If user has specific menu assignments, filter items dynamically
-  const navSections = userAllowedMenus && Array.isArray(userAllowedMenus) && userAllowedMenus.length > 0 && !userAllowedMenus.includes('*')
+  // If user has specific menu assignments, filter items dynamically (unless in BLS_ENFORCEMENT dedicated mode)
+  const navSections = (activeCompany !== 'BLS_ENFORCEMENT' && userAllowedMenus && Array.isArray(userAllowedMenus) && userAllowedMenus.length > 0 && !userAllowedMenus.includes('*'))
     ? rawNavSections
         .map((sec) => ({
           ...sec,
@@ -341,8 +352,6 @@ const ROLE_LABELS: Record<string, string> = {
         }))
         .filter((sec) => sec.items.length > 0)
     : rawNavSections
-
-  const workspaceSubtitle = `${ROLE_LABELS[roleUpper] || userRole || 'Admin'} Portal`
 
   return (
     <>
@@ -362,12 +371,26 @@ const ROLE_LABELS: Record<string, string> = {
       >
         {/* Brand Header */}
         <div className="sidebar-logo">
-          <div className="sidebar-logo-mark" aria-hidden="true">
-            <Scale size={20} className="logo-svg-icon" />
+          <div
+            className="sidebar-logo-mark"
+            aria-hidden="true"
+            style={{
+              background: activeCompany === 'BLS_ENFORCEMENT' ? '#DC2626' : undefined,
+            }}
+          >
+            {activeCompany === 'BLS_ENFORCEMENT' ? (
+              <Shield size={20} className="logo-svg-icon" />
+            ) : (
+              <Scale size={20} className="logo-svg-icon" />
+            )}
           </div>
           <div className="sidebar-logo-text">
-            <span className="sidebar-logo-name">BLS Legal</span>
-            <span className="sidebar-logo-sub">{workspaceSubtitle}</span>
+            <span className="sidebar-logo-name">
+              {activeCompany === 'BLS_ENFORCEMENT' ? 'BLS Enforcement' : 'BLS Legal'}
+            </span>
+            <span className="sidebar-logo-sub">
+              {activeCompany === 'BLS_ENFORCEMENT' ? 'BLS Enforcement Private Limited' : 'Bhokarikar Legal Services LLP'}
+            </span>
           </div>
 
           {/* Close button on mobile */}

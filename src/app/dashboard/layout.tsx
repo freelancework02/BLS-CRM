@@ -36,6 +36,8 @@ export default async function DashboardLayout({
       teamName={teamName}
       teamCode={teamCode}
       allowedMenus={employee.allowed_menus}
+      allowedCompanies={employee.allowed_companies || ['BLS_LLP', 'BLS_ENFORCEMENT']}
+      activeCompany={employee.active_company || 'BLS_LLP'}
     >
       {children}
     </DashboardLayoutClient>

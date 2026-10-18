@@ -64,22 +64,6 @@
     "updated_at": "2026-09-28T10:00:00.000Z"
   },
   {
-    "id": "dept-courts",
-    "name": "Courts",
-    "code": "CRT",
-    "head_name": "Senior Litigation Counsel",
-    "email": "courts@blslegal.com",
-    "phone": "+91 98230 11005",
-    "category": "Judicial & Tribunal Practice",
-    "scope_description": "Civil Court, High Court, Consumer Dispute Redressal Commissions, and Revenue Sub-Divisional Officer representation.",
-    "color": "indigo",
-    "status": "ACTIVE",
-    "case_count": 1,
-    "member_count": 4,
-    "created_at": "2026-02-01T09:00:00.000Z",
-    "updated_at": "2026-09-28T10:00:00.000Z"
-  },
-  {
     "id": "dept-admin",
     "name": "Office & Admin",
     "code": "ADM",

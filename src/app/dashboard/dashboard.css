@@ -348,6 +348,10 @@
   margin-bottom: 22px;
 }
 
+.admin-target-banner.hide-billing {
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .target-card {
   background: #FFFFFF;
   border: 1px solid #E2E8F0;

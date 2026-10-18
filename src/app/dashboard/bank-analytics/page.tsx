@@ -15,31 +15,44 @@ export const metadata: Metadata = {
   description: 'Bank-wise volume breakdown, intake velocity, and client directory.',
 }
 
+import { getBanks } from '@/lib/masterStore'
+import { getBankWiseReport } from '@/lib/caseStore'
+
 export default async function BankAnalyticsPage() {
   const supabase = await createClient()
 
-  // 1. Fetch Bank Directory
-  const { data: banks } = await supabase
-    .from('lookup_banks')
-    .select('*')
-    .order('name', { ascending: true })
-
-  // 2. Fetch Bank Inward Counts from case_inward_entries across all records
-  const { data: inwardStats } = await supabase
-    .from('case_inward_entries')
-    .select('bank_name, bill_amount')
-
-  const bankSummary: Record<string, { count: number; revenue: number }> = {}
-  if (inwardStats) {
-    inwardStats.forEach((r) => {
-      const b = r.bank_name || 'Other'
-      if (!bankSummary[b]) {
-        bankSummary[b] = { count: 0, revenue: 0 }
-      }
-      bankSummary[b].count += 1
-      bankSummary[b].revenue += Number(r.bill_amount) || 0
-    })
+  // 1. Fetch Bank Directory (with masterStore fallback)
+  let banks: Array<{ id: string; name: string; bank_type?: string }> = []
+  try {
+    const { data } = await supabase
+      .from('lookup_banks')
+      .select('*')
+      .order('name', { ascending: true })
+    if (data && data.length > 0) {
+      banks = data
+    }
+  } catch {
+    // fallback
   }
+
+  if (banks.length === 0) {
+    const { banks: masterBanks } = getBanks({ pageSize: 100 })
+    banks = masterBanks.map((b) => ({
+      id: b.id,
+      name: b.name,
+      bank_type: b.category,
+    }))
+  }
+
+  // 2. Fetch Bank Inward Counts and Billing from live caseStore
+  const bankSummary: Record<string, { count: number; revenue: number }> = {}
+  const { bankSummaries } = getBankWiseReport({ periodType: 'all' })
+  bankSummaries.forEach((bs) => {
+    bankSummary[bs.bank_name] = {
+      count: bs.total_cases,
+      revenue: bs.total_billed,
+    }
+  })
 
   return (
     <div className="data-page">

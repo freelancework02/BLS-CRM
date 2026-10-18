@@ -34,7 +34,7 @@ import {
   EmployeeRole,
   AVAILABLE_MENUS,
   DEFAULT_ROLE_MENUS,
-  MenuDefinition
+  MenuDefinition,
 } from '@/lib/masterTypes'
 import '@/components/MasterManagement.css'
 

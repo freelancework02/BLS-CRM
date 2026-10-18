@@ -92,7 +92,6 @@ export const STAFF_LIST = IN_ENTRY_MAKERS_LIST
 
 export const TEAMS_LIST = [
   "Attorney in Action",
-  "Courts",
   "Defenders",
   "Management",
   "Spartans"
@@ -427,7 +426,6 @@ export const OUT_ENTRY_MAKERS_LIST = [
 
 export const OUT_TEAMS_LIST = [
   "Attorney in Action",
-  "Courts",
   "Defenders",
   "Management",
   "Spartans"

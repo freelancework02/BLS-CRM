@@ -1,8 +1,10 @@
 import { cookies } from 'next/headers'
 import { createClient } from './supabase/server'
 import { loadEmployees } from './employeeStore'
+import { CompanyEntity } from './masterTypes'
 
 export const SESSION_COOKIE_NAME = 'bls_session_token'
+export const ACTIVE_COMPANY_COOKIE_NAME = 'bls_active_company'
 
 export interface EmployeeSession {
   valid: boolean
@@ -20,6 +22,8 @@ export interface EmployeeSession {
   permissions: string[]
   menus: Array<{ key: string; label: string; icon: string; path: string; sort_order: number }>
   allowed_menus?: string[]
+  allowed_companies?: CompanyEntity[]
+  active_company?: CompanyEntity
 }
 
 const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string; mobile: string }> = [
@@ -37,7 +41,9 @@ const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string;
     teams: [],
     projects: [{ id: 'p1', name: 'All Legal Cases', code: 'LC', data_scope: 'ALL' }],
     permissions: ['*'],
-    menus: []
+    menus: [],
+    allowed_companies: ['BLS_LLP', 'BLS_ENFORCEMENT'],
+    active_company: 'BLS_LLP'
   },
   {
     employee_id: 'emp-002',
@@ -53,7 +59,9 @@ const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string;
     teams: [{ id: 't1', name: 'Defenders', code: 'DEF', role_in_team: 'TEAM_LEAD' }],
     projects: [{ id: 'p1', name: 'Defenders Team Cases', code: 'DTC', data_scope: 'TEAM' }],
     permissions: ['team:read', 'team:write'],
-    menus: []
+    menus: [],
+    allowed_companies: ['BLS_LLP', 'BLS_ENFORCEMENT'],
+    active_company: 'BLS_LLP'
   },
   {
     employee_id: 'emp-003',
@@ -69,7 +77,9 @@ const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string;
     teams: [{ id: 't1', name: 'Defenders', code: 'DEF', role_in_team: 'MEMBER' }],
     projects: [{ id: 'p1', name: 'Assigned Search Cases', code: 'ASC', data_scope: 'ASSIGNED' }],
     permissions: ['case:read', 'case:write'],
-    menus: []
+    menus: [],
+    allowed_companies: ['BLS_LLP'],
+    active_company: 'BLS_LLP'
   },
   {
     employee_id: 'emp-004',
@@ -85,7 +95,9 @@ const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string;
     teams: [],
     projects: [{ id: 'p1', name: 'In & Out Entry Register', code: 'IOR', data_scope: 'GLOBAL_ENTRY' }],
     permissions: ['entry:create', 'entry:read'],
-    menus: []
+    menus: [],
+    allowed_companies: ['BLS_LLP'],
+    active_company: 'BLS_LLP'
   },
 ]
 
@@ -242,6 +254,27 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
     return null
   }
 
+  const activeCompanyCookie = cookieStore.get(ACTIVE_COMPANY_COOKIE_NAME)?.value as CompanyEntity | undefined
+
+  function resolveCompany(userCompanies?: CompanyEntity[], role?: string) {
+    let companies: CompanyEntity[] = (userCompanies && userCompanies.length > 0)
+      ? [...userCompanies]
+      : ['BLS_LLP', 'BLS_ENFORCEMENT']
+
+    if (role === 'SUPERADMIN' || !role) {
+      if (!companies.includes('BLS_LLP')) companies.unshift('BLS_LLP')
+      if (!companies.includes('BLS_ENFORCEMENT')) companies.push('BLS_ENFORCEMENT')
+    }
+
+    let activeCompany: CompanyEntity = 'BLS_LLP'
+    if (activeCompanyCookie && companies.includes(activeCompanyCookie)) {
+      activeCompany = activeCompanyCookie
+    } else if (!companies.includes('BLS_LLP') && companies.includes('BLS_ENFORCEMENT')) {
+      activeCompany = 'BLS_ENFORCEMENT'
+    }
+    return { allowed_companies: companies, active_company: activeCompany }
+  }
+
   // Handle fallback token
   if (token.startsWith('bls_fb_')) {
     try {
@@ -253,6 +286,7 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
         const employees = loadEmployees()
         const found = employees.find((u) => u.id === parsed.emp_id || u.username === parsed.username)
         if (found) {
+          const comp = resolveCompany(found.allowed_companies, found.primary_role)
           return {
             valid: true,
             employee_id: found.id,
@@ -273,6 +307,8 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
             permissions: found.permissions || ['*'],
             menus: [],
             allowed_menus: found.allowed_menus,
+            allowed_companies: comp.allowed_companies,
+            active_company: comp.active_company,
           }
         }
       } catch {
@@ -282,9 +318,12 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
       // Check fallback users
       const user = FALLBACK_USERS.find((u) => u.employee_id === parsed.emp_id || u.username === parsed.username)
       if (user) {
+        const comp = resolveCompany(user.allowed_companies, user.primary_role)
         return {
           valid: true,
           ...user,
+          allowed_companies: comp.allowed_companies,
+          active_company: comp.active_company,
         }
       }
     } catch {
@@ -299,7 +338,12 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
     })
 
     if (!error && data && data.valid) {
-      return data as EmployeeSession
+      const comp = resolveCompany(data.allowed_companies, data.primary_role)
+      return {
+        ...(data as EmployeeSession),
+        allowed_companies: comp.allowed_companies,
+        active_company: comp.active_company,
+      }
     }
   } catch {
     // fallback
@@ -307,9 +351,12 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
 
   // Default fallback to Admin for local uninterrupted development
   const defaultAdmin = FALLBACK_USERS[0]
+  const comp = resolveCompany(defaultAdmin.allowed_companies, defaultAdmin.primary_role)
   return {
     valid: true,
     ...defaultAdmin,
+    allowed_companies: comp.allowed_companies,
+    active_company: comp.active_company,
   }
 }
 

@@ -276,12 +276,14 @@ interface AdminPerformanceDashboardProps {
   userRole?: string
   scopedTeam?: string | null
   userName?: string
+  hideBilling?: boolean
 }
 
 export default function AdminPerformanceDashboard({
   userRole = 'SUPERADMIN',
   scopedTeam,
   userName = 'BLS Admin',
+  hideBilling = false,
 }: AdminPerformanceDashboardProps) {
   const [selectedMonth, setSelectedMonth] = useState<string>('aug-26')
   const defaultTeam = scopedTeam === 'Defenders' || scopedTeam === 'DEF' ? 'DEF' : 'DEF'
@@ -346,18 +348,20 @@ export default function AdminPerformanceDashboard({
       </div>
 
       {/* Target & Billing Cards Grid */}
-      <div className="admin-target-banner">
+      <div className={`admin-target-banner ${hideBilling ? 'hide-billing' : ''}`}>
         {/* Billing Realized */}
-        <div className="target-card billing-card">
-          <div className="target-card-header">
-            <div className="target-card-icon-wrap gold">
-              <CreditCard size={19} />
+        {!hideBilling && (
+          <div className="target-card billing-card">
+            <div className="target-card-header">
+              <div className="target-card-icon-wrap gold">
+                <CreditCard size={19} />
+              </div>
+              <span className="target-card-label">Realized Billing</span>
             </div>
-            <span className="target-card-label">Realized Billing</span>
+            <div className="target-card-value">₹{current.billing.toLocaleString('en-IN')}</div>
+            <div className="target-card-sub">Invoiced &amp; Realized Revenue</div>
           </div>
-          <div className="target-card-value">₹{current.billing.toLocaleString('en-IN')}</div>
-          <div className="target-card-sub">Invoiced & Realized Revenue</div>
-        </div>
+        )}
 
         {/* LSR & Vetting Target */}
         <div className="target-card target-lsr-card">
@@ -381,16 +385,16 @@ export default function AdminPerformanceDashboard({
           </div>
         </div>
 
-        {/* Court Filing Target */}
+        {/* Registration & Filing Target */}
         <div className="target-card target-filing-card">
           <div className="target-card-header">
             <div className="target-card-icon-wrap purple">
               <Scale size={19} />
             </div>
-            <span className="target-card-label">Court Filing Target</span>
+            <span className="target-card-label">Registration &amp; Filing Target</span>
           </div>
           <div className="target-card-value">{current.targetFiling}</div>
-          <div className="target-card-sub">Litigation & Registration Matched</div>
+          <div className="target-card-sub">Litigation &amp; Registration Matched</div>
         </div>
 
         {/* Target Remaining Pill Card */}

@@ -1,5 +1,44 @@
 export type EmployeeRole = 'SUPERADMIN' | 'PROJECT_MANAGER' | 'ADVOCATE' | 'ENTRY_OPERATOR'
 
+export type CompanyEntity = 'BLS_LLP' | 'BLS_ENFORCEMENT'
+
+export interface CompanyDefinition {
+  id: CompanyEntity
+  name: string
+  fullName: string
+  shortName: string
+  legalDesignation: string
+  tagline: string
+  badge: string
+  color: string
+  icon: string
+}
+
+export const COMPANIES: Record<CompanyEntity, CompanyDefinition> = {
+  BLS_LLP: {
+    id: 'BLS_LLP',
+    name: 'BLS - Bhokarikar Legal Services LLP',
+    fullName: 'BLS - Bhokarikar Legal Services LLP',
+    shortName: 'BLS Legal Services LLP',
+    legalDesignation: 'Legal Services LLP',
+    tagline: 'Legal Practice, Title Scrutiny, Vetting & Practice Analytics',
+    badge: 'LLP Legal Practice',
+    color: '#D97706',
+    icon: '⚖️',
+  },
+  BLS_ENFORCEMENT: {
+    id: 'BLS_ENFORCEMENT',
+    name: 'BLS Enforcement Private Limited',
+    fullName: 'BLS Enforcement Private Limited',
+    shortName: 'BLS Enforcement Pvt Ltd',
+    legalDesignation: 'Enforcement Private Limited',
+    tagline: 'SARFAESI Section 14 Physical Possession & Recovery Division',
+    badge: 'SARFAESI Enforcement',
+    color: '#DC2626',
+    icon: '🛡️',
+  },
+}
+
 export interface MenuDefinition {
   key: string
   label: string
@@ -9,13 +48,13 @@ export interface MenuDefinition {
 
 export const AVAILABLE_MENUS: MenuDefinition[] = [
   { key: 'dashboard', label: 'Dashboard Overview', category: 'Overview', href: '/dashboard' },
+  { key: 'possession_tracker', label: 'SARFAESI Possession Tracker', category: 'Enforcement & Recovery', href: '/dashboard/possession-tracker' },
   { key: 'in_entry_new', label: 'New In Entry Form', category: 'Quick Actions', href: '/dashboard/in-entries/new' },
   { key: 'out_entry_new', label: 'New Out Entry Form', category: 'Quick Actions', href: '/dashboard/out-entries/new' },
   { key: 'in_entries', label: 'In Entry Records', category: 'Master Data & Entries', href: '/dashboard/in-entries' },
   { key: 'out_entries', label: 'Out Entry Records', category: 'Master Data & Entries', href: '/dashboard/out-entries' },
   { key: 'combined_master', label: 'In & Out Master (360°)', category: 'Master Data & Entries', href: '/dashboard/combined' },
   { key: 'cash_diary', label: 'Daily Cash Diary', category: 'Master Data & Entries', href: '/dashboard/cash-diary' },
-  { key: 'court_drafts', label: 'Court Drafts', category: 'Master Data & Entries', href: '/dashboard/court-drafts' },
   { key: 'team_defenders', label: 'Defenders Team Scrutiny', category: 'Operational Teams', href: '/dashboard/in-entries?team=Defenders' },
   { key: 'team_spartans', label: 'Spartans Litigation Team', category: 'Operational Teams', href: '/dashboard/in-entries?team=Spartans' },
   { key: 'team_aia', label: 'Attorney in Action (AIA)', category: 'Operational Teams', href: '/dashboard/in-entries?team=Attorney+in+Action' },
@@ -36,7 +75,6 @@ export const DEFAULT_ROLE_MENUS: Record<EmployeeRole, string[]> = {
     'out_entries',
     'combined_master',
     'cash_diary',
-    'court_drafts',
     'team_defenders',
     'team_spartans',
     'team_aia',
@@ -46,6 +84,7 @@ export const DEFAULT_ROLE_MENUS: Record<EmployeeRole, string[]> = {
     'department_master',
     'bank_master',
     'employee_master',
+    'possession_tracker',
   ],
   PROJECT_MANAGER: [
     'dashboard',
@@ -67,7 +106,6 @@ export const DEFAULT_ROLE_MENUS: Record<EmployeeRole, string[]> = {
     'out_entries',
     'combined_master',
     'cash_diary',
-    'court_drafts',
     'bank_reports',
   ],
   ENTRY_OPERATOR: [
@@ -96,6 +134,7 @@ export interface EmployeeRecord {
   team_code?: string
   role_in_team?: string
   allowed_menus: string[]
+  allowed_companies?: CompanyEntity[]
   permissions: string[]
   status: 'ACTIVE' | 'INACTIVE'
   avatar_color?: string

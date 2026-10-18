@@ -52,7 +52,6 @@ const MENU_LABELS: Record<string, string> = {
   out_entries: 'Outward Dispatch Registry (5.1K+ Records)',
   combined_master: '360° Combined Master Lifecycle',
   cash_diary: 'Daily Cash Diary & Expense Ledger',
-  court_drafts: 'Court & Mortgage Drafts (Sheet2)',
   team_defenders: 'Defenders Team Queue',
   team_spartans: 'Spartans Team Queue',
   team_aia: 'Attorney in Action Team Queue',
@@ -628,7 +627,7 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
                 <span>Super Administrator Privileges</span>
               </div>
               <p style={{ margin: 0, fontSize: '13px', color: '#475569' }}>
-                You have global cross-team access across all modules, registers, cash diaries, court drafts, and administrative masters.
+                You have global cross-team access across all legal scrutiny modules, registers, cash diaries, and administrative masters.
               </p>
             </div>
           ) : null}

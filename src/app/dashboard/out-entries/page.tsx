@@ -10,8 +10,8 @@ import {
   ChevronRight,
   Shield
 } from 'lucide-react'
-import { createClient } from '@/lib/supabase/server'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
+import { getOutwardEntries } from '@/lib/caseStore'
 import '@/components/DataTable.css'
 
 export const metadata: Metadata = {
@@ -30,34 +30,24 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
   const resolvedParams = await searchParams
   const page = parseInt((resolvedParams.page as string) || '1', 10)
   const query = (resolvedParams.q as string) || ''
+  const teamFilter = teamScope || (resolvedParams.team as string) || ''
   const statusFilter = (resolvedParams.status as string) || ''
   const pageSize = 25
 
-  const supabase = await createClient()
-
-  let dbQuery = supabase
-    .from('case_outward_entries')
-    .select('*', { count: 'exact' })
-    .order('out_timestamp', { ascending: false })
-
-  if (teamScope) {
-    dbQuery = dbQuery.or(`team_name.eq.${teamScope},unique_code.ilike.DEF-%`)
-  }
-
-  if (query) {
-    dbQuery = dbQuery.or(`unique_code.ilike.%${query}%,report_made_by.ilike.%${query}%,report_checked_by.ilike.%${query}%`)
-  }
-
-  if (statusFilter) {
-    dbQuery = dbQuery.ilike('status', `%${statusFilter}%`)
-  }
+  const {
+    records,
+    totalCount,
+    totalPages,
+  } = getOutwardEntries({
+    page,
+    pageSize,
+    query,
+    team: teamFilter,
+    status: statusFilter,
+  })
 
   const from = (page - 1) * pageSize
-  const to = from + pageSize - 1
-  const { data: records, count } = await dbQuery.range(from, to)
-
-  const totalCount = count || 0
-  const totalPages = Math.ceil(totalCount / pageSize)
+  const to = from + records.length - 1
 
   return (
     <div className="data-page">
@@ -230,7 +220,7 @@ export default async function OutEntriesPage({ searchParams }: PageProps) {
         {/* Footer */}
         <div className="table-footer">
           <div>
-            Showing <strong>{from + 1}</strong> to <strong>{Math.min(to + 1, totalCount)}</strong> of{' '}
+            Showing <strong>{records && records.length > 0 ? from + 1 : 0}</strong> to <strong>{Math.min(to + 1, totalCount)}</strong> of{' '}
             <strong>{totalCount.toLocaleString()}</strong> records
           </div>
           <div className="pagination-group">

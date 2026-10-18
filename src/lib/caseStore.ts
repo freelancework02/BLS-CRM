@@ -262,6 +262,74 @@ export function getInwardEntries({
   }
 }
 
+export interface OutwardQueryParams {
+  page?: number
+  pageSize?: number
+  query?: string
+  team?: string
+  status?: string
+}
+
+export function getOutwardEntries({
+  page = 1,
+  pageSize = 25,
+  query = '',
+  team = '',
+  status = '',
+}: OutwardQueryParams) {
+  const store = loadStore()
+  const q = query.trim().toLowerCase()
+  const st = status.trim().toLowerCase()
+
+  let filtered = store.outward.filter((r) => {
+    // 1. Team filter
+    if (team) {
+      const matchTeam = r.team_name && r.team_name.toLowerCase() === team.toLowerCase()
+      const matchCode = r.unique_code && r.unique_code.toLowerCase().startsWith(team.slice(0, 3).toLowerCase())
+      if (!matchTeam && !matchCode) return false
+    }
+
+    // 2. Status filter
+    if (st && st !== 'all') {
+      if (!r.status || !r.status.toLowerCase().includes(st)) return false
+    }
+
+    // 3. Search query
+    if (q) {
+      const matchCode = (r.unique_code || '').toLowerCase().includes(q)
+      const matchMaker = (r.report_made_by || '').toLowerCase().includes(q)
+      const matchChecker = (r.report_checked_by || '').toLowerCase().includes(q)
+      const matchCollector = (r.report_collector_name || '').toLowerCase().includes(q)
+      const matchEntryMaker = (r.out_entry_maker_name || '').toLowerCase().includes(q)
+      const matchMode = (r.final_payment_mode || '').toLowerCase().includes(q)
+      if (!matchCode && !matchMaker && !matchChecker && !matchCollector && !matchEntryMaker && !matchMode) {
+        return false
+      }
+    }
+
+    return true
+  })
+
+  // Sort by out_timestamp descending (newest on top)
+  filtered.sort((a, b) => {
+    const tA = a.out_timestamp ? new Date(a.out_timestamp).getTime() : 0
+    const tB = b.out_timestamp ? new Date(b.out_timestamp).getTime() : 0
+    return tB - tA
+  })
+
+  const totalCount = filtered.length
+  const totalPages = Math.ceil(totalCount / pageSize) || 1
+  const from = (page - 1) * pageSize
+  const records = filtered.slice(from, from + pageSize)
+
+  return {
+    records,
+    totalCount,
+    totalPages,
+    currentPage: page,
+  }
+}
+
 export interface CombinedQueryParams {
   page?: number
   pageSize?: number
@@ -672,6 +740,44 @@ export function getBankWiseReport(filter: BankReportFilter = {}): BankReportResu
     bankSummaries,
     detailedCases,
     allBankNames,
+  }
+}
+
+export function getCaseDashboardStats(isDefendersScoped = false) {
+  const store = loadStore()
+  const outMap = cachedOutMap || new Map()
+
+  let inwardList = store.inward
+  let outwardList = store.outward
+
+  if (isDefendersScoped) {
+    inwardList = inwardList.filter((r) => (r.team_name || '').toLowerCase() === 'defenders')
+    outwardList = outwardList.filter((r) => (r.team_name || '').toLowerCase() === 'defenders')
+  }
+
+  const totalInward = inwardList.length
+  const totalOutward = outwardList.length
+  const totalPending = inwardList.filter((r) => !r.is_closed && !outMap.has(r.unique_code)).length
+
+  // Distinct institutional partner banks
+  const banksSet = new Set<string>()
+  store.inward.forEach((r) => {
+    if (r.bank_name) banksSet.add(r.bank_name.trim())
+  })
+
+  // Dynamic team distribution counts
+  const teamCounts: Record<string, number> = {}
+  store.inward.forEach((r) => {
+    const t = r.team_name || 'Other'
+    teamCounts[t] = (teamCounts[t] || 0) + 1
+  })
+
+  return {
+    totalInward,
+    totalOutward,
+    totalPending,
+    partnerBanksCount: banksSet.size || 66,
+    teamCounts,
   }
 }
 

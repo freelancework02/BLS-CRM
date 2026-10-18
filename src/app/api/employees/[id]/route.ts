@@ -52,6 +52,7 @@ export async function PUT(
       ...(body.team_code !== undefined && { team_code: body.team_code.trim() }),
       ...(body.role_in_team !== undefined && { role_in_team: body.role_in_team.trim() }),
       ...(body.allowed_menus && { allowed_menus: body.allowed_menus }),
+      ...(body.allowed_companies && { allowed_companies: body.allowed_companies }),
       ...(body.permissions && { permissions: body.permissions }),
       ...(body.status && { status: body.status }),
       ...(body.avatar_color && { avatar_color: body.avatar_color }),

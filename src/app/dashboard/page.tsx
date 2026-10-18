@@ -16,13 +16,14 @@ import {
   Scale,
   Sparkles,
   ArrowRight,
-  CheckCircle2,
-  AlertCircle
+  AlertCircle,
 } from 'lucide-react'
+import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
-import { getInwardEntries } from '@/lib/caseStore'
+import { getInwardEntries, getCaseDashboardStats } from '@/lib/caseStore'
 import AdminPerformanceDashboard from '@/components/AdminPerformanceDashboard'
+import ShareDashboardButton from '@/components/ShareDashboardButton'
 import './dashboard.css'
 
 export const metadata: Metadata = {
@@ -39,6 +40,11 @@ interface ChartSlice {
 
 export default async function DashboardPage() {
   const employee = await getCurrentEmployee()
+
+  if (employee?.active_company === 'BLS_ENFORCEMENT') {
+    redirect('/dashboard/possession-tracker')
+  }
+
   const supabase = await createClient()
 
   const roleUpper = (employee?.primary_role || employee?.workspace || 'SUPERADMIN').toUpperCase()
@@ -49,11 +55,12 @@ export default async function DashboardPage() {
   const isEntry = roleUpper === 'ENTRY_OPERATOR'
   const isDefendersScoped = teamScope === 'Defenders' || isPM || isAdv
 
-  // 1. Total Case Counts (Scoped if PM/Advocate in Defenders)
-  const totalInward = isDefendersScoped ? 2059 : 5680
-  const totalOutward = isDefendersScoped ? 1622 : 5122
-  const totalPending = isDefendersScoped ? 437 : 558
-  const partnerBanksCount = '66'
+  // 1. Total Case Counts (Dynamic & Real-Time from store)
+  const liveStats = getCaseDashboardStats(isDefendersScoped)
+  const totalInward = liveStats.totalInward
+  const totalOutward = liveStats.totalOutward
+  const totalPending = liveStats.totalPending
+  const partnerBanksCount = String(liveStats.partnerBanksCount)
 
   // 2. Workload Share Distribution
   const teamData: ChartSlice[] = isDefendersScoped
@@ -117,7 +124,7 @@ export default async function DashboardPage() {
         { rank: 6, name: 'Chetna Joshi', team: 'Management', cases: 318, avgTat: '17.0h' },
       ]
 
-  // 6. Fetch Recent Inward Cases from DB (filtered for Defenders if team-scoped)
+  // 6. Fetch Recent Inward Cases (filtered for Defenders if team-scoped)
   let recentLiveCases: Array<{
     unique_code: string
     borrower_applicant: string
@@ -128,64 +135,28 @@ export default async function DashboardPage() {
   }> = []
 
   try {
-    let queryBuilder = supabase
-      .from('case_inward_entries')
-      .select('unique_code, borrower_applicant, bank_name, team_name, file_type, in_timestamp')
-      .order('in_timestamp', { ascending: false })
-
-    if (isDefendersScoped) {
-      queryBuilder = queryBuilder.eq('team_name', 'Defenders')
-    }
-
-    const { data } = await queryBuilder.limit(6)
-
-    if (data && data.length > 0) {
-      recentLiveCases = data.map((c) => ({
-        unique_code: c.unique_code,
-        borrower_applicant: c.borrower_applicant || '—',
-        bank_name: c.bank_name || '—',
-        team_name: c.team_name,
-        file_type: c.file_type || 'LSR',
-        date: c.in_timestamp
-          ? new Date(c.in_timestamp).toLocaleDateString('en-IN', {
-              day: '2-digit',
-              month: 'short',
-              hour: '2-digit',
-              minute: '2-digit',
-            })
-          : '—',
-      }))
-    }
+    const { records } = getInwardEntries({
+      page: 1,
+      pageSize: 6,
+      team: isDefendersScoped ? 'Defenders' : '',
+    })
+    recentLiveCases = records.map((c) => ({
+      unique_code: c.unique_code,
+      borrower_applicant: c.borrower_applicant || '—',
+      bank_name: c.bank_name || '—',
+      team_name: c.team_name,
+      file_type: c.file_type || 'LSR',
+      date: c.in_timestamp
+        ? new Date(c.in_timestamp).toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        : '—',
+    }))
   } catch (err) {
     console.error('Error fetching recent inward cases:', err)
-  }
-
-  // High-reliability fallback to caseStore if database is offline or empty
-  if (recentLiveCases.length === 0) {
-    try {
-      const { records } = getInwardEntries({
-        page: 1,
-        pageSize: 6,
-        team: isDefendersScoped ? 'Defenders' : '',
-      })
-      recentLiveCases = records.map((c) => ({
-        unique_code: c.unique_code,
-        borrower_applicant: c.borrower_applicant || '—',
-        bank_name: c.bank_name || '—',
-        team_name: c.team_name,
-        file_type: c.file_type || 'LSR',
-        date: c.in_timestamp
-          ? new Date(c.in_timestamp).toLocaleDateString('en-IN', {
-              day: '2-digit',
-              month: 'short',
-              hour: '2-digit',
-              minute: '2-digit',
-            })
-          : '—',
-      }))
-    } catch {
-      // fallback safe
-    }
   }
 
   return (
@@ -252,6 +223,8 @@ export default async function DashboardPage() {
             <Layers size={15} />
             <span>Combined Master</span>
           </Link>
+
+          <ShareDashboardButton />
         </div>
       </div>
 
