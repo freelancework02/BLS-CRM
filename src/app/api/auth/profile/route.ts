@@ -33,7 +33,13 @@ export async function GET() {
           full_name: current.full_name,
           username: current.username,
           email: current.email,
-          mobile: (current as any).mobile || '',
+          mobile: current.mobile || '',
+          designation: current.designation || 'Staff',
+          date_of_joining: current.date_of_joining || '',
+          date_of_birth: current.date_of_birth || '',
+          address: current.address || '',
+          pan_number: current.pan_number || '',
+          personal_email: current.personal_email || '',
           primary_role: current.primary_role,
           workspace: current.workspace,
           team_name: current.teams?.[0]?.name || 'Management',
@@ -123,7 +129,7 @@ export async function PUT(request: NextRequest) {
       }
 
       // Update password in persistent employee store
-      const updated = updateEmployee(empRecord.id, {
+      updateEmployee(empRecord.id, {
         password: new_password.trim(),
       })
 
@@ -149,7 +155,17 @@ export async function PUT(request: NextRequest) {
 
     // 2. Personal Profile Information Update Action
     if (action === 'update_profile') {
-      const { full_name, email, mobile } = body
+      const {
+        full_name,
+        date_of_joining,
+        date_of_birth,
+        address,
+        pan_number,
+        designation,
+        mobile,
+        email,
+        personal_email,
+      } = body
 
       let empRecord = getEmployeeById(current.employee_id)
       if (!empRecord) {
@@ -163,15 +179,60 @@ export async function PUT(request: NextRequest) {
         )
       }
 
-      const updated = updateEmployee(empRecord.id, {
-        ...(full_name && { full_name: full_name.trim() }),
-        ...(email && { email: email.trim() }),
-        ...(mobile && { mobile: mobile.trim() }),
-      })
+      if (full_name !== undefined && !full_name.trim()) {
+        return NextResponse.json(
+          { success: false, error: 'Full Name cannot be empty.' },
+          { status: 400 }
+        )
+      }
+
+      // Validate PAN format if provided
+      let formattedPan: string | undefined = undefined
+      if (pan_number !== undefined && pan_number.trim() !== '') {
+        const panClean = pan_number.trim().toUpperCase()
+        const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/
+        if (!panRegex.test(panClean)) {
+          return NextResponse.json(
+            { success: false, error: 'Invalid PAN Number format. Must be 10 characters (e.g. ABCDE1234F).' },
+            { status: 400 }
+          )
+        }
+        formattedPan = panClean
+      } else if (pan_number !== undefined) {
+        formattedPan = ''
+      }
+
+      const updatePayload = {
+        ...(full_name !== undefined && { full_name: full_name.trim() }),
+        ...(email !== undefined && { email: email.trim() }),
+        ...(personal_email !== undefined && { personal_email: personal_email.trim() }),
+        ...(mobile !== undefined && { mobile: mobile.trim() }),
+        ...(designation !== undefined && { designation: designation.trim() }),
+        ...(date_of_joining !== undefined && { date_of_joining: date_of_joining.trim() }),
+        ...(date_of_birth !== undefined && { date_of_birth: date_of_birth.trim() }),
+        ...(address !== undefined && { address: address.trim() }),
+        ...(formattedPan !== undefined && { pan_number: formattedPan }),
+      }
+
+      const updated = updateEmployee(empRecord.id, updatePayload)
+
+      // Sync to Supabase user_accounts table if reachable
+      try {
+        const supabase = await createClient()
+        await supabase
+          .from('user_accounts')
+          .update({
+            ...updatePayload,
+            updated_at: new Date().toISOString()
+          })
+          .eq('username', current.username)
+      } catch {
+        // Safe to ignore if Supabase offline
+      }
 
       return NextResponse.json({
         success: true,
-        message: 'Profile contact details updated successfully.',
+        message: 'Profile details updated successfully!',
         profile: updated,
       })
     }

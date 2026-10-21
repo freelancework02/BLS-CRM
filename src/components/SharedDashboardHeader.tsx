@@ -27,7 +27,11 @@ export default function SharedDashboardHeader() {
     <header className="shared-dashboard-header">
       <div className="shared-header-left">
         <div className="shared-brand-pill">
-          <Scale size={16} className="shared-brand-icon" />
+          <img
+            src="/images/bls-emblem.png"
+            alt="BLS"
+            style={{ width: '18px', height: '18px', objectFit: 'contain' }}
+          />
           <span className="shared-brand-name">BLS - Bhokarikar Legal Services LLP</span>
           <span className="shared-brand-divider">•</span>
           <span className="shared-brand-tag">Practice Analytics</span>
@@ -37,7 +41,7 @@ export default function SharedDashboardHeader() {
           Enterprise Practice Analytics &amp; Case Operations
         </h1>
         <p className="shared-dashboard-subtitle">
-          Real-time practice cockpit with 360° cross-team visibility, bank client volume, and live intake queue.
+          Legal practice dashboard for case tracking, bank analytics, and workflow management.
         </p>
       </div>
 
@@ -45,7 +49,7 @@ export default function SharedDashboardHeader() {
         <div className="shared-live-status-pill">
           <span className="live-pulse-dot" />
           <Radio size={13} className="live-icon" />
-          <span>Live Sync</span>
+          <span>Active</span>
         </div>
 
         <button

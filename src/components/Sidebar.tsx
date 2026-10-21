@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 import {
   LayoutDashboard,
   PlusCircle,
@@ -51,17 +51,17 @@ const navSections: NavSection[] = [
   {
     title: 'Quick Actions',
     items: [
-      { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Form', badgeType: 'warning' },
-      { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
+      { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new' },
+      { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new' },
     ],
   },
   {
     title: 'Master Data & Entries',
     items: [
-      { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
-      { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
-      { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
-      { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
+      { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries' },
+      { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
+      { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
+      { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
     ],
   },
   {
@@ -76,7 +76,7 @@ const navSections: NavSection[] = [
   {
     title: 'Analytics & Reports',
     items: [
-      { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
+      { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports' },
       { label: 'Bank Analytics', icon: Landmark, href: '/dashboard/bank-analytics' },
     ],
   },
@@ -131,6 +131,42 @@ export default function Sidebar({
   activeCompany = 'BLS_LLP',
 }: SidebarProps) {
   const pathname = usePathname()
+  const searchParams = useSearchParams()
+
+  const isItemActive = (itemHref: string) => {
+    const [itemPath, itemQueryString] = itemHref.split('?')
+
+    if (itemQueryString) {
+      if (pathname !== itemPath) return false
+      const itemParams = new URLSearchParams(itemQueryString)
+      const itemTeam = itemParams.get('team')
+      const currentTeam = searchParams?.get('team')
+      if (itemTeam && currentTeam) {
+        return itemTeam.toLowerCase() === currentTeam.toLowerCase()
+      }
+      return false
+    }
+
+    if (itemHref === '/dashboard') {
+      return pathname === '/dashboard'
+    }
+
+    if (itemHref === '/dashboard/in-entries') {
+      const hasTeam = Boolean(searchParams?.get('team'))
+      return pathname === '/dashboard/in-entries' && !hasTeam
+    }
+
+    if (itemHref === '/dashboard/out-entries') {
+      return pathname === '/dashboard/out-entries'
+    }
+
+    if (pathname === itemPath) return true
+    if (itemPath !== '/dashboard' && !['/dashboard/in-entries', '/dashboard/out-entries'].includes(itemPath) && pathname.startsWith(itemPath + '/')) {
+      return true
+    }
+
+    return false
+  }
   const [sessionUser, setSessionUser] = useState<{ full_name?: string; primary_role?: string; workspace?: string } | null>(null)
 
   useEffect(() => {
@@ -188,29 +224,29 @@ const ROLE_LABELS: Record<string, string> = {
         {
           title: 'Quick Actions',
           items: [
-            { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Form', badgeType: 'warning' },
-            { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
+            { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new' },
+            { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new' },
           ],
         },
         {
           title: 'Master Data & Entries',
           items: [
-            { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: '2.0K', badgeType: 'default' },
-            { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '1.6K', badgeType: 'default' },
-            { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
-            { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
+            { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries' },
+            { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
+            { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
+            { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
           ],
         },
         {
           title: 'Team & Advocates',
           items: [
-            { label: 'Defenders Team', icon: Shield, href: '/dashboard/in-entries?team=Defenders', badge: '9 Adv', badgeType: 'warning' },
+            { label: 'Defenders Team', icon: Shield, href: '/dashboard/in-entries?team=Defenders' },
           ],
         },
         {
           title: 'Analytics & Reports',
           items: [
-            { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
+            { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports' },
             { label: 'Bank Analytics', icon: Landmark, href: '/dashboard/bank-analytics' },
           ],
         },
@@ -229,23 +265,23 @@ const ROLE_LABELS: Record<string, string> = {
         {
           title: 'Quick Actions',
           items: [
-            { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Form', badgeType: 'warning' },
-            { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
+            { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new' },
+            { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new' },
           ],
         },
         {
           title: 'Master Data & Entries',
           items: [
-            { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: 'DEF', badgeType: 'default' },
-            { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: 'DEF', badgeType: 'default' },
-            { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
-            { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
+            { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries' },
+            { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
+            { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
+            { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
           ],
         },
         {
           title: 'Analytics & Reports',
           items: [
-            { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
+            { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports' },
           ],
         },
       ]
@@ -263,23 +299,23 @@ const ROLE_LABELS: Record<string, string> = {
         {
           title: 'Quick Actions',
           items: [
-            { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'In', badgeType: 'warning' },
-            { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Out', badgeType: 'danger' },
+            { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new' },
+            { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new' },
           ],
         },
         {
           title: 'Master Data & Entries',
           items: [
-            { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
-            { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
-            { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
-            { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
+            { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries' },
+            { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
+            { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
+            { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
           ],
         },
         {
           title: 'Analytics & Reports',
           items: [
-            { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
+            { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports' },
           ],
         },
       ]
@@ -297,17 +333,17 @@ const ROLE_LABELS: Record<string, string> = {
       {
         title: 'Quick Actions',
         items: [
-          { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new', badge: 'Form', badgeType: 'warning' },
-          { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new', badge: 'Form', badgeType: 'danger' },
+          { label: 'New In Entry', icon: PlusCircle, href: '/dashboard/in-entries/new' },
+          { label: 'New Out Entry', icon: Send, href: '/dashboard/out-entries/new' },
         ],
       },
       {
         title: 'Master Data & Entries',
         items: [
-          { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries', badge: '5.6K' },
-          { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries', badge: '5.1K' },
-          { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined', badge: '360°', badgeType: 'success' },
-          { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary', badge: 'Cash', badgeType: 'warning' },
+          { label: 'In Entry', icon: FolderDown, href: '/dashboard/in-entries' },
+          { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
+          { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
+          { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
         ],
       },
       {
@@ -322,7 +358,7 @@ const ROLE_LABELS: Record<string, string> = {
       {
         title: 'Analytics & Reports',
         items: [
-          { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports', badge: 'Export', badgeType: 'success' },
+          { label: 'Bank Wise Reports', icon: FileSpreadsheet, href: '/dashboard/bank-reports' },
           { label: 'Bank Analytics', icon: Landmark, href: '/dashboard/bank-analytics' },
         ],
       },
@@ -371,27 +407,31 @@ const ROLE_LABELS: Record<string, string> = {
       >
         {/* Brand Header */}
         <div className="sidebar-logo">
-          <div
-            className="sidebar-logo-mark"
-            aria-hidden="true"
-            style={{
-              background: activeCompany === 'BLS_ENFORCEMENT' ? '#DC2626' : undefined,
-            }}
-          >
-            {activeCompany === 'BLS_ENFORCEMENT' ? (
-              <Shield size={20} className="logo-svg-icon" />
-            ) : (
-              <Scale size={20} className="logo-svg-icon" />
-            )}
-          </div>
-          <div className="sidebar-logo-text">
-            <span className="sidebar-logo-name">
-              {activeCompany === 'BLS_ENFORCEMENT' ? 'BLS Enforcement' : 'BLS Legal'}
-            </span>
-            <span className="sidebar-logo-sub">
-              {activeCompany === 'BLS_ENFORCEMENT' ? 'BLS Enforcement Private Limited' : 'Bhokarikar Legal Services LLP'}
-            </span>
-          </div>
+          {activeCompany === 'BLS_ENFORCEMENT' ? (
+            <>
+              <div
+                className="sidebar-logo-mark"
+                aria-hidden="true"
+                style={{
+                  background: '#DC2626',
+                }}
+              >
+                <Shield size={20} className="logo-svg-icon" />
+              </div>
+              <div className="sidebar-logo-text">
+                <span className="sidebar-logo-name">BLS Enforcement</span>
+                <span className="sidebar-logo-sub">Enforcement Private Limited</span>
+              </div>
+            </>
+          ) : (
+            <div className="sidebar-logo-brand-container">
+              <img
+                src="/images/bls-law-firm-logo.png"
+                alt="BLS Law Firm — Bhokarikar Legal Services LLP"
+                className="sidebar-brand-img"
+              />
+            </div>
+          )}
 
           {/* Close button on mobile */}
           {onClose && (
@@ -412,7 +452,7 @@ const ROLE_LABELS: Record<string, string> = {
               <p className="sidebar-section-title">{section.title}</p>
               {section.items.map((item) => {
                 const ItemIcon = item.icon
-                const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href.split('?')[0]))
+                const isActive = isItemActive(item.href)
                 
                 return (
                   <Link

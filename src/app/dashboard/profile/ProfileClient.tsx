@@ -20,7 +20,12 @@ import {
   Info,
   Clock,
   ShieldAlert,
-  ArrowRight
+  ArrowRight,
+  Calendar,
+  Briefcase,
+  CreditCard,
+  MapPin,
+  AtSign
 } from 'lucide-react'
 import './Profile.css'
 
@@ -31,6 +36,12 @@ interface UserProfileData {
   username: string
   email: string
   mobile: string
+  designation?: string
+  date_of_joining?: string
+  date_of_birth?: string
+  address?: string
+  pan_number?: string
+  personal_email?: string
   primary_role: string
   workspace: string
   team_name?: string
@@ -48,16 +59,16 @@ const MENU_LABELS: Record<string, string> = {
   dashboard: 'Executive Dashboard',
   in_entry_new: 'New In Entry Form',
   out_entry_new: 'New Out Entry Form',
-  in_entries: 'Inward Registry (5.6K+ Records)',
-  out_entries: 'Outward Dispatch Registry (5.1K+ Records)',
-  combined_master: '360° Combined Master Lifecycle',
-  cash_diary: 'Daily Cash Diary & Expense Ledger',
+  in_entries: 'In Entry Records',
+  out_entries: 'Out Entry Records',
+  combined_master: 'In & Out Master Records',
+  cash_diary: 'Daily Cash Diary',
   team_defenders: 'Defenders Team Queue',
   team_spartans: 'Spartans Team Queue',
   team_aia: 'Attorney in Action Team Queue',
   team_management: 'Management Team Queue',
-  bank_reports: 'Bank Wise Reports & Reconciliation',
-  bank_analytics: 'Bank & Institutional Analytics',
+  bank_reports: 'Bank Wise Reports',
+  bank_analytics: 'Bank Analytics',
   department_master: 'Department Master (Admin)',
   bank_master: 'Bank Master (Admin)',
   employee_master: 'Employee & User Master (Admin)',
@@ -65,7 +76,7 @@ const MENU_LABELS: Record<string, string> = {
 
 export default function ProfileClient({ initialProfile }: ProfileClientProps) {
   const [profile, setProfile] = useState<UserProfileData>(initialProfile)
-  const [activeTab, setActiveTab] = useState<'password' | 'details' | 'permissions'>('password')
+  const [activeTab, setActiveTab] = useState<'details' | 'password' | 'permissions'>('details')
 
   // Password Update Form State
   const [currentPassword, setCurrentPassword] = useState('')
@@ -79,10 +90,16 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
   const [passwordSubmitting, setPasswordSubmitting] = useState(false)
   const [detailsSubmitting, setDetailsSubmitting] = useState(false)
 
-  // Details Form State
+  // Details Form State (All 9 Profile Fields)
   const [fullName, setFullName] = useState(profile.full_name || '')
-  const [email, setEmail] = useState(profile.email || '')
+  const [designation, setDesignation] = useState(profile.designation || '')
+  const [dateOfJoining, setDateOfJoining] = useState(profile.date_of_joining || '')
+  const [dateOfBirth, setDateOfBirth] = useState(profile.date_of_birth || '')
+  const [address, setAddress] = useState(profile.address || '')
+  const [panNumber, setPanNumber] = useState(profile.pan_number || '')
   const [mobile, setMobile] = useState(profile.mobile || '')
+  const [email, setEmail] = useState(profile.email || '')
+  const [personalEmail, setPersonalEmail] = useState(profile.personal_email || '')
 
   // Toast
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null)
@@ -176,33 +193,53 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
       return
     }
 
+    const cleanPan = panNumber.trim().toUpperCase()
+    if (cleanPan && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(cleanPan)) {
+      showToast('Invalid PAN Number format. Must be 10 characters (e.g. ABCDE1234F).', 'error')
+      return
+    }
+
     setDetailsSubmitting(true)
 
     try {
+      const payload = {
+        action: 'update_profile',
+        full_name: fullName.trim(),
+        designation: designation.trim(),
+        date_of_joining: dateOfJoining,
+        date_of_birth: dateOfBirth,
+        address: address.trim(),
+        pan_number: cleanPan,
+        mobile: mobile.trim(),
+        email: email.trim(),
+        personal_email: personalEmail.trim(),
+      }
+
       const res = await fetch('/api/auth/profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update_profile',
-          full_name: fullName.trim(),
-          email: email.trim(),
-          mobile: mobile.trim(),
-        }),
+        body: JSON.stringify(payload),
       })
 
       const data = await res.json()
 
       if (!res.ok || !data.success) {
-        showToast(data.error || 'Failed to update contact details.', 'error')
+        showToast(data.error || 'Failed to update profile details.', 'error')
         return
       }
 
-      showToast('Profile contact information updated successfully!', 'success')
+      showToast('Profile information updated successfully!', 'success')
       setProfile((prev) => ({
         ...prev,
         full_name: fullName.trim(),
-        email: email.trim(),
+        designation: designation.trim(),
+        date_of_joining: dateOfJoining,
+        date_of_birth: dateOfBirth,
+        address: address.trim(),
+        pan_number: cleanPan,
         mobile: mobile.trim(),
+        email: email.trim(),
+        personal_email: personalEmail.trim(),
       }))
 
       // Update localStorage session for topbar sync
@@ -262,6 +299,13 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
               <span>•</span>
               <Mail size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} />
               <span>{profile.email || 'No email registered'}</span>
+              {profile.mobile && (
+                <>
+                  <span>•</span>
+                  <Phone size={13} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} />
+                  <span>{profile.mobile}</span>
+                </>
+              )}
             </div>
 
             <div className="profile-badges-row">
@@ -269,6 +313,13 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
                 <ShieldCheck size={13} />
                 <span>{profile.primary_role}</span>
               </span>
+
+              {profile.designation && (
+                <span className="p-badge p-badge-designation">
+                  <Briefcase size={13} />
+                  <span>{profile.designation}</span>
+                </span>
+              )}
 
               {profile.team_name && (
                 <span className="p-badge p-badge-team">
@@ -280,6 +331,13 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
               <span className="p-badge p-badge-code">
                 <span>{profile.emp_code}</span>
               </span>
+
+              {profile.pan_number && (
+                <span className="p-badge p-badge-pan" title="Permanent Account Number">
+                  <CreditCard size={13} />
+                  <span>PAN: {profile.pan_number}</span>
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -290,9 +348,15 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
             <div className="hero-stat-val" style={{ color: '#059669' }}>ACTIVE</div>
           </div>
           <div className="hero-stat-box">
-            <div className="hero-stat-label">Security Tier</div>
-            <div className="hero-stat-val" style={{ color: '#D97706' }}>
-              {profile.primary_role === 'SUPERADMIN' ? 'FULL ADMIN' : 'STAFF RBAC'}
+            <div className="hero-stat-label">Joining Date</div>
+            <div className="hero-stat-val" style={{ color: '#2563EB', fontSize: '13px' }}>
+              {profile.date_of_joining || 'N/A'}
+            </div>
+          </div>
+          <div className="hero-stat-box">
+            <div className="hero-stat-label">Birthday</div>
+            <div className="hero-stat-val" style={{ color: '#7C3AED', fontSize: '13px' }}>
+              {profile.date_of_birth || 'N/A'}
             </div>
           </div>
         </div>
@@ -301,19 +365,19 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
       {/* 2. Navigation Tabs */}
       <div className="profile-tabs">
         <button
-          className={`profile-tab-btn ${activeTab === 'password' ? 'active' : ''}`}
-          onClick={() => setActiveTab('password')}
-        >
-          <KeyRound size={16} />
-          <span>Security &amp; Change Password</span>
-        </button>
-
-        <button
           className={`profile-tab-btn ${activeTab === 'details' ? 'active' : ''}`}
           onClick={() => setActiveTab('details')}
         >
           <User size={16} />
           <span>Personal Information</span>
+        </button>
+
+        <button
+          className={`profile-tab-btn ${activeTab === 'password' ? 'active' : ''}`}
+          onClick={() => setActiveTab('password')}
+        >
+          <KeyRound size={16} />
+          <span>Security &amp; Change Password</span>
         </button>
 
         <button
@@ -493,23 +557,29 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
         </div>
       )}
 
-      {/* 4. TAB 2: Personal Information */}
+      {/* 4. TAB: Personal Information (All 9 Requested Profile Fields) */}
       {activeTab === 'details' && (
         <div className="profile-card">
           <div className="profile-card-header">
             <h2>
               <User size={20} style={{ color: '#2563EB' }} />
-              <span>Personal Details &amp; Contact Information</span>
+              <span>Personal Details &amp; Profile Information</span>
             </h2>
-            <p>Update your public contact info, mobile number, and account display name.</p>
+            <p>Update your personal identity, official designation, joining date, date of birth, contact details, PAN number, and address.</p>
           </div>
 
           <form onSubmit={handleDetailsSubmit}>
+            {/* Section 1: Official Identity & Designation */}
+            <div className="profile-section-title">
+              <User size={16} />
+              <span>Identity &amp; Designation</span>
+            </div>
+
             <div className="profile-form-grid">
               {/* Full Name */}
               <div className="form-field-group">
                 <label className="form-label" htmlFor="full-name">
-                  Full Name *
+                  <span>Name *</span>
                 </label>
                 <input
                   id="full-name"
@@ -517,7 +587,23 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
                   className="form-input"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
+                  placeholder="e.g. Adv. Rohit Deshmukh"
                   required
+                />
+              </div>
+
+              {/* Designation */}
+              <div className="form-field-group">
+                <label className="form-label" htmlFor="designation">
+                  <span>Designation</span>
+                </label>
+                <input
+                  id="designation"
+                  type="text"
+                  className="form-input"
+                  value={designation}
+                  onChange={(e) => setDesignation(e.target.value)}
+                  placeholder="e.g. Senior Advocate, Legal Associate, Managing Partner"
                 />
               </div>
 
@@ -535,10 +621,68 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
                 />
               </div>
 
-              {/* Email */}
+              {/* Employee Code (Readonly) */}
+              <div className="form-field-group">
+                <label className="form-label">
+                  <span>Employee Code</span>
+                  <span style={{ fontSize: '11px', color: '#64748B' }}>System UID</span>
+                </label>
+                <input
+                  type="text"
+                  className="form-input readonly"
+                  value={profile.emp_code}
+                  disabled
+                />
+              </div>
+            </div>
+
+            {/* Section 2: Important Dates */}
+            <div className="profile-section-title">
+              <Calendar size={16} />
+              <span>Employment &amp; Birthday Dates</span>
+            </div>
+
+            <div className="profile-form-grid">
+              {/* Date of Joining */}
+              <div className="form-field-group">
+                <label className="form-label" htmlFor="date-of-joining">
+                  <span>Date of Joining</span>
+                </label>
+                <input
+                  id="date-of-joining"
+                  type="date"
+                  className="form-input"
+                  value={dateOfJoining}
+                  onChange={(e) => setDateOfJoining(e.target.value)}
+                />
+              </div>
+
+              {/* Date of Birthday */}
+              <div className="form-field-group">
+                <label className="form-label" htmlFor="date-of-birth">
+                  <span>Date of Birthday</span>
+                </label>
+                <input
+                  id="date-of-birth"
+                  type="date"
+                  className="form-input"
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {/* Section 3: Contact & Communication */}
+            <div className="profile-section-title">
+              <Phone size={16} />
+              <span>Contact &amp; Communication Details</span>
+            </div>
+
+            <div className="profile-form-grid">
+              {/* Official / Work Email */}
               <div className="form-field-group">
                 <label className="form-label" htmlFor="email-address">
-                  Email Address
+                  <span>Official / Work Email</span>
                 </label>
                 <input
                   id="email-address"
@@ -550,10 +694,25 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
                 />
               </div>
 
-              {/* Mobile Phone */}
+              {/* Personal Email */}
+              <div className="form-field-group">
+                <label className="form-label" htmlFor="personal-email">
+                  <span>Personal Email</span>
+                </label>
+                <input
+                  id="personal-email"
+                  type="email"
+                  className="form-input"
+                  value={personalEmail}
+                  onChange={(e) => setPersonalEmail(e.target.value)}
+                  placeholder="e.g. name.personal@gmail.com"
+                />
+              </div>
+
+              {/* Mobile Number */}
               <div className="form-field-group">
                 <label className="form-label" htmlFor="mobile-phone">
-                  Mobile Phone Number
+                  <span>Mobile Number</span>
                 </label>
                 <input
                   id="mobile-phone"
@@ -565,20 +724,7 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
                 />
               </div>
 
-              {/* Employee Code (Readonly) */}
-              <div className="form-field-group">
-                <label className="form-label">
-                  <span>Employee Code</span>
-                </label>
-                <input
-                  type="text"
-                  className="form-input readonly"
-                  value={profile.emp_code}
-                  disabled
-                />
-              </div>
-
-              {/* Department Team (Readonly) */}
+              {/* Assigned Team / Department (Readonly) */}
               <div className="form-field-group">
                 <label className="form-label">
                   <span>Assigned Team / Department</span>
@@ -592,6 +738,53 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
               </div>
             </div>
 
+            {/* Section 4: Statutory Identification & Address */}
+            <div className="profile-section-title">
+              <CreditCard size={16} />
+              <span>Statutory Identification &amp; Address</span>
+            </div>
+
+            <div className="profile-form-grid">
+              {/* PAN Number */}
+              <div className="form-field-group">
+                <label className="form-label" htmlFor="pan-number">
+                  <span>PAN Number</span>
+                  <span style={{ fontSize: '11px', color: '#64748B' }}>10 Alphanumeric (e.g. ABCDE1234F)</span>
+                </label>
+                <input
+                  id="pan-number"
+                  type="text"
+                  maxLength={10}
+                  className="form-input"
+                  style={{ textTransform: 'uppercase', fontFamily: 'var(--font-mono, monospace)', fontWeight: 600, letterSpacing: '0.05em' }}
+                  value={panNumber}
+                  onChange={(e) => setPanNumber(e.target.value.toUpperCase())}
+                  placeholder="ABCDE1234F"
+                />
+              </div>
+
+              {/* Empty placeholder column to balance grid */}
+              <div className="form-field-group" style={{ opacity: 0, pointerEvents: 'none' }} aria-hidden="true">
+                <span className="form-label">Placeholder</span>
+                <div className="form-input" />
+              </div>
+
+              {/* Address (Full Width) */}
+              <div className="form-field-group full-width">
+                <label className="form-label" htmlFor="address">
+                  <span>Residential / Correspondence Address</span>
+                </label>
+                <textarea
+                  id="address"
+                  rows={3}
+                  className="form-textarea"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Enter complete residential or office address, flat/plot, landmark, city, state and PIN code..."
+                />
+              </div>
+            </div>
+
             <div className="profile-form-actions">
               <button
                 type="submit"
@@ -600,7 +793,7 @@ export default function ProfileClient({ initialProfile }: ProfileClientProps) {
                 style={{ background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)' }}
               >
                 <Save size={16} />
-                <span>{detailsSubmitting ? 'Saving Details...' : 'Save Profile Details'}</span>
+                <span>{detailsSubmitting ? 'Saving Profile Details...' : 'Save Profile Details'}</span>
               </button>
             </div>
           </form>

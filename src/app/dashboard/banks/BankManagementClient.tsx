@@ -352,7 +352,7 @@ export default function BankManagementClient({
         <div className="master-header-actions">
           <Link href="/dashboard/bank-reports" className="btn-master-secondary">
             <FileSpreadsheet size={15} />
-            <span>Collection Matrix</span>
+            <span>Collection Reports</span>
           </Link>
 
           <button type="button" onClick={handleExportCSV} className="btn-master-secondary">

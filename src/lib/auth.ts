@@ -24,6 +24,13 @@ export interface EmployeeSession {
   allowed_menus?: string[]
   allowed_companies?: CompanyEntity[]
   active_company?: CompanyEntity
+  mobile?: string
+  designation?: string
+  date_of_joining?: string
+  date_of_birth?: string
+  address?: string
+  pan_number?: string
+  personal_email?: string
 }
 
 const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string; mobile: string }> = [
@@ -151,6 +158,8 @@ export async function authenticateUser(identifier: string, password: string, ip?
       (u) =>
         (u.username.toLowerCase() === cleanId ||
          u.email.toLowerCase() === cleanId ||
+         (u.personal_email && u.personal_email.toLowerCase() === cleanId) ||
+         (cleanId === 'admin@blessedheartshca.com' && u.username === 'admin') ||
          u.mobile === cleanId ||
          u.emp_code.toLowerCase() === cleanId) &&
         u.password === cleanPass
@@ -202,6 +211,8 @@ export async function authenticateUser(identifier: string, password: string, ip?
     (u) =>
       (u.username.toLowerCase() === cleanId ||
        u.email.toLowerCase() === cleanId ||
+       (u.personal_email && u.personal_email.toLowerCase() === cleanId) ||
+       (cleanId === 'admin@blessedheartshca.com' && u.username === 'admin') ||
        u.mobile === cleanId) &&
       u.password === cleanPass
   )
@@ -294,6 +305,13 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
             full_name: found.full_name,
             email: found.email,
             username: found.username,
+            mobile: found.mobile,
+            designation: found.designation,
+            date_of_joining: found.date_of_joining,
+            date_of_birth: found.date_of_birth,
+            address: found.address,
+            pan_number: found.pan_number,
+            personal_email: found.personal_email,
             workspace: found.workspace,
             primary_role: found.primary_role,
             roles: [{ name: found.primary_role, label: found.primary_role, workspace: found.workspace }],

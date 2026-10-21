@@ -37,11 +37,17 @@
     "status": "ACTIVE",
     "avatar_color": "#0F172A",
     "created_at": "2026-01-01T00:00:00.000Z",
-    "updated_at": "2026-09-28T10:00:00.000Z",
+    "updated_at": "2026-10-21T07:08:48.004Z",
     "allowed_companies": [
       "BLS_LLP",
       "BLS_ENFORCEMENT"
-    ]
+    ],
+    "designation": "HEAD_ADMIN",
+    "date_of_joining": "2026-10-01",
+    "date_of_birth": "2002-07-16",
+    "address": "",
+    "pan_number": "",
+    "personal_email": ""
   },
   {
     "id": "emp-002",
@@ -79,7 +85,13 @@
     "allowed_companies": [
       "BLS_LLP",
       "BLS_ENFORCEMENT"
-    ]
+    ],
+    "designation": "Senior Project Manager & Team Lead",
+    "date_of_joining": "2021-06-15",
+    "date_of_birth": "1990-08-22",
+    "address": "Flat 402, Green Acres, Baner, Pune - 411045",
+    "pan_number": "BSDPS4321K",
+    "personal_email": "rahul.sharma.pune@gmail.com"
   },
   {
     "id": "emp-003",
@@ -114,7 +126,13 @@
     "updated_at": "2026-09-28T11:54:34.722Z",
     "allowed_companies": [
       "BLS_LLP"
-    ]
+    ],
+    "designation": "Senior Legal Advocate",
+    "date_of_joining": "2022-03-01",
+    "date_of_birth": "1993-11-05",
+    "address": "Plot 18, Lawyers Colony, Kothrud, Pune - 411038",
+    "pan_number": "CPMMP9876Q",
+    "personal_email": "priya.mehta.law@gmail.com"
   },
   {
     "id": "emp-004",
@@ -149,7 +167,13 @@
     "updated_at": "2026-09-28T10:00:00.000Z",
     "allowed_companies": [
       "BLS_LLP"
-    ]
+    ],
+    "designation": "Senior Registry & Inward Entry Operator",
+    "date_of_joining": "2023-01-10",
+    "date_of_birth": "1996-02-18",
+    "address": "22/B, Shaniwar Peth, Pune - 411030",
+    "pan_number": "DAKPK6543M",
+    "personal_email": "amit.kumar.entry@gmail.com"
   },
   {
     "id": "emp-005",
@@ -184,7 +208,13 @@
     "updated_at": "2026-09-28T10:00:00.000Z",
     "allowed_companies": [
       "BLS_LLP"
-    ]
+    ],
+    "designation": "TEAM_LEAD",
+    "date_of_joining": "2023-05-01",
+    "date_of_birth": "1994-06-15",
+    "address": "Pune Legal Branch, Maharashtra",
+    "pan_number": "ABCDE1234F",
+    "personal_email": "vikram.deshmukh.personal@gmail.com"
   },
   {
     "id": "emp-006",
@@ -218,7 +248,13 @@
     "updated_at": "2026-09-28T10:00:00.000Z",
     "allowed_companies": [
       "BLS_LLP"
-    ]
+    ],
+    "designation": "SENIOR_ADVOCATE",
+    "date_of_joining": "2023-05-01",
+    "date_of_birth": "1994-06-15",
+    "address": "Pune Legal Branch, Maharashtra",
+    "pan_number": "ABCDE1234F",
+    "personal_email": "sneha.kulkarni.personal@gmail.com"
   },
   {
     "full_name": "Adv. Rajesh Kothari",
@@ -253,6 +289,12 @@
     "updated_at": "2026-09-28T08:06:55.539Z",
     "allowed_companies": [
       "BLS_LLP"
-    ]
+    ],
+    "designation": "Senior Associate Advocate",
+    "date_of_joining": "2023-05-01",
+    "date_of_birth": "1994-06-15",
+    "address": "Pune Legal Branch, Maharashtra",
+    "pan_number": "ABCDE1234F",
+    "personal_email": "rajesh.kothari.personal@gmail.com"
   }
 ]

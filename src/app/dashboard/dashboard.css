@@ -63,16 +63,29 @@
 }
 
 .btn-dashboard-primary {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, #011E3F 0%, #072C59 100%);
   color: #FFFFFF !important;
-  border: 1px solid rgba(37, 99, 235, 0.4);
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+  border: 1px solid rgba(175, 121, 9, 0.4);
+  box-shadow: 0 2px 8px rgba(1, 30, 63, 0.25);
 }
 
 .btn-dashboard-primary:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
-  background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
+  box-shadow: 0 4px 14px rgba(1, 30, 63, 0.35), 0 0 10px rgba(175, 121, 9, 0.2);
+  background: linear-gradient(135deg, #072C59 0%, #0C3E7C 100%);
+}
+
+.btn-dashboard-gold {
+  background: linear-gradient(135deg, #C58B12 0%, #AF7909 100%);
+  color: #FFFFFF !important;
+  border: 1px solid #7A5203;
+  box-shadow: 0 2px 8px rgba(175, 121, 9, 0.28);
+}
+
+.btn-dashboard-gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(175, 121, 9, 0.38);
+  background: linear-gradient(135deg, #D49B24 0%, #C58B12 100%);
 }
 
 .btn-dashboard-emerald {
@@ -90,17 +103,17 @@
 
 .btn-dashboard-secondary {
   background: #FFFFFF;
-  color: #1E293B !important;
-  border: 1px solid #E2E8F0;
+  color: var(--color-navy) !important;
+  border: 1px solid var(--color-border);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .btn-dashboard-secondary:hover {
   background: #F8FAFC;
-  border-color: #CBD5E1;
-  color: #0F172A !important;
+  border-color: rgba(175, 121, 9, 0.35);
+  color: #011E3F !important;
   transform: translateY(-1px);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 3px 8px rgba(1, 30, 63, 0.08);
 }
 
 /* Legacy Header action aliases */
@@ -118,14 +131,14 @@
 }
 
 .btn-header-action.primary {
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, #011E3F 0%, #072C59 100%);
   color: #FFFFFF;
-  border: 1px solid rgba(37, 99, 235, 0.4);
+  border: 1px solid rgba(175, 121, 9, 0.4);
 }
 
 .btn-header-action.secondary {
   background: #FFFFFF;
-  color: #0F172A;
+  color: var(--color-navy);
   border: 1px solid #E2E8F0;
 }
 
@@ -168,10 +181,10 @@
   background: #E2E8F0;
 }
 
-.kpi-card:nth-child(1)::before { background: linear-gradient(90deg, #2563EB, #60A5FA); }
-.kpi-card:nth-child(2)::before { background: linear-gradient(90deg, #059669, #34D399); }
-.kpi-card:nth-child(3)::before { background: linear-gradient(90deg, #D97706, #FBBF24); }
-.kpi-card:nth-child(4)::before { background: linear-gradient(90deg, #7C3AED, #A78BFA); }
+.kpi-card:nth-child(1)::before { background: linear-gradient(90deg, #011E3F, #072C59); }
+.kpi-card:nth-child(2)::before { background: linear-gradient(90deg, #C58B12, #AF7909); }
+.kpi-card:nth-child(3)::before { background: linear-gradient(90deg, #059669, #34D399); }
+.kpi-card:nth-child(4)::before { background: linear-gradient(90deg, #7A5203, #D49B24); }
 
 .kpi-card-inner {
   display: flex;
@@ -192,14 +205,14 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.6px;
-  color: #64748B;
+  color: var(--color-text-muted);
   margin-bottom: 6px;
 }
 
 .kpi-value {
   font-size: 30px;
   font-weight: 800;
-  color: #0F172A;
+  color: var(--color-navy);
   font-family: var(--font-mono, 'JetBrains Mono', monospace);
   line-height: 1.1;
   letter-spacing: -0.5px;
@@ -224,9 +237,9 @@
 }
 
 .kpi-subtext.warning {
-  color: #B45309;
-  background: #FFFBEB;
-  border: 1px solid #FDE68A;
+  color: #7A5203;
+  background: #FFFBF0;
+  border: 1px solid rgba(175, 121, 9, 0.3);
 }
 
 .kpi-icon-wrapper {
@@ -240,9 +253,9 @@
 }
 
 .kpi-icon-wrapper.blue {
-  background: #EFF6FF;
-  color: #2563EB;
-  border: 1px solid #BFDBFE;
+  background: rgba(1, 30, 63, 0.06);
+  color: #011E3F;
+  border: 1px solid rgba(1, 30, 63, 0.16);
 }
 
 .kpi-icon-wrapper.green {
@@ -252,15 +265,15 @@
 }
 
 .kpi-icon-wrapper.gold {
-  background: #FFFBEB;
-  color: #D97706;
-  border: 1px solid #FDE68A;
+  background: #FFFBF0;
+  color: #AF7909;
+  border: 1px solid rgba(175, 121, 9, 0.32);
 }
 
 .kpi-icon-wrapper.purple {
-  background: #F5F3FF;
-  color: #7C3AED;
-  border: 1px solid #DDD6FE;
+  background: rgba(1, 30, 63, 0.05);
+  color: #072C59;
+  border: 1px solid rgba(1, 30, 63, 0.15);
 }
 
 
@@ -315,11 +328,11 @@
 }
 
 .month-tab-btn.active {
-  background: #EFF6FF;
-  border-color: #BFDBFE;
-  color: #1E40AF;
+  background: linear-gradient(90deg, rgba(175, 121, 9, 0.10) 0%, rgba(1, 30, 63, 0.04) 100%);
+  border-color: rgba(175, 121, 9, 0.35);
+  color: #011E3F;
   font-weight: 700;
-  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 1px 4px rgba(175, 121, 9, 0.12);
 }
 
 .date-range-badge {

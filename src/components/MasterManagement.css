@@ -28,9 +28,9 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  background: linear-gradient(135deg, rgba(37,99,235,0.1), rgba(30,64,175,0.15));
-  color: #1E40AF;
-  border: 1px solid rgba(37,99,235,0.25);
+  background: #FFFBF0;
+  color: #AF7909;
+  border: 1px solid rgba(175, 121, 9, 0.32);
   margin-bottom: 8px;
 }
 

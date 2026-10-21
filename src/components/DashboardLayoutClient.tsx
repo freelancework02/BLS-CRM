@@ -45,19 +45,21 @@ export default function DashboardLayoutClient({
 
   return (
     <div className={`app-layout company-${currentCompany.toLowerCase()}`}>
-      <Sidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        userEmail={userEmail}
-        userName={userName}
-        userRole={userRole}
-        primaryRole={primaryRole}
-        workspace={workspace}
-        teamName={teamName}
-        teamCode={teamCode}
-        allowedMenus={allowedMenus}
-        activeCompany={currentCompany}
-      />
+      <React.Suspense fallback={null}>
+        <Sidebar
+          isOpen={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          userEmail={userEmail}
+          userName={userName}
+          userRole={userRole}
+          primaryRole={primaryRole}
+          workspace={workspace}
+          teamName={teamName}
+          teamCode={teamCode}
+          allowedMenus={allowedMenus}
+          activeCompany={currentCompany}
+        />
+      </React.Suspense>
       <Topbar
         userEmail={userEmail}
         userName={userName}

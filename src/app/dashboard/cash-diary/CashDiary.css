@@ -763,3 +763,431 @@
   from { transform: translateY(-8px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
 }
+
+/* ------------------------------------------------------------
+   Printable Cash Voucher Slip Modal Styles
+   ------------------------------------------------------------ */
+.cash-voucher-modal-card {
+  max-width: 560px;
+  border-radius: 14px;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+}
+
+.cash-voucher-modal-header {
+  background: #FFFFFF;
+  color: #0F172A;
+  padding: 14px 20px;
+  border-radius: 13px 13px 0 0;
+  border-bottom: 1.5px solid #E2E8F0;
+}
+
+.voucher-header-logo {
+  height: 44px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  display: block;
+}
+
+.voucher-slip-title-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.voucher-slip-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0F172A;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.voucher-slip-subtitle {
+  font-size: 10px;
+  color: #64748B;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.voucher-print-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+
+.cash-voucher-close-btn {
+  background: transparent;
+  border: none;
+  color: #64748B;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.cash-voucher-close-btn:hover {
+  background: #F1F5F9;
+  color: #0F172A;
+}
+
+.cash-voucher-modal-body {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: #FFFFFF;
+}
+
+.cash-voucher-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #E2E8F0;
+  padding-bottom: 12px;
+}
+
+.cash-voucher-meta-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cash-voucher-number-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 15px;
+  font-weight: 800;
+  color: #0F172A;
+  margin-top: 2px;
+}
+
+.cash-voucher-mode-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: #ECFDF5;
+  color: #047857;
+  border: 1px solid #A7F3D0;
+  margin-top: 2px;
+}
+
+.cash-voucher-date-val {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1E293B;
+  margin-top: 2px;
+}
+
+.cash-voucher-amount-card {
+  background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+  border: 1.5px solid #86EFAC;
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+
+.cash-voucher-amount-figure {
+  font-size: 26px;
+  font-weight: 900;
+  color: #047857;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.02em;
+}
+
+.cash-voucher-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  font-size: 12.5px;
+}
+
+.cash-voucher-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cash-voucher-field-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.cash-voucher-field-value {
+  font-size: 13px;
+  color: #0F172A;
+}
+
+.cash-voucher-particulars-box {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.cash-voucher-sig-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px dashed #CBD5E1;
+}
+
+.cash-voucher-sig-col {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cash-voucher-sig-line {
+  border-top: 1.5px solid #94A3B8;
+  width: 100%;
+  max-width: 135px;
+  padding-top: 6px;
+  margin-top: 30px;
+}
+
+.cash-voucher-sig-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.cash-voucher-sig-sub {
+  display: block;
+  font-size: 10px;
+  color: #64748B;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cash-voucher-watermark-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #94A3B8;
+  border-top: 1px solid #F1F5F9;
+  padding-top: 8px;
+  margin-top: 2px;
+}
+
+/* ============================================================
+   PRINT MEDIA OPTIMIZATION — CASH DIARY & VOUCHER SLIP
+   ============================================================ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 12mm 10mm 12mm;
+  }
+
+  /* Reset document for clean printing */
+  html, body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide common layout and navigation chrome across all print scenarios */
+  .sidebar,
+  .topbar,
+  header.topbar,
+  aside.sidebar,
+  nav,
+  #topbar-search,
+  .cash-toast-banner,
+  .cash-voucher-no-print {
+    display: none !important;
+  }
+
+  /* ------------------------------------------------------------
+     SPECIFIC: PRINTING CASH VOUCHER SLIP ONLY
+     When viewing voucher slip is open (via body class or :has),
+     completely hide the rest of the dashboard page so ONLY the
+     voucher slip prints. This prevents 4-5 pages of background tables!
+     ------------------------------------------------------------ */
+  body.cash-voucher-print-active .cash-diary-header,
+  body.cash-voucher-print-active .cash-kpi-grid,
+  body.cash-voucher-print-active .cash-team-bar-card,
+  body.cash-voucher-print-active .cash-controls-card,
+  body.cash-voucher-print-active .cash-table-card,
+  body.cash-voucher-print-active .btn-cash-primary,
+  body.cash-voucher-print-active .btn-cash-secondary,
+  body.cash-voucher-print-active .cash-modal-overlay:not(.cash-voucher-modal-overlay),
+  body:has(.cash-voucher-modal-overlay) .cash-diary-header,
+  body:has(.cash-voucher-modal-overlay) .cash-kpi-grid,
+  body:has(.cash-voucher-modal-overlay) .cash-team-bar-card,
+  body:has(.cash-voucher-modal-overlay) .cash-controls-card,
+  body:has(.cash-voucher-modal-overlay) .cash-table-card,
+  body:has(.cash-voucher-modal-overlay) .cash-toast-banner,
+  body:has(.cash-voucher-modal-overlay) .btn-cash-primary,
+  body:has(.cash-voucher-modal-overlay) .btn-cash-secondary,
+  body:has(.cash-voucher-modal-overlay) .cash-modal-overlay:not(.cash-voucher-modal-overlay),
+  .cash-diary-root.has-active-voucher-slip > .cash-diary-header,
+  .cash-diary-root.has-active-voucher-slip > .cash-kpi-grid,
+  .cash-diary-root.has-active-voucher-slip > .cash-team-bar-card,
+  .cash-diary-root.has-active-voucher-slip > .cash-controls-card,
+  .cash-diary-root.has-active-voucher-slip > .cash-table-card,
+  .cash-diary-root.has-active-voucher-slip > .cash-toast-banner {
+    display: none !important;
+  }
+
+  /* Unset fixed modal wrapper and make it a clean in-flow container */
+  .cash-voucher-modal-overlay {
+    position: static !important;
+    inset: auto !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: block !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    animation: none !important;
+  }
+
+.cash-voucher-modal-header {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-bottom: 2px solid #E2E8F0 !important;
+  border-radius: 8px 8px 0 0 !important;
+  padding: 14px 20px !important;
+}
+
+.voucher-header-logo {
+  height: 44px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  display: block;
+}
+
+.voucher-slip-title-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.voucher-slip-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #0F172A;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.voucher-slip-subtitle {
+  font-size: 10px;
+  color: #64748B;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+  /* Format the printable voucher card for exact page fitting */
+  .cash-voucher-modal-card {
+    position: static !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    border: 1.5px solid #0F172A !important;
+    border-radius: 8px !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: auto !important;
+    break-after: auto !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .cash-voucher-modal-header {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border-bottom: 2px solid #0F172A !important;
+    border-radius: 6px 6px 0 0 !important;
+    padding: 12px 18px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .cash-voucher-modal-body {
+    padding: 16px 20px !important;
+    gap: 12px !important;
+  }
+
+  .cash-voucher-amount-card {
+    background: #F0FDF4 !important;
+    border: 1.5px solid #86EFAC !important;
+    padding: 10px 14px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .cash-voucher-particulars-box {
+    background: #F8FAFC !important;
+    border: 1px solid #CBD5E1 !important;
+    padding: 8px 12px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .cash-voucher-sig-box {
+    margin-top: 14px !important;
+    padding-top: 10px !important;
+    border-top: 1px dashed #94A3B8 !important;
+  }
+
+  .cash-voucher-sig-line {
+    margin-top: 24px !important;
+    border-top: 1.5px solid #475569 !important;
+  }
+
+  .cash-voucher-watermark-row {
+    margin-top: 6px !important;
+    padding-top: 6px !important;
+  }
+}
+

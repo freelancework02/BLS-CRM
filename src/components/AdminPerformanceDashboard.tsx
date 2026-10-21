@@ -323,7 +323,7 @@ export default function AdminPerformanceDashboard({
             onClick={() => setSelectedMonth('aug-26')}
           >
             <Calendar size={14} />
-            <span>August 2026 (Live Intake)</span>
+            <span>August 2026</span>
           </button>
           <button
             className={`month-tab-btn ${selectedMonth === 'jul-26' ? 'active' : ''}`}
@@ -337,7 +337,7 @@ export default function AdminPerformanceDashboard({
             onClick={() => setSelectedMonth('master-all')}
           >
             <Layers size={14} />
-            <span>All-Time Master (5.68K Files)</span>
+            <span>All-Time Master</span>
           </button>
         </div>
 
@@ -429,7 +429,6 @@ export default function AdminPerformanceDashboard({
               <TableProperties size={17} className="panel-icon gold" />
               <span>Team In vs Out Performance</span>
             </div>
-            <span className="panel-badge">Live System Sync</span>
           </div>
 
           <div className="table-responsive-wrapper">
@@ -596,10 +595,10 @@ export default function AdminPerformanceDashboard({
           <div>
             <div className="admin-panel-title">
               <Users size={18} className="panel-icon gold" />
-              <span>Individual Advocate Allotment & Out Entry Matrix</span>
+              <span>Individual Advocate Case Allotment & Completed Reports</span>
             </div>
             <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
-              Direct comparison of case files allotted vs completed reports per advocate
+              Comparison of case files allotted vs completed reports per advocate
             </p>
           </div>
 
@@ -728,10 +727,10 @@ export default function AdminPerformanceDashboard({
           <div>
             <div className="admin-panel-title">
               <FileSpreadsheet size={18} className="panel-icon gold" />
-              <span>Cross-Tab File Type Statistics by Operational Team</span>
+              <span>Case Category Breakdown by Operational Team</span>
             </div>
             <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
-              Full breakdown across Audit, Cheque, LSR, Paper Notice, and Vetting categories
+              Breakdown across Audit, Cheque, LSR, Paper Notice, and Vetting categories
             </p>
           </div>
 

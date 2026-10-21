@@ -56,14 +56,14 @@ export const AVAILABLE_MENUS: MenuDefinition[] = [
   { key: 'out_entry_new', label: 'New Out Entry Form', category: 'Quick Actions', href: '/dashboard/out-entries/new' },
   { key: 'in_entries', label: 'In Entry Records', category: 'Master Data & Entries', href: '/dashboard/in-entries' },
   { key: 'out_entries', label: 'Out Entry Records', category: 'Master Data & Entries', href: '/dashboard/out-entries' },
-  { key: 'combined_master', label: 'In & Out Master (360°)', category: 'Master Data & Entries', href: '/dashboard/combined' },
+  { key: 'combined_master', label: 'In & Out Master', category: 'Master Data & Entries', href: '/dashboard/combined' },
   { key: 'cash_diary', label: 'Daily Cash Diary', category: 'Master Data & Entries', href: '/dashboard/cash-diary' },
   { key: 'team_defenders', label: 'Defenders Team Scrutiny', category: 'Operational Teams', href: '/dashboard/in-entries?team=Defenders' },
   { key: 'team_spartans', label: 'Spartans Litigation Team', category: 'Operational Teams', href: '/dashboard/in-entries?team=Spartans' },
   { key: 'team_aia', label: 'Attorney in Action (AIA)', category: 'Operational Teams', href: '/dashboard/in-entries?team=Attorney+in+Action' },
   { key: 'team_management', label: 'Management Operations', category: 'Operational Teams', href: '/dashboard/in-entries?team=Management' },
-  { key: 'bank_reports', label: 'Bank Wise Reports & Matrix', category: 'Analytics & Reports', href: '/dashboard/bank-reports' },
-  { key: 'bank_analytics', label: 'Bank Analytics & Velocity', category: 'Analytics & Reports', href: '/dashboard/bank-analytics' },
+  { key: 'bank_reports', label: 'Bank Wise Reports', category: 'Analytics & Reports', href: '/dashboard/bank-reports' },
+  { key: 'bank_analytics', label: 'Bank Analytics', category: 'Analytics & Reports', href: '/dashboard/bank-analytics' },
   { key: 'department_master', label: 'Department Master (Admin)', category: 'Administration & Masters', href: '/dashboard/departments' },
   { key: 'bank_master', label: 'Bank & Institution Master (Admin)', category: 'Administration & Masters', href: '/dashboard/banks' },
   { key: 'employee_master', label: 'Employee & User Master (Admin)', category: 'Administration & Masters', href: '/dashboard/employees' },
@@ -139,6 +139,12 @@ export interface EmployeeRecord {
   allowed_menus: string[]
   allowed_companies?: CompanyEntity[]
   permissions: string[]
+  designation?: string
+  date_of_joining?: string
+  date_of_birth?: string
+  address?: string
+  pan_number?: string
+  personal_email?: string
   status: 'ACTIVE' | 'INACTIVE'
   avatar_color?: string
   created_at: string

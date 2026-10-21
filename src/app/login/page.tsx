@@ -13,7 +13,6 @@ import {
   Eye,
   EyeOff,
   ShieldCheck,
-  CheckCircle2,
   AlertCircle,
   ArrowRight,
   Sparkles,
@@ -21,7 +20,6 @@ import {
   Gavel,
   Landmark,
   Shield,
-  Activity,
   Zap,
   Building2,
   Award,
@@ -38,13 +36,6 @@ export default function LoginPage() {
   const [loading, setLoading]       = useState(false)
   const [error, setError]           = useState<string | null>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-
-  // Quick preset helper
-  const handlePresetLogin = (presetId: string, presetPass: string) => {
-    setIdentifier(presetId)
-    setPassword(presetPass)
-    setError(null)
-  }
 
   // Interactive subtle particle legal constellation canvas
   useEffect(() => {
@@ -120,8 +111,22 @@ export default function LoginPage() {
     }
   }, [])
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (loading) return
+
+    // Read current values directly from form elements in case browser autofilled without triggering React state
+    const form = e.currentTarget
+    const idVal = ((form.elements.namedItem('identifier') as HTMLInputElement)?.value ?? identifier).trim()
+    const passVal = (form.elements.namedItem('password') as HTMLInputElement)?.value ?? password
+
+    if (!idVal || !passVal) {
+      setError('Please enter your username, email, or mobile number and password')
+      return
+    }
+
+    setIdentifier(idVal)
+    setPassword(passVal)
     setError(null)
     setLoading(true)
 
@@ -130,8 +135,8 @@ export default function LoginPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          identifier: identifier.trim(),
-          password,
+          identifier: idVal,
+          password: passVal,
         }),
       })
 
@@ -175,16 +180,12 @@ export default function LoginPage() {
         <div className="login-hero">
           {/* Header Brand */}
           <div className="login-brand-header">
-            <div className="login-brand-emblem">
-              <Scale size={22} className="logo-svg-icon" />
-            </div>
-            <div className="login-brand-titles">
-              <span className="login-brand-name">BLS LEGAL</span>
-              <span className="login-brand-sub">Enterprise Practice Suite</span>
-            </div>
-            <div className="hero-status-pill">
-              <span className="live-dot" />
-              <span>Operational v2.4</span>
+            <div className="login-brand-logo-wrap">
+              <img
+                src="/images/bls-law-firm-logo.png"
+                alt="BLS Law Firm — Bhokarikar Legal Services LLP"
+                className="login-brand-img"
+              />
             </div>
           </div>
 
@@ -200,7 +201,7 @@ export default function LoginPage() {
               <span className="hero-title-highlight">Automated Order.</span>
             </h1>
             <p className="hero-subtitle">
-              Comprehensive case intelligence platform engineered for legal firms, financial institutions, and advocates. Manage 5,000+ case lifecycles with zero latency.
+              Comprehensive legal case management and practice analytics platform for advocates, legal teams, and banking partners.
             </p>
 
             {/* Value Props 3-Card Grid */}
@@ -210,7 +211,7 @@ export default function LoginPage() {
                   <Layers size={17} />
                 </div>
                 <div className="feature-card-text">
-                  <div className="feature-card-title">360° Case Lifecycles</div>
+                  <div className="feature-card-title">Complete Case Management</div>
                   <div className="feature-card-desc">End-to-end In Entry to Out Entry lifecycle tracking.</div>
                 </div>
               </div>
@@ -220,8 +221,8 @@ export default function LoginPage() {
                   <Trophy size={17} />
                 </div>
                 <div className="feature-card-text">
-                  <div className="feature-card-title">Advocate Workload & TAT</div>
-                  <div className="feature-card-desc">Real-time team workload distribution & turnaround analytics.</div>
+                  <div className="feature-card-title">Advocate Workload & Reports</div>
+                  <div className="feature-card-desc">Real-time team workload distribution and completed case reports.</div>
                 </div>
               </div>
 
@@ -246,12 +247,12 @@ export default function LoginPage() {
             <div className="hero-stat-divider" />
             <div className="hero-stat-box">
               <span className="stat-number">91.2%</span>
-              <span className="stat-label">TAT Completion Rate</span>
+              <span className="stat-label">Case Completion Rate</span>
             </div>
             <div className="hero-stat-divider" />
             <div className="hero-stat-box">
               <span className="stat-number">16.4h</span>
-              <span className="stat-label">Avg Turnaround Time</span>
+              <span className="stat-label">Avg Completion Time</span>
             </div>
           </div>
         </div>
@@ -265,81 +266,21 @@ export default function LoginPage() {
             <Scale size={320} className="watermark-svg" />
           </div>
 
-          {/* Floating Decorative Badges */}
-          <div className="floating-deco-badge top-right">
-            <ShieldCheck size={14} className="deco-badge-icon green" />
-            <span>ISO 27001 & SOC2 Verified</span>
-          </div>
-
-          <div className="floating-deco-badge bottom-left">
-            <Activity size={14} className="deco-badge-icon blue" />
-            <span>Live Supabase Cloud Gateway</span>
-          </div>
-
           {/* Elevated Pure White Frosted Login Card */}
           <div className="login-card">
             {/* Card Header */}
             <div className="login-card-header">
-              <div className="login-card-logo">
-                <div className="logo-mark" aria-hidden="true">
-                  <Scale size={20} />
-                </div>
-                <div className="logo-text">
-                  <span className="logo-name">BLS Legal</span>
-                  <span className="logo-sub">Enterprise Portal</span>
-                </div>
+              <div className="login-card-brand-wrap">
+                <img
+                  src="/images/bls-law-firm-logo.png"
+                  alt="BLS Law Firm — Bhokarikar Legal Services LLP"
+                  className="login-card-brand-img"
+                />
               </div>
               <h2 className="login-card-title">Sign In to Workspace</h2>
               <p className="login-card-desc">
-                Enter your credentials or choose a quick role preset below.
+                Enter your credentials to access your enterprise workspace.
               </p>
-            </div>
-
-            {/* Quick Demo Role Selector Chips */}
-            <div className="role-preset-toolbar" suppressHydrationWarning>
-              <span className="preset-label">Quick Logins:</span>
-              <div className="preset-chips" suppressHydrationWarning>
-                <button
-                  type="button"
-                  className="preset-chip"
-                  onClick={() => handlePresetLogin('admin', 'BLS@Admin#2026')}
-                  title="Admin Login"
-                  suppressHydrationWarning
-                >
-                  <Shield size={11} />
-                  <span>Admin</span>
-                </button>
-                <button
-                  type="button"
-                  className="preset-chip"
-                  onClick={() => handlePresetLogin('rahul.sharma', 'BLS@Manager#2026')}
-                  title="Team Leader Login"
-                  suppressHydrationWarning
-                >
-                  <Briefcase size={11} />
-                  <span>Team Leader</span>
-                </button>
-                <button
-                  type="button"
-                  className="preset-chip"
-                  onClick={() => handlePresetLogin('priya.mehta', 'BLS@Advocate#2026')}
-                  title="Advocate Login"
-                  suppressHydrationWarning
-                >
-                  <Scale size={11} />
-                  <span>Advocate</span>
-                </button>
-                <button
-                  type="button"
-                  className="preset-chip"
-                  onClick={() => handlePresetLogin('amit.kumar', 'BLS@Entry#2026')}
-                  title="Entry Operator Login"
-                  suppressHydrationWarning
-                >
-                  <FileText size={11} />
-                  <span>Operator</span>
-                </button>
-              </div>
             </div>
 
             {/* Login Form */}
@@ -413,25 +354,19 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              {/* Security Meta */}
-              <div className="form-row-meta">
-                <span className="form-secure-note">
-                  <ShieldCheck size={13} />
-                  <span>256-Bit Encrypted Channel</span>
-                </span>
-                <span className="form-help-text">Credentials saved in password.txt</span>
-              </div>
-
               {/* Submit Button */}
               <button
                 id="login-submit-btn"
                 type="submit"
                 className="btn-login"
-                disabled={loading || !identifier || !password}
+                disabled={loading}
                 suppressHydrationWarning
               >
                 {loading ? (
-                  <div className="btn-spinner" aria-hidden="true" />
+                  <>
+                    <div className="btn-spinner" aria-hidden="true" />
+                    <span>Signing in to Workspace...</span>
+                  </>
                 ) : (
                   <>
                     <span>Sign In to Workspace</span>
@@ -440,28 +375,6 @@ export default function LoginPage() {
                 )}
               </button>
             </form>
-
-            {/* Footer Trust Section */}
-            <div className="login-card-footer">
-              <div className="trust-badges">
-                <div className="trust-badge">
-                  <Lock size={13} className="trust-badge-icon" />
-                  <span>SSL Encrypted</span>
-                </div>
-                <div className="trust-badge">
-                  <ShieldCheck size={13} className="trust-badge-icon" />
-                  <span>RBAC Access</span>
-                </div>
-                <div className="trust-badge">
-                  <CheckCircle2 size={13} className="trust-badge-icon" />
-                  <span>Audit Logged</span>
-                </div>
-              </div>
-
-              <p className="footer-note">
-                BLS Legal CRM &bull; Legal Practice Management System &copy; {new Date().getFullYear()}
-              </p>
-            </div>
           </div>
         </div>
       </div>

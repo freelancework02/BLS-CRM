@@ -56,15 +56,15 @@ export default async function CombinedMasterPage({ searchParams }: PageProps) {
         <div>
           <div className="data-page-tag">
             {teamScope ? <Shield size={14} /> : <Layers size={14} />}
-            <span>{teamScope ? `${teamScope} In & Out Lifecycle` : '360° In & Out Lifecycle'}</span>
+            <span>{teamScope ? `${teamScope} Case Lifecycle` : 'In & Out Master Lifecycle'}</span>
           </div>
           <h1 className="data-page-title">
             {teamScope ? `${teamScope} In & Out Records` : 'In & Out Master Records & Aging SLA'}
           </h1>
           <p className="data-page-desc">
             {teamScope
-              ? `Full In & Out case lifecycle for ${teamScope} team (${totalCount.toLocaleString()} total cases).`
-              : `Full 360-degree In & Out Case Lifecycle matching 37-column Excel Combined Sheet (${totalCount.toLocaleString()} total cases).`}
+              ? `In & Out case lifecycle for ${teamScope} team (${totalCount.toLocaleString()} total cases).`
+              : `Complete In & Out case records with aging SLA and delivery status (${totalCount.toLocaleString()} total cases).`}
           </p>
         </div>
       </div>

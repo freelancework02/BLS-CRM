@@ -195,7 +195,7 @@ export default async function DashboardPage() {
           <p className="dashboard-subtitle">
             {isDefendersScoped
               ? 'Defenders team legal scrutiny, search reports, and Out entry analytics.'
-              : 'Enterprise legal practice dashboard with 360° cross-team visibility, bank analytics, and live In queue.'}
+              : 'Legal practice management dashboard for case tracking, bank reports, and team workflow.'}
           </p>
         </div>
 
@@ -239,7 +239,7 @@ export default async function DashboardPage() {
               </span>
               <span className="kpi-value">{totalInward.toLocaleString()}</span>
               <span className="kpi-subtext positive">
-                ↑ 100% synchronized from Excel
+                Active Inward Cases
               </span>
             </div>
             <div className="kpi-icon-wrapper blue">
@@ -257,7 +257,7 @@ export default async function DashboardPage() {
               </span>
               <span className="kpi-value">{totalOutward.toLocaleString()}</span>
               <span className="kpi-subtext positive">
-                ✓ {isDefendersScoped ? '78.8%' : '90.2%'} Completion Rate
+                {isDefendersScoped ? '78.8%' : '90.2%'} Completed
               </span>
             </div>
             <div className="kpi-icon-wrapper green">
@@ -275,7 +275,7 @@ export default async function DashboardPage() {
               </span>
               <span className="kpi-value">{totalPending.toLocaleString()}</span>
               <span className="kpi-subtext warning">
-                ⏳ In Progress / Quality Check
+                In Progress
               </span>
             </div>
             <div className="kpi-icon-wrapper gold">
@@ -291,7 +291,7 @@ export default async function DashboardPage() {
               <span className="kpi-label">Institutional Clients</span>
               <span className="kpi-value">{partnerBanksCount}</span>
               <span className="kpi-subtext positive">
-                ✦ Banks, NBFCs & Private
+                Active Partners
               </span>
             </div>
             <div className="kpi-icon-wrapper purple">
@@ -531,7 +531,7 @@ export default async function DashboardPage() {
                       {adv.cases} files
                     </span>
                     <span style={{ fontSize: '11.5px', color: '#059669', fontWeight: 600 }}>
-                      Avg TAT: {adv.avgTat}
+                      Turnaround: {adv.avgTat}
                     </span>
                   </div>
                 </div>

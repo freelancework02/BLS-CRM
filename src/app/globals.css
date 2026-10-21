@@ -12,34 +12,41 @@
   --color-bg-secondary:    #F1F5F9;
   --color-surface:         #FFFFFF;
   --color-surface-raised:  #FFFFFF;
-  --color-surface-overlay: rgba(255, 255, 255, 0.95);
+  --color-surface-overlay: rgba(255, 255, 255, 0.96);
 
   /* Clean Borders & Dividers */
   --color-border:          #E2E8F0;
   --color-border-subtle:   #EDF2F7;
   --color-border-hover:    #CBD5E1;
-  --color-border-gold:     #FCD34D;
+  --color-border-gold:     rgba(175, 121, 9, 0.35);
+  --color-border-navy:     rgba(1, 30, 63, 0.16);
 
-  /* Sovereign Warm Gold & Amber */
-  --color-gold:            #D97706;
-  --color-gold-light:      #F59E0B;
-  --color-gold-dark:       #B45309;
-  --color-gold-glow:       rgba(217, 119, 6, 0.14);
-  --color-gold-muted:      rgba(217, 119, 6, 0.08);
+  /* BLS Sovereign Legal Gold (Extracted from official emblem) */
+  --color-gold:            #AF7909;
+  --color-gold-light:      #C58B12;
+  --color-gold-dark:       #7A5203;
+  --color-gold-glow:       rgba(175, 121, 9, 0.18);
+  --color-gold-muted:      rgba(175, 121, 9, 0.08);
+  --color-gold-surface:    #FFFBF0;
 
-  /* Royal Navy & Sapphire Blue */
-  --color-indigo:          #2563EB;
-  --color-indigo-light:    #3B82F6;
-  --color-indigo-dark:     #1E40AF;
-  --color-indigo-glow:     rgba(37, 99, 235, 0.12);
-  --color-navy:            #0F172A;
+  /* BLS Imperial Legal Navy (Extracted from official wordmark & emblem) */
+  --color-navy:            #011E3F;
+  --color-navy-dark:       #001227;
+  --color-navy-light:      #072C59;
+  --color-navy-glow:       rgba(1, 30, 63, 0.15);
+
+  /* Brand Primary Accents (Aligned with Imperial Navy & Sovereign Gold) */
+  --color-indigo:          #072C59;
+  --color-indigo-light:    #0C3E7C;
+  --color-indigo-dark:     #011E3F;
+  --color-indigo-glow:     rgba(1, 30, 63, 0.12);
   
   /* Statuses */
   --color-success:         #059669;
   --color-success-bg:      #ECFDF5;
   --color-success-border:  #A7F3D0;
   
-  --color-warning:         #D97706;
+  --color-warning:         #AF7909;
   --color-warning-bg:      #FFFBEB;
   --color-warning-border:  #FDE68A;
   
@@ -47,15 +54,15 @@
   --color-danger-bg:       #FEF2F2;
   --color-danger-border:   #FECACA;
   
-  --color-info:            #2563EB;
-  --color-info-bg:         #EFF6FF;
-  --color-info-border:     #BFDBFE;
+  --color-info:            #072C59;
+  --color-info-bg:         #F0F5FA;
+  --color-info-border:     #C5D8ED;
 
   /* Typography Colors */
-  --color-text-primary:    #0F172A;
-  --color-text-secondary:  #475569;
-  --color-text-muted:      #64748B;
-  --color-text-gold:       #B45309;
+  --color-text-primary:    #011E3F;
+  --color-text-secondary:  #243E56;
+  --color-text-muted:      #526A80;
+  --color-text-gold:       #AF7909;
 
   /* Layout dimensions */
   --sidebar-width:         268px;
@@ -75,11 +82,12 @@
   --radius-full:           9999px;
 
   /* Soft Light Shadows */
-  --shadow-sm:             0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md:             0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg:             0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-  --shadow-card:           0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
-  --shadow-gold:           0 0 20px rgba(217, 119, 6, 0.18);
+  --shadow-sm:             0 1px 2px 0 rgba(1, 30, 63, 0.04);
+  --shadow-md:             0 4px 6px -1px rgba(1, 30, 63, 0.06), 0 2px 4px -2px rgba(1, 30, 63, 0.04);
+  --shadow-lg:             0 10px 15px -3px rgba(1, 30, 63, 0.08), 0 4px 6px -4px rgba(1, 30, 63, 0.04);
+  --shadow-card:           0 1px 3px rgba(1, 30, 63, 0.04), 0 1px 2px rgba(1, 30, 63, 0.02);
+  --shadow-gold:           0 0 20px rgba(175, 121, 9, 0.20);
+  --shadow-navy:           0 4px 14px rgba(1, 30, 63, 0.22);
 
   /* Transitions */
   --transition-fast:       150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -104,8 +112,8 @@ body {
   font-family: var(--font-sans);
   background-color: var(--color-bg);
   background-image: 
-    radial-gradient(ellipse at 15% 0%, rgba(217, 119, 6, 0.03) 0%, transparent 40%),
-    radial-gradient(ellipse at 85% 100%, rgba(37, 99, 235, 0.03) 0%, transparent 40%);
+    radial-gradient(ellipse at 15% 0%, rgba(175, 121, 9, 0.04) 0%, transparent 40%),
+    radial-gradient(ellipse at 85% 100%, rgba(1, 30, 63, 0.035) 0%, transparent 40%);
   background-attachment: fixed;
   color: var(--color-text-primary);
   line-height: 1.6;
@@ -154,13 +162,13 @@ ul, ol {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
+  background: var(--color-gold);
 }
 
 /* Selection */
 ::selection {
-  background: rgba(37, 99, 235, 0.15);
-  color: #1E40AF;
+  background: rgba(175, 121, 9, 0.20);
+  color: #011E3F;
 }
 
 /* ---------- Light Card & Surface Utilities ---------- */
@@ -178,13 +186,20 @@ ul, ol {
 }
 
 .glass-card:hover {
-  border-color: #CBD5E1;
+  border-color: rgba(175, 121, 9, 0.35);
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 
 .gold-gradient-text {
-  background: linear-gradient(135deg, #B45309 0%, #D97706 50%, #78350F 100%);
+  background: linear-gradient(135deg, #7A5203 0%, #AF7909 50%, #C58B12 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.navy-gradient-text {
+  background: linear-gradient(135deg, #011E3F 0%, #072C59 60%, #0C3E7C 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -192,8 +207,21 @@ ul, ol {
 
 .gold-badge {
   background: var(--color-gold-muted);
-  color: var(--color-gold-dark);
-  border: 1px solid rgba(217, 119, 6, 0.25);
+  color: var(--color-gold);
+  border: 1px solid rgba(175, 121, 9, 0.28);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.navy-badge {
+  background: rgba(1, 30, 63, 0.06);
+  color: var(--color-navy);
+  border: 1px solid rgba(1, 30, 63, 0.18);
   font-size: 11px;
   font-weight: 700;
   padding: 3px 10px;
@@ -205,7 +233,7 @@ ul, ol {
 
 /* ---------- Focus Ring ---------- */
 :focus-visible {
-  outline: 2px solid var(--color-indigo);
+  outline: 2px solid var(--color-gold);
   outline-offset: 2px;
   border-radius: var(--radius-xs);
 }

@@ -23,9 +23,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.2px;
-  color: #1E40AF;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  color: #AF7909;
+  background: #FFFBF0;
+  border: 1px solid rgba(175, 121, 9, 0.32);
   padding: 3px 10px;
   border-radius: var(--radius-full);
   display: inline-flex;
@@ -211,16 +211,16 @@ textarea.form-control {
 }
 
 .radio-pill-label.selected {
-  background: #EFF6FF;
-  color: #1E40AF;
-  border: 1px solid #BFDBFE;
+  background: linear-gradient(90deg, rgba(175, 121, 9, 0.12) 0%, rgba(1, 30, 63, 0.05) 100%);
+  color: #011E3F;
+  border: 1px solid rgba(175, 121, 9, 0.38);
   font-weight: 700;
 }
 
 /* Conditional Box */
 .conditional-box {
   background: #F8FAFC;
-  border: 1px dashed #BFDBFE;
+  border: 1px dashed rgba(175, 121, 9, 0.35);
   border-radius: var(--radius-sm);
   padding: 16px;
   margin-top: 14px;
@@ -248,7 +248,7 @@ textarea.form-control {
   background: #FFFFFF;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  color: var(--color-text-primary);
+  color: var(--color-navy);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -258,7 +258,7 @@ textarea.form-control {
 
 .btn-cancel-form:hover {
   background: #F8FAFC;
-  border-color: #CBD5E1;
+  border-color: rgba(175, 121, 9, 0.35);
 }
 
 .btn-submit-form {
@@ -266,20 +266,21 @@ textarea.form-control {
   align-items: center;
   gap: 8px;
   padding: 10px 22px;
-  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
-  border: 1px solid rgba(217, 119, 6, 0.4);
+  background: linear-gradient(135deg, #011E3F 0%, #072C59 100%);
+  border: 1.5px solid #AF7909;
   border-radius: var(--radius-sm);
   color: #FFFFFF;
   font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
   transition: all var(--transition-base);
-  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
+  box-shadow: 0 2px 8px rgba(1, 30, 63, 0.25);
 }
 
 .btn-submit-form:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+  box-shadow: 0 4px 14px rgba(1, 30, 63, 0.35), 0 0 10px rgba(175, 121, 9, 0.2);
+  background: linear-gradient(135deg, #072C59 0%, #0C3E7C 100%);
 }
 
 .btn-submit-form:disabled {

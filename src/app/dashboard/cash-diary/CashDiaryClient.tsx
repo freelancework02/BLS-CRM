@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useTransition } from 'react'
+import React, { useState, useEffect, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import {
@@ -82,6 +82,49 @@ const COMMON_PERSONS = [
   { name: 'Balaji Xerox & Printers', team: 'External Vendor', role: 'Vendor' },
 ]
 
+function numberToIndianWords(num: number): string {
+  if (!num || isNaN(num)) return ''
+  const ones = [
+    '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+    'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+    'Seventeen', 'Eighteen', 'Nineteen'
+  ]
+  const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety']
+
+  const convertBelowThousand = (n: number): string => {
+    let str = ''
+    if (n >= 100) {
+      str += ones[Math.floor(n / 100)] + ' Hundred '
+      n %= 100
+    }
+    if (n >= 20) {
+      str += tens[Math.floor(n / 10)] + ' '
+      n %= 10
+    }
+    if (n > 0) {
+      str += ones[n] + ' '
+    }
+    return str.trim()
+  }
+
+  let words = ''
+  const absNum = Math.round(Math.abs(num))
+  let crore = Math.floor(absNum / 10000000)
+  let remainder = absNum % 10000000
+  let lakh = Math.floor(remainder / 100000)
+  remainder = remainder % 100000
+  let thousand = Math.floor(remainder / 1000)
+  remainder = remainder % 1000
+
+  if (crore > 0) words += convertBelowThousand(crore) + ' Crore '
+  if (lakh > 0) words += convertBelowThousand(lakh) + ' Lakh '
+  if (thousand > 0) words += convertBelowThousand(thousand) + ' Thousand '
+  if (remainder > 0) words += convertBelowThousand(remainder) + ' '
+
+  const result = words.trim()
+  return result ? `${result} Rupees Only` : ''
+}
+
 export default function CashDiaryClient({
   initialRecords,
   initialStats,
@@ -117,6 +160,25 @@ export default function CashDiaryClient({
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [viewingVoucher, setViewingVoucher] = useState<CashDiaryEntry | null>(null)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+
+  // Synchronize print class on document.body for single-slip printing
+  useEffect(() => {
+    if (viewingVoucher) {
+      document.body.classList.add('cash-voucher-print-active')
+    } else {
+      document.body.classList.remove('cash-voucher-print-active')
+    }
+    return () => {
+      document.body.classList.remove('cash-voucher-print-active')
+    }
+  }, [viewingVoucher])
+
+  const handlePrintSlip = () => {
+    if (typeof window !== 'undefined') {
+      document.body.classList.add('cash-voucher-print-active')
+      window.print()
+    }
+  }
 
   // New Form Fields
   const [amountInput, setAmountInput] = useState('')
@@ -292,7 +354,7 @@ export default function CashDiaryClient({
   const exportUrl = `/api/cash-diary/export?q=${encodeURIComponent(searchQuery)}&team=${encodeURIComponent(selectedTeam)}&category=${encodeURIComponent(selectedCategory)}&paymentMode=${encodeURIComponent(selectedMode)}&dateFilter=${dateFilter}&startDate=${startDate}&endDate=${endDate}`
 
   return (
-    <div className="cash-diary-root">
+    <div className={`cash-diary-root ${viewingVoucher ? 'has-active-voucher-slip' : ''}`}>
       {/* ------------------------------------------------------------
           1. Header Section
           ------------------------------------------------------------ */}
@@ -1034,101 +1096,170 @@ export default function CashDiaryClient({
           7. Printable Voucher Slip Modal
           ------------------------------------------------------------ */}
       {viewingVoucher && (
-        <div className="cash-modal-overlay" role="dialog" aria-modal="true">
-          <div className="cash-modal-card" style={{ maxWidth: '520px' }}>
-            <div className="cash-modal-header" style={{ background: '#0F172A', color: '#FFFFFF' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Receipt size={18} style={{ color: '#F59E0B' }} />
-                <span style={{ fontWeight: 800, fontSize: '16px' }}>BLS Legal Services Cash Voucher</span>
+        <div className="cash-modal-overlay cash-voucher-modal-overlay" role="dialog" aria-modal="true">
+          <div className="cash-modal-card cash-voucher-modal-card" id="printable-cash-voucher">
+            {/* Header */}
+            <div className="cash-modal-header cash-voucher-modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <img
+                    src="/images/bls-law-firm-logo.png"
+                    alt="BLS Law Firm — Bhokarikar Legal Services LLP"
+                    className="voucher-header-logo"
+                  />
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div className="voucher-slip-title-box">
+                    <span className="voucher-slip-title">Cash Disbursement Voucher</span>
+                    <span className="voucher-slip-subtitle">Official Payment Slip</span>
+                  </div>
+                  <span className="voucher-print-tag">ORIGINAL</span>
+                  <button
+                    type="button"
+                    onClick={() => setViewingVoucher(null)}
+                    className="cash-voucher-close-btn cash-voucher-no-print"
+                    aria-label="Close"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setViewingVoucher(null)}
-                style={{ background: 'transparent', border: 'none', color: '#94A3B8', cursor: 'pointer' }}
-              >
-                <X size={18} />
-              </button>
             </div>
 
-            <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid #E2E8F0', paddingBottom: '12px' }}>
+            {/* Slip Body */}
+            <div className="cash-voucher-modal-body">
+              {/* Top metadata strip: Voucher No, Mode, Date & Time */}
+              <div className="cash-voucher-meta-row">
                 <div>
-                  <div style={{ fontSize: '11px', color: '#64748B', textTransform: 'uppercase' }}>Voucher No.</div>
-                  <div style={{ fontSize: '16px', fontWeight: 800, color: '#0F172A', fontFamily: 'monospace' }}>
+                  <div className="cash-voucher-meta-label">Voucher No.</div>
+                  <div className="cash-voucher-number-badge">
                     {viewingVoucher.voucher_no}
                   </div>
                 </div>
+                <div style={{ textAlign: 'center' }}>
+                  <div className="cash-voucher-meta-label">Payment Mode</div>
+                  <div className="cash-voucher-mode-badge">
+                    {viewingVoucher.payment_mode}
+                  </div>
+                </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '11px', color: '#64748B', textTransform: 'uppercase' }}>Date &amp; Time</div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A' }}>
+                  <div className="cash-voucher-meta-label">Date &amp; Time</div>
+                  <div className="cash-voucher-date-val">
                     {viewingVoucher.entry_date} • {viewingVoucher.entry_time}
                   </div>
                 </div>
               </div>
 
-              <div style={{ background: '#F8FAFC', padding: '14px', borderRadius: '8px', border: '1px solid #E2E8F0' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '13px', color: '#475569' }}>Disbursed Amount:</span>
-                  <span style={{ fontSize: '24px', fontWeight: 900, color: '#047857' }}>
+              {/* Amount Box */}
+              <div className="cash-voucher-amount-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                  <div>
+                    <span style={{ fontSize: '11.5px', fontWeight: 700, color: '#334155', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                      Disbursed Amount
+                    </span>
+                    <div style={{ fontSize: '11px', color: '#047857', marginTop: '2px', fontStyle: 'italic', fontWeight: 600 }}>
+                      {numberToIndianWords(viewingVoucher.amount)}
+                    </div>
+                  </div>
+                  <div className="cash-voucher-amount-figure">
                     ₹{viewingVoucher.amount.toLocaleString('en-IN')}
+                  </div>
+                </div>
+              </div>
+
+              {/* Key Details Grid */}
+              <div className="cash-voucher-details-grid">
+                <div className="cash-voucher-field">
+                  <span className="cash-voucher-field-label">Paid To / Payee:</span>
+                  <span className="cash-voucher-field-value">
+                    <strong>{viewingVoucher.given_to_name}</strong>{' '}
+                    <span style={{ color: '#64748B', fontWeight: 500 }}>({viewingVoucher.given_to_role || 'Staff'})</span>
                   </span>
                 </div>
-                <div style={{ fontSize: '12px', color: '#64748B', marginTop: '4px' }}>
-                  Mode: <strong>{viewingVoucher.payment_mode}</strong>
-                </div>
-              </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '13px' }}>
-                <div>
-                  <span style={{ color: '#64748B' }}>Paid To: </span>
-                  <strong style={{ color: '#0F172A' }}>{viewingVoucher.given_to_name}</strong> ({viewingVoucher.given_to_role || 'Staff'})
+                <div className="cash-voucher-field">
+                  <span className="cash-voucher-field-label">Department / Team:</span>
+                  <span className="cash-voucher-field-value">
+                    <strong style={{ color: '#1E40AF' }}>{viewingVoucher.given_to_team}</strong>
+                  </span>
                 </div>
-                <div>
-                  <span style={{ color: '#64748B' }}>Team: </span>
-                  <strong style={{ color: '#1E40AF' }}>{viewingVoucher.given_to_team}</strong>
+
+                <div className="cash-voucher-field">
+                  <span className="cash-voucher-field-label">Expense Category:</span>
+                  <span className="cash-voucher-field-value">
+                    <strong>{viewingVoucher.expense_category}</strong>
+                  </span>
                 </div>
-                <div>
-                  <span style={{ color: '#64748B' }}>Purpose: </span>
-                  <strong style={{ color: '#0F172A' }}>{viewingVoucher.expense_category}</strong>
+
+                <div className="cash-voucher-field">
+                  <span className="cash-voucher-field-label">Authorized / Given By:</span>
+                  <span className="cash-voucher-field-value">
+                    <strong>{viewingVoucher.given_by_name || 'Accounts Admin'}</strong>
+                  </span>
                 </div>
+
                 {viewingVoucher.linked_case_code && (
-                  <div>
-                    <span style={{ color: '#64748B' }}>Linked Case: </span>
-                    <strong style={{ color: '#D97706' }}>{viewingVoucher.linked_case_code}</strong>
+                  <div className="cash-voucher-field">
+                    <span className="cash-voucher-field-label">Linked Case Code:</span>
+                    <span className="cash-voucher-field-value">
+                      <strong style={{ color: '#B45309' }}>{viewingVoucher.linked_case_code}</strong>
+                    </span>
                   </div>
                 )}
+
                 {viewingVoucher.receipt_voucher_ref && (
-                  <div>
-                    <span style={{ color: '#64748B' }}>Receipt Ref: </span>
-                    <span style={{ fontFamily: 'monospace' }}>{viewingVoucher.receipt_voucher_ref}</span>
+                  <div className="cash-voucher-field">
+                    <span className="cash-voucher-field-label">Bill / Receipt Ref:</span>
+                    <span className="cash-voucher-field-value" style={{ fontFamily: 'var(--font-mono, monospace)' }}>
+                      {viewingVoucher.receipt_voucher_ref}
+                    </span>
                   </div>
                 )}
-                <div style={{ background: '#F1F5F9', padding: '8px 12px', borderRadius: '6px', marginTop: '4px' }}>
-                  <div style={{ fontSize: '11px', color: '#64748B' }}>Particulars / Reason:</div>
-                  <div style={{ color: '#334155', marginTop: '2px' }}>{viewingVoucher.remarks}</div>
+              </div>
+
+              {/* Particulars Box */}
+              <div className="cash-voucher-particulars-box">
+                <div style={{ fontSize: '10.5px', fontWeight: 700, color: '#475569', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Particulars / Reason for Disbursement:
+                </div>
+                <div style={{ color: '#1E293B', marginTop: '3px', fontSize: '12.5px', lineHeight: 1.45 }}>
+                  {viewingVoucher.remarks || 'Cash disbursed towards authorized legal / office expenditure.'}
                 </div>
               </div>
 
-              {/* Signature section */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '20px', paddingTop: '16px', borderTop: '1px dashed #CBD5E1' }}>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ height: '36px' }} />
-                  <div style={{ borderTop: '1px solid #94A3B8', width: '130px', fontSize: '11.5px', color: '#475569', paddingTop: '4px' }}>
-                    Receiver Signature<br />
-                    <span style={{ fontSize: '10px', color: '#94A3B8' }}>{viewingVoucher.given_to_name}</span>
+              {/* Signature Section: 3 columns */}
+              <div className="cash-voucher-sig-box">
+                <div className="cash-voucher-sig-col">
+                  <div className="cash-voucher-sig-line">
+                    <span className="cash-voucher-sig-title">Receiver's Signature</span>
+                    <span className="cash-voucher-sig-sub">{viewingVoucher.given_to_name}</span>
                   </div>
                 </div>
-                <div style={{ textAlign: 'center' }}>
-                  <div style={{ height: '36px' }} />
-                  <div style={{ borderTop: '1px solid #94A3B8', width: '130px', fontSize: '11.5px', color: '#475569', paddingTop: '4px' }}>
-                    Authorizer Signature<br />
-                    <span style={{ fontSize: '10px', color: '#94A3B8' }}>{viewingVoucher.given_by_name}</span>
+
+                <div className="cash-voucher-sig-col">
+                  <div className="cash-voucher-sig-line">
+                    <span className="cash-voucher-sig-title">Verified / Cashier</span>
+                    <span className="cash-voucher-sig-sub">BLS Accounts Desk</span>
                   </div>
                 </div>
+
+                <div className="cash-voucher-sig-col">
+                  <div className="cash-voucher-sig-line">
+                    <span className="cash-voucher-sig-title">Authorizer Signature</span>
+                    <span className="cash-voucher-sig-sub">{viewingVoucher.given_by_name || 'Managing Partner'}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Watermark Row */}
+              <div className="cash-voucher-watermark-row">
+                <span>Official System Voucher • BLS Legal CRM</span>
+                <span>Verified Financial Record</span>
               </div>
             </div>
 
-            <div className="cash-modal-footer">
+            {/* Modal Actions */}
+            <div className="cash-modal-footer cash-voucher-modal-footer cash-voucher-no-print">
               <button
                 type="button"
                 className="btn-modal-cancel"
@@ -1139,7 +1270,7 @@ export default function CashDiaryClient({
               <button
                 type="button"
                 className="btn-modal-submit"
-                onClick={() => window.print()}
+                onClick={handlePrintSlip}
               >
                 <Printer size={15} />
                 <span>Print Slip</span>

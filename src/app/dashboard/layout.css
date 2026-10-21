@@ -42,3 +42,50 @@
     padding: 14px 12px 32px;
   }
 }
+
+/* ------------------------------------------------------------
+   Global Print Support for App Layout
+   ------------------------------------------------------------ */
+@media print {
+  body.cash-voucher-print-active,
+  body:has(.cash-voucher-modal-overlay) {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body.cash-voucher-print-active .sidebar,
+  body.cash-voucher-print-active .topbar,
+  body:has(.cash-voucher-modal-overlay) .sidebar,
+  body:has(.cash-voucher-modal-overlay) .topbar {
+    display: none !important;
+  }
+
+  body.cash-voucher-print-active .app-layout,
+  body:has(.cash-voucher-modal-overlay) .app-layout {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    background: transparent !important;
+  }
+
+  body.cash-voucher-print-active .app-main,
+  body:has(.cash-voucher-modal-overlay) .app-main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  body.cash-voucher-print-active .app-main-inner,
+  body:has(.cash-voucher-modal-overlay) .app-main-inner {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}
+

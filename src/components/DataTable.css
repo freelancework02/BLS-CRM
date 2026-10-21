@@ -22,9 +22,9 @@
   font-size: 11.5px;
   text-transform: uppercase;
   letter-spacing: 1.2px;
-  color: #1E40AF;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  color: #AF7909;
+  background: #FFFBF0;
+  border: 1px solid rgba(175, 121, 9, 0.32);
   padding: 3px 10px;
   border-radius: var(--radius-full);
   font-weight: 700;
@@ -95,9 +95,9 @@
 }
 
 .search-input:focus {
-  border-color: var(--color-indigo);
+  border-color: var(--color-gold);
   background: #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(175, 121, 9, 0.15);
 }
 
 .filter-group {
@@ -211,9 +211,9 @@
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
-  color: #1D4ED8;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  color: #011E3F;
+  background: rgba(1, 30, 63, 0.05);
+  border: 1px solid rgba(1, 30, 63, 0.16);
   padding: 3px 8px;
   border-radius: 4px;
   display: inline-block;
@@ -221,7 +221,9 @@
 }
 
 .table-code:hover {
-  background: #DBEAFE;
+  background: rgba(175, 121, 9, 0.10);
+  border-color: rgba(175, 121, 9, 0.35);
+  color: #AF7909;
 }
 
 /* Status Badges */

@@ -6,8 +6,6 @@ import {
   Menu,
   Search,
   Clock,
-  Bell,
-  Calendar,
   ChevronDown,
   User,
   Settings,
@@ -180,7 +178,11 @@ export default function Topbar({
           aria-expanded={companyDropdownOpen}
         >
           <div className="company-icon-circle">
-            {activeCompany === 'BLS_ENFORCEMENT' ? <Shield size={15} /> : <Scale size={15} />}
+            {activeCompany === 'BLS_ENFORCEMENT' ? (
+              <Shield size={15} />
+            ) : (
+              <img src="/images/bls-emblem.png" alt="BLS" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+            )}
           </div>
           <div className="company-switcher-info">
             <span className="company-switcher-name">
@@ -220,7 +222,11 @@ export default function Topbar({
                       disabled={switchingCompany}
                     >
                       <div className={`company-option-icon ${cKey === 'BLS_ENFORCEMENT' ? 'enforcement' : 'llp'}`}>
-                        {cKey === 'BLS_ENFORCEMENT' ? <Shield size={18} /> : <Scale size={18} />}
+                        {cKey === 'BLS_ENFORCEMENT' ? (
+                          <Shield size={18} />
+                        ) : (
+                          <img src="/images/bls-emblem.png" alt="BLS" style={{ width: '20px', height: '20px', objectFit: 'contain' }} />
+                        )}
                       </div>
                       <div className="company-option-content">
                         <div className="company-option-title">{comp.name}</div>
@@ -246,29 +252,6 @@ export default function Topbar({
           <Clock size={14} className="topbar-datetime-icon" />
           <span className="topbar-datetime-text">{currentTime}</span>
         </div>
-
-        <div className="topbar-divider" aria-hidden="true" />
-
-        {/* Notifications Button */}
-        <button
-          id="notification-btn"
-          className="topbar-icon-btn"
-          aria-label="View notifications"
-          title="Notifications"
-        >
-          <Bell size={18} />
-          <span className="topbar-badge" aria-hidden="true" />
-        </button>
-
-        {/* Calendar Quick Action */}
-        <button
-          id="topbar-calendar-btn"
-          className="topbar-icon-btn"
-          aria-label="Open calendar"
-          title="Legal Calendar"
-        >
-          <Calendar size={18} />
-        </button>
 
         <div className="topbar-divider" aria-hidden="true" />
 

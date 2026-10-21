@@ -78,9 +78,9 @@
 }
 
 .topbar-search-input:focus {
-  border-color: var(--color-indigo);
+  border-color: var(--color-gold);
   background: #FFFFFF;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(175, 121, 9, 0.15);
 }
 
 .topbar-search-shortcut {
@@ -352,16 +352,16 @@
   gap: 8px;
   padding: 6px 14px;
   border-radius: var(--radius-full);
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  background: rgba(1, 30, 63, 0.05);
+  border: 1px solid rgba(1, 30, 63, 0.14);
   font-size: 12px;
-  color: #1E40AF;
+  color: #011E3F;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .topbar-datetime-icon {
-  color: #2563EB;
+  color: #AF7909;
 }
 
 .topbar-icon-btn {
@@ -421,20 +421,22 @@
 
 .topbar-user-btn:hover {
   background: #F1F5F9;
-  border-color: #CBD5E1;
+  border-color: rgba(175, 121, 9, 0.4);
 }
 
 .topbar-user-avatar {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #F5DE88 0%, #D4AF37 100%);
-  color: #060B17;
+  background: linear-gradient(135deg, #011E3F 0%, #072C59 100%);
+  border: 1px solid #AF7909;
+  color: #FFFFFF;
   font-size: 12px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 1px 4px rgba(1, 30, 63, 0.2);
 }
 
 .topbar-user-info {

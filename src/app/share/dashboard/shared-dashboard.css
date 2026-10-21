@@ -55,11 +55,11 @@
 }
 
 .shared-brand-icon {
-  color: #D97706;
+  color: #AF7909;
 }
 
 .shared-brand-name {
-  color: #0F172A;
+  color: #011E3F;
   letter-spacing: 0.2px;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .shared-brand-tag {
-  color: #2563EB;
+  color: #AF7909;
   text-transform: uppercase;
   font-size: 11px;
   letter-spacing: 0.5px;
@@ -77,7 +77,7 @@
 .shared-dashboard-title {
   font-size: 24px;
   font-weight: 800;
-  color: #0F172A;
+  color: #011E3F;
   letter-spacing: -0.5px;
   margin: 0;
 }

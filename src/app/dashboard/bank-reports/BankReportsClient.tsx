@@ -592,7 +592,7 @@ export default function BankReportsClient({
             onClick={() => setActiveTab('summary')}
           >
             <Building2 size={16} />
-            <span>Bank-Wise Collection Matrix</span>
+            <span>Bank-Wise Collection Summary</span>
             <span className="tab-badge">{filteredBankSummaries.length} Banks</span>
           </button>
 
@@ -612,7 +612,7 @@ export default function BankReportsClient({
             onClick={() => setActiveTab('analytics')}
           >
             <PieChart size={16} />
-            <span>Top Institutions &amp; Velocity</span>
+            <span>Top Institutions &amp; Analytics</span>
           </button>
         </div>
 
