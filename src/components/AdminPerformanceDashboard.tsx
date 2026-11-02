@@ -286,11 +286,19 @@ export default function AdminPerformanceDashboard({
   hideBilling = false,
 }: AdminPerformanceDashboardProps) {
   const [selectedMonth, setSelectedMonth] = useState<string>('aug-26')
-  const defaultTeam = scopedTeam === 'Defenders' || scopedTeam === 'DEF' ? 'DEF' : 'DEF'
+  const resolveTeamCode = (team?: string | null): 'DEF' | 'SPT' | 'AIA' | 'MGT' => {
+    if (!team) return 'DEF'
+    const t = team.toLowerCase()
+    if (t.includes('spartan') || t === 'spt') return 'SPT'
+    if (t.includes('attorney') || t === 'aia') return 'AIA'
+    if (t.includes('manage') || t === 'mgt') return 'MGT'
+    return 'DEF'
+  }
+  const defaultTeam = resolveTeamCode(scopedTeam)
   const [selectedTeamTab, setSelectedTeamTab] = useState<'DEF' | 'SPT' | 'AIA' | 'MGT'>(defaultTeam)
   const [activeCrosstabTab, setActiveCrosstabTab] = useState<'OUT' | 'IN'>('OUT')
 
-  const isTeamScoped = Boolean(scopedTeam && (scopedTeam === 'Defenders' || scopedTeam === 'DEF'))
+  const isTeamScoped = Boolean(scopedTeam)
   const isEntryOperator = userRole === 'ENTRY_OPERATOR'
 
   const current = MONTHLY_DATA[selectedMonth] || MONTHLY_DATA['aug-26']
@@ -603,15 +611,28 @@ export default function AdminPerformanceDashboard({
           </div>
 
           <div className="team-filter-pills">
-            <button
-              className={`team-pill-btn ${selectedTeamTab === 'DEF' ? 'active' : ''}`}
-              onClick={() => setSelectedTeamTab('DEF')}
-            >
-              <Shield size={14} />
-              <span>Defenders (9 Advocates)</span>
-            </button>
-            {!isTeamScoped && (
+            {isTeamScoped ? (
+              <button className="team-pill-btn active">
+                {defaultTeam === 'SPT' && <Swords size={14} />}
+                {defaultTeam === 'AIA' && <Scale size={14} />}
+                {defaultTeam === 'MGT' && <Building2 size={14} />}
+                {defaultTeam === 'DEF' && <Shield size={14} />}
+                <span>
+                  {defaultTeam === 'SPT' && 'Spartans (4 Advocates)'}
+                  {defaultTeam === 'AIA' && 'AIA (3 Advocates)'}
+                  {defaultTeam === 'MGT' && 'Management (3 Advocates)'}
+                  {defaultTeam === 'DEF' && 'Defenders (9 Advocates)'}
+                </span>
+              </button>
+            ) : (
               <>
+                <button
+                  className={`team-pill-btn ${selectedTeamTab === 'DEF' ? 'active' : ''}`}
+                  onClick={() => setSelectedTeamTab('DEF')}
+                >
+                  <Shield size={14} />
+                  <span>Defenders (9 Advocates)</span>
+                </button>
                 <button
                   className={`team-pill-btn ${selectedTeamTab === 'SPT' ? 'active' : ''}`}
                   onClick={() => setSelectedTeamTab('SPT')}

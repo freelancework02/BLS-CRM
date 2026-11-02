@@ -88,6 +88,9 @@ export default function NewOutEntryPage() {
         if (u.primary_role === 'ADVOCATE' && u.full_name && REPORT_MAKERS_LIST.includes(u.full_name)) {
           setReportMadeBy(u.full_name)
         }
+        if (u.team_name && OUT_TEAMS_LIST.includes(u.team_name)) {
+          setTeam(u.team_name)
+        }
       }
     } catch {
       // fallback

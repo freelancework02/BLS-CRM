@@ -1,9 +1,74 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { addInwardEntry } from '@/lib/caseStore'
+import { addInwardEntry, getInwardEntries } from '@/lib/caseStore'
+import { getCurrentEmployee } from '@/lib/auth'
+
+export const dynamic = 'force-dynamic'
+
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url)
+    const page = parseInt(searchParams.get('page') || '1', 10)
+    const pageSize = parseInt(searchParams.get('pageSize') || '6', 10)
+    const team = searchParams.get('team') || ''
+    const bank = searchParams.get('bank') || ''
+    const query = searchParams.get('q') || ''
+    const sla = searchParams.get('sla') || 'all'
+
+    const result = getInwardEntries({
+      page,
+      pageSize,
+      team,
+      bank,
+      query,
+      sla,
+    })
+
+    const formattedRecords = result.records.map((c) => ({
+      unique_code: c.unique_code,
+      borrower_applicant: c.borrower_applicant || '—',
+      bank_name: c.bank_name || '—',
+      team_name: c.team_name,
+      file_type: c.file_type || 'LSR',
+      date: c.in_timestamp
+        ? new Date(c.in_timestamp).toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          })
+        : '—',
+      in_timestamp: c.in_timestamp,
+      aging_color: c.aging_color,
+      sla_status: c.sla_status,
+      alloted_to: c.alloted_to,
+      bill_amount: c.bill_amount,
+    }))
+
+    return NextResponse.json({
+      success: true,
+      records: formattedRecords,
+      totalCount: result.totalCount,
+      totalPages: result.totalPages,
+      colorCounts: result.colorCounts,
+      currentPage: result.currentPage,
+    })
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Failed to fetch inward entries'
+    return NextResponse.json({ success: false, error: message }, { status: 500 })
+  }
+}
 
 export async function POST(request: NextRequest) {
   try {
+    const employee = await getCurrentEmployee()
+    if (!employee) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: Valid session required to create In Entry' },
+        { status: 401 }
+      )
+    }
+
     const body = await request.json()
 
     const {
@@ -49,16 +114,13 @@ export async function POST(request: NextRequest) {
     const dd = String(now.getDate()).padStart(2, '0')
     const datePrefix = `${prefix}-${yy}${mm}${dd}`
 
+    // Calculate sequence from local caseStore first (sub-millisecond & zero network dependency)
     let seq = 1
     try {
-      const supabase = await createClient()
-      const { count } = await supabase
-        .from('case_inward_entries')
-        .select('*', { count: 'exact', head: true })
-        .ilike('unique_code', `${datePrefix}-%`)
-
-      if (count && count > 0) {
-        seq = count + 1
+      const { records } = getInwardEntries({ page: 1, pageSize: 500, query: datePrefix })
+      const matchingCount = records.filter((r) => r.unique_code && r.unique_code.startsWith(datePrefix)).length
+      if (matchingCount > 0) {
+        seq = matchingCount + 1
       }
     } catch {
       // fallback
@@ -82,7 +144,7 @@ export async function POST(request: NextRequest) {
       case_type: case_type || null,
       years_of_search: years_of_search || '13 years',
       property_details: property_details || null,
-      alloted_to: alloted_to || null,
+      alloted_to: alloted_to || 'Unassigned',
       bill_amount: Number(bill_amount) || 0,
       advance_payment_details: advance_payment_details === 'Yes' ? 'Yes' : 'No',
       advance_payment_type: advance_payment_details === 'Yes' ? advance_payment_type : null,
@@ -91,23 +153,26 @@ export async function POST(request: NextRequest) {
       cheque_number: cheque_number || null,
     }
 
-    // Save to high-performance caseStore (immediately assigned Day 1 Green)
+    // Save synchronously to high-performance caseStore (instant, assigned Day 1 Green SLA)
     let savedRecord = null
     try {
       savedRecord = addInwardEntry({
         ...newRecord,
-        alloted_to: newRecord.alloted_to || 'Unassigned',
       })
     } catch (storeErr) {
       console.warn('Local caseStore insertion warning:', storeErr)
     }
 
-    try {
-      const supabase = await createClient()
-      await supabase.from('case_inward_entries').insert(newRecord)
-    } catch (dbErr) {
-      console.warn('Supabase insertion warning (offline mode):', dbErr)
-    }
+    // Asynchronous non-blocking Supabase sync (does not block client UX)
+    ;(async () => {
+      try {
+        const supabase = await createClient()
+        const { error } = await supabase.from('case_inward_entries').insert(newRecord)
+        if (error) console.warn('Supabase insertion warning:', error.message)
+      } catch (err: unknown) {
+        console.warn('Supabase offline mode:', err instanceof Error ? err.message : err)
+      }
+    })()
 
     return NextResponse.json({
       success: true,

@@ -16,6 +16,18 @@ export async function proxy(request: NextRequest) {
                       pathname.startsWith('/teams') ||
                       pathname.startsWith('/projects')
 
+  // Protected API routes: prevent unauthorized tampering and data harvesting
+  const isPublicApi = pathname === '/api/auth/login' ||
+                      pathname === '/api/auth/logout' ||
+                      (pathname === '/api/entries/in' && request.method === 'GET')
+
+  if (!sessionToken && pathname.startsWith('/api') && !isPublicApi) {
+    return NextResponse.json(
+      { success: false, error: 'Unauthorized: Valid session required' },
+      { status: 401 }
+    )
+  }
+
   // 1. If not logged in and visiting protected page → redirect to /login
   if (!sessionToken && isProtected) {
     return NextResponse.redirect(new URL('/login', request.url))

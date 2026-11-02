@@ -14,6 +14,11 @@ import {
 import { getInwardEntries, getCaseDashboardStats } from '@/lib/caseStore'
 import AdminPerformanceDashboard from '@/components/AdminPerformanceDashboard'
 import SharedDashboardHeader from '@/components/SharedDashboardHeader'
+import LiveInwardFeed from '@/components/LiveInwardFeed'
+import BankLogo from '@/components/BankLogo'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 import '@/app/dashboard/dashboard.css'
 import './shared-dashboard.css'
 
@@ -93,11 +98,11 @@ export default async function SharedDashboardPage() {
       file_type: c.file_type || 'LSR',
       date: c.in_timestamp
         ? new Date(c.in_timestamp).toLocaleDateString('en-IN', {
-            day: '2-digit',
-            month: 'short',
-            hour: '2-digit',
-            minute: '2-digit',
-          })
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+        })
         : '—',
     }))
   } catch (err) {
@@ -275,7 +280,10 @@ export default async function SharedDashboardPage() {
               {topBanks.map((bank) => (
                 <div key={bank.name} className="bar-item">
                   <div className="bar-header">
-                    <span className="bar-name">{bank.name}</span>
+                    <span className="bar-name" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                      <BankLogo bankName={bank.name} size={18} />
+                      <span>{bank.name}</span>
+                    </span>
                     <span className="bar-count">{bank.count.toLocaleString()} files</span>
                   </div>
                   <div className="bar-track">
@@ -296,47 +304,14 @@ export default async function SharedDashboardPage() {
         {/* 5. Live Inward Queue & Advocate Leaderboard */}
         <div className="bottom-grid">
           {/* Recent Inward Cases Stream */}
-          <div className="stream-card">
-            <div className="stream-card-header">
-              <div>
-                <h3 className="stream-title">
-                  <FolderDown size={18} />
-                  <span>Live In Entry Stream</span>
-                </h3>
-                <p className="stream-subtitle">
-                  Real-time In entries across all teams with instant code allocation
-                </p>
-              </div>
-              <span className="panel-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <CheckCircle2 size={12} style={{ color: '#059669' }} />
-                <span>Live Feed</span>
-              </span>
-            </div>
-
-            <div className="stream-list">
-              {recentLiveCases.length > 0 ? (
-                recentLiveCases.map((c) => (
-                  <div key={c.unique_code} className="stream-item">
-                    <div className="stream-item-main">
-                      <span className="stream-code">{c.unique_code}</span>
-                      <span className="stream-borrower">{c.borrower_applicant}</span>
-                    </div>
-                    <div className="stream-item-meta">
-                      <span className="stream-bank">{c.bank_name}</span>
-                      <span className="stream-pill team">{c.team_name}</span>
-                      <span className="stream-pill type">{c.file_type}</span>
-                      <span className="stream-date">{c.date}</span>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="stream-empty-state">
-                  <FolderDown size={32} className="stream-empty-icon" />
-                  <p className="stream-empty-text">No recent In entries recorded today.</p>
-                </div>
-              )}
-            </div>
-          </div>
+          <LiveInwardFeed
+            initialCases={recentLiveCases}
+            isDefendersScoped={false}
+            title="Live In Entry Stream"
+            subtitle="Real-time In entries across all teams with instant code allocation (Live Feed)"
+            viewAllHref="/dashboard/in-entries"
+            showTeamToggle={false}
+          />
 
           {/* Advocate Performance Leaderboard */}
           <div className="stream-card">

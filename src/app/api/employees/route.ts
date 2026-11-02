@@ -16,12 +16,22 @@ export async function GET(request: NextRequest) {
     const team = searchParams.get('team') || 'all'
     const status = searchParams.get('status') || 'all'
 
+    const caller = await getCurrentEmployee()
+    if (!caller) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: Session required' },
+        { status: 401 }
+      )
+    }
+
     const employees = getEmployees({ search, role, team, status })
+    // Sanitize employee list: NEVER expose raw passwords in API responses
+    const sanitizedEmployees = employees.map(({ password: _, ...safe }) => safe)
     const stats = getEmployeeStats()
 
     return NextResponse.json({
       success: true,
-      employees,
+      employees: sanitizedEmployees,
       stats,
     })
   } catch (error: unknown) {

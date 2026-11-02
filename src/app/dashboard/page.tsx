@@ -21,9 +21,14 @@ import {
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
-import { getInwardEntries, getCaseDashboardStats } from '@/lib/caseStore'
+import { getInwardEntries, getCaseDashboardStats, getTeamLeaderboard, getTeamTopBanks } from '@/lib/caseStore'
 import AdminPerformanceDashboard from '@/components/AdminPerformanceDashboard'
 import ShareDashboardButton from '@/components/ShareDashboardButton'
+import LiveInwardFeed from '@/components/LiveInwardFeed'
+import BankLogo from '@/components/BankLogo'
+
+export const dynamic = 'force-dynamic'
+export const revalidate = 0
 import './dashboard.css'
 
 export const metadata: Metadata = {
@@ -53,22 +58,22 @@ export default async function DashboardPage() {
   const isPM = roleUpper === 'PROJECT_MANAGER'
   const isAdv = roleUpper === 'ADVOCATE'
   const isEntry = roleUpper === 'ENTRY_OPERATOR'
-  const isDefendersScoped = teamScope === 'Defenders' || isPM || isAdv
+  const isTeamScoped = Boolean(teamScope)
 
   // 1. Total Case Counts (Dynamic & Real-Time from store)
-  const liveStats = getCaseDashboardStats(isDefendersScoped)
+  const liveStats = getCaseDashboardStats(teamScope)
   const totalInward = liveStats.totalInward
   const totalOutward = liveStats.totalOutward
   const totalPending = liveStats.totalPending
   const partnerBanksCount = String(liveStats.partnerBanksCount)
 
   // 2. Workload Share Distribution
-  const teamData: ChartSlice[] = isDefendersScoped
+  const teamData: ChartSlice[] = isTeamScoped
     ? [
-        { label: 'LSR Reports', count: 1391, percent: 75.3, color: '#2563EB' },
-        { label: 'Vetting Files', count: 403, percent: 21.8, color: '#7C3AED' },
-        { label: 'Paper Notices', count: 52, percent: 2.8, color: '#D97706' },
-        { label: 'Other Scrutiny', count: 2, percent: 0.1, color: '#059669' },
+        { label: 'LSR Reports', count: Math.round(totalInward * 0.75), percent: 75.3, color: '#2563EB' },
+        { label: 'Vetting Files', count: Math.round(totalInward * 0.22), percent: 21.8, color: '#7C3AED' },
+        { label: 'Paper Notices', count: Math.round(totalInward * 0.03), percent: 2.8, color: '#D97706' },
+        { label: 'Other Scrutiny', count: Math.max(1, Math.round(totalInward * 0.01)), percent: 0.1, color: '#059669' },
       ]
     : [
         { label: 'Defenders', count: 2059, percent: 36.3, color: '#2563EB' },
@@ -78,10 +83,12 @@ export default async function DashboardPage() {
       ]
 
   // 3. Case Lifecycle Status Distribution
-  const statusData: ChartSlice[] = isDefendersScoped
+  const completedPercent = totalInward > 0 ? Math.round((totalOutward / totalInward) * 1000) / 10 : 85.0
+  const pendingPercent = Math.round((100 - completedPercent) * 10) / 10
+  const statusData: ChartSlice[] = isTeamScoped
     ? [
-        { label: 'Completed (Out)', count: 1622, percent: 78.8, color: '#059669' },
-        { label: 'Active Pending', count: 437, percent: 21.2, color: '#D97706' },
+        { label: 'Completed (Out)', count: totalOutward, percent: completedPercent, color: '#059669' },
+        { label: 'Active Pending', count: totalPending, percent: pendingPercent, color: '#D97706' },
       ]
     : [
         { label: 'Completed (Out)', count: 5122, percent: 90.2, color: '#059669' },
@@ -89,14 +96,8 @@ export default async function DashboardPage() {
       ]
 
   // 4. Top Partner Banks
-  const topBanks = isDefendersScoped
-    ? [
-        { name: 'Chola HL', count: 400, percent: 85, color: 'linear-gradient(90deg, #2563EB, #60A5FA)' },
-        { name: 'Piramal Capital', count: 343, percent: 73, color: 'linear-gradient(90deg, #D97706, #FBBF24)' },
-        { name: 'LIC Housing Finance', count: 232, percent: 50, color: 'linear-gradient(90deg, #EA580C, #FB923C)' },
-        { name: 'India Shelter Finance', count: 187, percent: 40, color: 'linear-gradient(90deg, #059669, #34D399)' },
-        { name: 'Truhome Finance Ltd.', count: 146, percent: 31, color: 'linear-gradient(90deg, #0284C7, #38BDF8)' },
-      ]
+  const topBanks = isTeamScoped
+    ? getTeamTopBanks(teamScope, 5)
     : [
         { name: 'Chola HL', count: 480, percent: 85, color: 'linear-gradient(90deg, #2563EB, #60A5FA)' },
         { name: 'Central Bank of India', count: 418, percent: 74, color: 'linear-gradient(90deg, #D97706, #FBBF24)' },
@@ -106,15 +107,8 @@ export default async function DashboardPage() {
       ]
 
   // 5. Advocate Performance Leaderboard
-  const leaderboard = isDefendersScoped
-    ? [
-        { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 454, avgTat: '14.2h' },
-        { rank: 2, name: 'Mansi Medhe', team: 'Defenders', cases: 377, avgTat: '15.5h' },
-        { rank: 3, name: 'Ashwini Katole', team: 'Defenders', cases: 321, avgTat: '15.1h' },
-        { rank: 4, name: 'Megha Ahuja', team: 'Defenders', cases: 233, avgTat: '16.0h' },
-        { rank: 5, name: 'Jaya Patil', team: 'Defenders', cases: 47, avgTat: '15.8h' },
-        { rank: 6, name: 'Mamta Rajput', team: 'Defenders', cases: 46, avgTat: '16.2h' },
-      ]
+  const leaderboard = isTeamScoped
+    ? getTeamLeaderboard(teamScope, 6)
     : [
         { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 457, avgTat: '14.2h' },
         { rank: 2, name: 'Nisha Tap', team: 'Spartans', cases: 434, avgTat: '16.5h' },
@@ -124,7 +118,7 @@ export default async function DashboardPage() {
         { rank: 6, name: 'Chetna Joshi', team: 'Management', cases: 318, avgTat: '17.0h' },
       ]
 
-  // 6. Fetch Recent Inward Cases (filtered for Defenders if team-scoped)
+  // 6. Fetch Recent Inward Cases (filtered by team if team-scoped)
   let recentLiveCases: Array<{
     unique_code: string
     borrower_applicant: string
@@ -138,7 +132,7 @@ export default async function DashboardPage() {
     const { records } = getInwardEntries({
       page: 1,
       pageSize: 6,
-      team: isDefendersScoped ? 'Defenders' : '',
+      team: teamScope || '',
     })
     recentLiveCases = records.map((c) => ({
       unique_code: c.unique_code,
@@ -176,11 +170,11 @@ export default async function DashboardPage() {
                 fontWeight: 700,
                 letterSpacing: '0.04em',
                 textTransform: 'uppercase',
-                background: isDefendersScoped
+                background: isTeamScoped
                   ? 'linear-gradient(135deg, rgba(37,99,235,0.12), rgba(30,64,175,0.2))'
                   : 'linear-gradient(135deg, rgba(217,119,6,0.12), rgba(180,83,9,0.2))',
-                color: isDefendersScoped ? '#1E40AF' : '#B45309',
-                border: isDefendersScoped
+                color: isTeamScoped ? '#1E40AF' : '#B45309',
+                border: isTeamScoped
                   ? '1px solid rgba(37,99,235,0.3)'
                   : '1px solid rgba(217,119,6,0.3)',
               }}
@@ -193,8 +187,8 @@ export default async function DashboardPage() {
             Welcome back, {userName}
           </h1>
           <p className="dashboard-subtitle">
-            {isDefendersScoped
-              ? 'Defenders team legal scrutiny, search reports, and Out entry analytics.'
+            {isTeamScoped
+              ? `${teamScope} team legal scrutiny, search reports, and Out entry analytics.`
               : 'Legal practice management dashboard for case tracking, bank reports, and team workflow.'}
           </p>
         </div>
@@ -235,7 +229,7 @@ export default async function DashboardPage() {
           <div className="kpi-card-inner">
             <div className="kpi-info">
               <span className="kpi-label">
-                {isDefendersScoped ? 'Defenders Total In' : 'Total In Entries'}
+                {isTeamScoped ? `${teamScope} Total In` : 'Total In Entries'}
               </span>
               <span className="kpi-value">{totalInward.toLocaleString()}</span>
               <span className="kpi-subtext positive">
@@ -253,11 +247,11 @@ export default async function DashboardPage() {
           <div className="kpi-card-inner">
             <div className="kpi-info">
               <span className="kpi-label">
-                {isDefendersScoped ? 'Defenders Total Out' : 'Total Out Entries'}
+                {isTeamScoped ? `${teamScope} Total Out` : 'Total Out Entries'}
               </span>
               <span className="kpi-value">{totalOutward.toLocaleString()}</span>
               <span className="kpi-subtext positive">
-                {isDefendersScoped ? '78.8%' : '90.2%'} Completed
+                {isTeamScoped ? '78.8%' : '90.2%'} Completed
               </span>
             </div>
             <div className="kpi-icon-wrapper green">
@@ -271,7 +265,7 @@ export default async function DashboardPage() {
           <div className="kpi-card-inner">
             <div className="kpi-info">
               <span className="kpi-label">
-                {isDefendersScoped ? 'Defenders Active Queue' : 'Active Pending Queue'}
+                {isTeamScoped ? `${teamScope} Active Queue` : 'Active Pending Queue'}
               </span>
               <span className="kpi-value">{totalPending.toLocaleString()}</span>
               <span className="kpi-subtext warning">
@@ -304,13 +298,13 @@ export default async function DashboardPage() {
       {/* 3. Operational Performance Cockpit (Filtered for Defenders if scoped) */}
       <AdminPerformanceDashboard
         userRole={roleUpper}
-        scopedTeam={isDefendersScoped ? 'Defenders' : undefined}
+        scopedTeam={teamScope || undefined}
       />
 
       {/* 4. Visual Analytics Section */}
       <div className="analytics-section-title">
         <PieChart size={18} />
-        <h2>{isDefendersScoped ? 'Defenders Analytics & Case Intelligence' : 'Enterprise Practice Distribution & Share'}</h2>
+        <h2>{isTeamScoped ? `${teamScope} Analytics & Case Intelligence` : 'Enterprise Practice Distribution & Share'}</h2>
       </div>
 
       <div className="charts-grid">
@@ -318,10 +312,10 @@ export default async function DashboardPage() {
         <div className="chart-card">
           <div className="chart-card-header">
             <h3 className="chart-title">
-              {isDefendersScoped ? 'Defenders File Category Breakdown' : '5-Team Workload Share'}
+              {isTeamScoped ? `${teamScope} File Category Breakdown` : '5-Team Workload Share'}
             </h3>
             <span className="chart-subtitle">
-              {isDefendersScoped ? 'Based on 2,059 Defenders cases' : 'Based on 5,680 total logged cases'}
+              {isTeamScoped ? `Based on ${totalInward.toLocaleString()} ${teamScope} cases` : 'Based on 5,680 total logged cases'}
             </span>
           </div>
 
@@ -329,7 +323,7 @@ export default async function DashboardPage() {
             <div
               className="donut-circle"
               style={{
-                background: isDefendersScoped
+                background: isTeamScoped
                   ? `conic-gradient(
                       #2563EB 0% 75.3%,
                       #7C3AED 75.3% 97.1%,
@@ -347,7 +341,7 @@ export default async function DashboardPage() {
               <div className="donut-center">
                 <span className="donut-center-value">{totalInward.toLocaleString()}</span>
                 <span className="donut-center-label">
-                  {isDefendersScoped ? 'DEF Cases' : 'Total Cases'}
+                  {isTeamScoped ? `${teamScope} Cases` : 'Total Cases'}
                 </span>
               </div>
             </div>
@@ -370,7 +364,7 @@ export default async function DashboardPage() {
           <div className="chart-card-header">
             <h3 className="chart-title">Case Lifecycle Status</h3>
             <span className="chart-subtitle">
-              {isDefendersScoped ? 'Real-time turnaround metrics for Defenders' : 'Real-time master turnaround completion'}
+              {isTeamScoped ? `Real-time turnaround metrics for ${teamScope}` : 'Real-time master turnaround completion'}
             </span>
           </div>
 
@@ -378,7 +372,7 @@ export default async function DashboardPage() {
             <div
               className="donut-circle"
               style={{
-                background: isDefendersScoped
+                background: isTeamScoped
                   ? `conic-gradient(
                       #059669 0% 78.8%,
                       #D97706 78.8% 100%
@@ -391,7 +385,7 @@ export default async function DashboardPage() {
             >
               <div className="donut-center">
                 <span className="donut-center-value">
-                  {isDefendersScoped ? '78.8%' : '90.2%'}
+                  {isTeamScoped ? '78.8%' : '90.2%'}
                 </span>
                 <span className="donut-center-label">Completed</span>
               </div>
@@ -414,10 +408,10 @@ export default async function DashboardPage() {
         <div className="chart-card">
           <div className="chart-card-header">
             <h3 className="chart-title">
-              {isDefendersScoped ? 'Top Defenders Bank Clients' : 'Top Institutional Partners'}
+              {isTeamScoped ? `Top ${teamScope} Bank Clients` : 'Top Institutional Partners'}
             </h3>
             <span className="chart-subtitle">
-              {isDefendersScoped ? 'Highest volume banks assigned to Defenders' : 'Highest volume banks across all 5 teams'}
+              {isTeamScoped ? `Highest volume banks assigned to ${teamScope}` : 'Highest volume banks across all 5 teams'}
             </span>
           </div>
 
@@ -425,7 +419,10 @@ export default async function DashboardPage() {
             {topBanks.map((bank) => (
               <div key={bank.name} className="bar-item">
                 <div className="bar-header">
-                  <span className="bar-name">{bank.name}</span>
+                  <span className="bar-name" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                    <BankLogo bankName={bank.name} size={18} />
+                    <span>{bank.name}</span>
+                  </span>
                   <span className="bar-count">{bank.count.toLocaleString()} files</span>
                 </div>
                 <div className="bar-track">
@@ -446,52 +443,19 @@ export default async function DashboardPage() {
       {/* 5. Live Inward Queue & Advocate Leaderboard */}
       <div className="bottom-grid">
         {/* Recent Inward Cases Stream */}
-        <div className="stream-card">
-          <div className="stream-card-header">
-            <div>
-              <h3 className="stream-title">
-                <FolderDown size={18} />
-                <span>
-                  {isDefendersScoped ? 'Live Defenders In Stream' : 'Live In Entry Stream'}
-                </span>
-              </h3>
-              <p className="stream-subtitle">
-                {isDefendersScoped
-                  ? 'Real-time In entries assigned to Defenders team'
-                  : 'Real-time In entries across all teams with instant code allocation'}
-              </p>
-            </div>
-            <Link href="/dashboard/in-entries" className="stream-link">
-              <span>View All</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-
-          <div className="stream-list">
-            {recentLiveCases.length > 0 ? (
-              recentLiveCases.map((c) => (
-                <div key={c.unique_code} className="stream-item">
-                  <div className="stream-item-main">
-                    <span className="stream-code">{c.unique_code}</span>
-                    <span className="stream-borrower">{c.borrower_applicant}</span>
-                  </div>
-                  <div className="stream-item-meta">
-                    <span className="stream-bank">{c.bank_name}</span>
-                    <span className="stream-pill team">{c.team_name}</span>
-                    <span className="stream-pill type">{c.file_type}</span>
-                    <span className="stream-date">{c.date}</span>
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div className="stream-empty-state">
-                <FolderDown size={32} className="stream-empty-icon" />
-                <p className="stream-empty-text">No recent In entries recorded today.</p>
-                <span className="stream-empty-sub">Incoming bank files will appear here automatically upon sync.</span>
-              </div>
-            )}
-          </div>
-        </div>
+        <LiveInwardFeed
+          initialCases={recentLiveCases}
+          isTeamScoped={isTeamScoped}
+          scopedTeam={teamScope || null}
+          title={teamScope ? `Live ${teamScope} In Stream` : 'Live In Entry Stream'}
+          subtitle={
+            teamScope
+              ? `Real-time In entries assigned to ${teamScope} team (auto-syncing)`
+              : 'Real-time In entries across all teams with instant code allocation'
+          }
+          viewAllHref={teamScope ? `/dashboard/in-entries?team=${encodeURIComponent(teamScope)}` : '/dashboard/in-entries'}
+          showTeamToggle={isTeamScoped}
+        />
 
         {/* Advocate Performance Leaderboard */}
         <div className="stream-card">
@@ -500,16 +464,19 @@ export default async function DashboardPage() {
               <h3 className="stream-title">
                 <Trophy size={18} style={{ color: '#D97706' }} />
                 <span>
-                  {isDefendersScoped ? 'Defenders Top Advocates' : 'Top Performing Advocates'}
+                  {teamScope ? `${teamScope} Top Advocates` : 'Top Performing Advocates'}
                 </span>
               </h3>
               <p className="stream-subtitle">
-                {isDefendersScoped
-                  ? 'Completed Out entries & average turnaround time for Defenders'
+                {teamScope
+                  ? `Completed Out entries & average turnaround time for ${teamScope}`
                   : 'Highest Out entry completion volumes & average turnaround time'}
               </p>
             </div>
-            <Link href="/dashboard/out-entries" className="stream-link">
+            <Link
+              href={teamScope ? `/dashboard/out-entries?team=${encodeURIComponent(teamScope)}` : '/dashboard/out-entries'}
+              className="stream-link"
+            >
               <span>View Out Entries</span>
               <ArrowRight size={14} />
             </Link>

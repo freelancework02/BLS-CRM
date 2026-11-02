@@ -25,6 +25,7 @@ import {
 import { PossessionCase, PossessionStats } from '@/lib/possessionStore'
 import { EmployeeRecord } from '@/lib/masterTypes'
 import { EmployeeSession } from '@/lib/auth'
+import BankLogo from '@/components/BankLogo'
 
 export const EXACT_EXCEL_COLUMNS = [
   'Bank name',
@@ -772,7 +773,12 @@ export default function PossessionTrackerClient({
                     </td>
 
                     {/* 1. Bank name */}
-                    <td style={{ fontWeight: 600, color: '#0F172A' }}>{c.bank_name || '—'}</td>
+                    <td>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <BankLogo bankName={c.bank_name} size={18} />
+                        <span style={{ fontWeight: 600, color: '#0F172A' }}>{c.bank_name || '—'}</span>
+                      </div>
+                    </td>
 
                     {/* 2. Branch */}
                     <td>
@@ -1548,9 +1554,11 @@ export default function PossessionTrackerClient({
                 <h3 style={{ margin: '4px 0 0', fontSize: '17px', fontWeight: 800 }}>
                   Case #{milestoneDrawerCase.unique_code}
                 </h3>
-                <span style={{ fontSize: '12px', color: '#94A3B8' }}>
-                  {milestoneDrawerCase.borrower_name} • {milestoneDrawerCase.bank_name}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
+                  <span style={{ fontSize: '12px', color: '#94A3B8' }}>{milestoneDrawerCase.borrower_name} •</span>
+                  <BankLogo bankName={milestoneDrawerCase.bank_name} size={15} />
+                  <span style={{ fontSize: '12px', color: '#CBD5E1', fontWeight: 600 }}>{milestoneDrawerCase.bank_name}</span>
+                </div>
               </div>
               <button
                 type="button"

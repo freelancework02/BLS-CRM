@@ -25,6 +25,7 @@ import {
   Shield
 } from 'lucide-react'
 import { BankReportResult, BankCollectionSummary, DetailedCaseItem } from '@/lib/caseStore'
+import BankLogo from '@/components/BankLogo'
 import './bank-reports.css'
 
 interface BankReportsClientProps {
@@ -686,9 +687,12 @@ export default function BankReportsClient({
                           {idx + 1}
                         </td>
                         <td>
-                          <div className="bank-name-cell">
-                            <span className="bank-main-name">{item.bank_name}</span>
-                            <span className="bank-sub-tag">Institutional Partner</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <BankLogo bankName={item.bank_name} size={22} />
+                            <div className="bank-name-cell">
+                              <span className="bank-main-name">{item.bank_name}</span>
+                              <span className="bank-sub-tag">Institutional Partner</span>
+                            </div>
                           </div>
                         </td>
                         <td className="num" style={{ fontWeight: 800 }}>
@@ -825,9 +829,12 @@ export default function BankReportsClient({
                         <td style={{ fontSize: '12px', color: '#64748B' }}>{c.date}</td>
                         <td style={{ fontSize: '12px', color: '#64748B' }}>{c.out_date || '—'}</td>
                         <td>
-                          <div className="bank-name-cell">
-                            <span style={{ fontWeight: 700, color: '#0F172A' }}>{c.bank_name}</span>
-                            <span style={{ fontSize: '11px', color: '#64748B' }}>{c.branch || 'Head Office'}</span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            <BankLogo bankName={c.bank_name} size={18} />
+                            <div className="bank-name-cell">
+                              <span style={{ fontWeight: 700, color: '#0F172A', display: 'block' }}>{c.bank_name}</span>
+                              <span style={{ fontSize: '11px', color: '#64748B' }}>{c.branch || 'Head Office'}</span>
+                            </div>
                           </div>
                         </td>
                         <td style={{ fontWeight: 600, color: '#0F172A' }}>{c.borrower_applicant}</td>
@@ -933,8 +940,9 @@ export default function BankReportsClient({
                 return (
                   <div key={b.bank_name} className="analytics-list-item">
                     <div className="item-meta-row">
-                      <div className="item-rank-name">
+                      <div className="item-rank-name" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span className="rank-circle">{idx + 1}</span>
+                        <BankLogo bankName={b.bank_name} size={18} />
                         <span>{b.bank_name}</span>
                       </div>
                       <span style={{ fontWeight: 800, color: '#0F172A' }}>
@@ -966,10 +974,11 @@ export default function BankReportsClient({
                 return (
                   <div key={b.bank_name} className="analytics-list-item">
                     <div className="item-meta-row">
-                      <div className="item-rank-name">
+                      <div className="item-rank-name" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span className="rank-circle" style={{ background: '#FFFBEB', color: '#D97706' }}>
                           {idx + 1}
                         </span>
+                        <BankLogo bankName={b.bank_name} size={18} />
                         <span>{b.bank_name}</span>
                       </div>
                       <span style={{ fontWeight: 800, color: '#059669' }}>

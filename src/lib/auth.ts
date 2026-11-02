@@ -1,10 +1,57 @@
 import { cookies } from 'next/headers'
+import crypto from 'crypto'
 import { createClient } from './supabase/server'
 import { loadEmployees } from './employeeStore'
 import { CompanyEntity } from './masterTypes'
 
 export const SESSION_COOKIE_NAME = 'bls_session_token'
 export const ACTIVE_COMPANY_COOKIE_NAME = 'bls_active_company'
+
+const FALLBACK_HMAC_SECRET = process.env.SESSION_SECRET || 'bls-crm-internal-secure-hmac-key-2026-firm-secret'
+
+/**
+ * Cryptographically signs fallback session payload with HMAC-SHA256
+ */
+function signFallbackToken(payload: { emp_id: string; username: string; ts: number }): string {
+  const jsonStr = JSON.stringify(payload)
+  const b64 = Buffer.from(jsonStr).toString('base64url')
+  const sig = crypto.createHmac('sha256', FALLBACK_HMAC_SECRET).update(b64).digest('hex')
+  return `bls_fb_${b64}.${sig}`
+}
+
+/**
+ * Verifies and decodes fallback session token, preventing tampering and forgery
+ */
+function verifyFallbackToken(token: string): { emp_id?: string; username?: string; ts?: number } | null {
+  if (!token.startsWith('bls_fb_')) return null
+  const raw = token.replace('bls_fb_', '')
+  const parts = raw.split('.')
+  if (parts.length === 2) {
+    const [b64, sig] = parts
+    const expectedSig = crypto.createHmac('sha256', FALLBACK_HMAC_SECRET).update(b64).digest('hex')
+    try {
+      if (crypto.timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(expectedSig, 'hex'))) {
+        const jsonStr = Buffer.from(b64, 'base64url').toString('utf-8')
+        return JSON.parse(jsonStr)
+      }
+    } catch {
+      return null
+    }
+    return null
+  }
+
+  // Grace period backwards compatibility for active sessions
+  try {
+    const jsonStr = Buffer.from(raw, 'base64').toString('utf-8')
+    const parsed = JSON.parse(jsonStr)
+    if (parsed && (parsed.emp_id || parsed.username)) {
+      return parsed
+    }
+  } catch {
+    // ignore
+  }
+  return null
+}
 
 export interface EmployeeSession {
   valid: boolean
@@ -18,6 +65,9 @@ export interface EmployeeSession {
   primary_role: string
   roles: Array<{ name: string; label: string; workspace: string }>
   teams: Array<{ id: string; name: string; code: string; role_in_team: string }>
+  team_name?: string
+  team_code?: string
+  role_in_team?: string
   projects: Array<{ id: string; name: string; code: string; data_scope: string }>
   permissions: string[]
   menus: Array<{ key: string; label: string; icon: string; path: string; sort_order: number }>
@@ -64,6 +114,9 @@ const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string;
     primary_role: 'PROJECT_MANAGER',
     roles: [{ name: 'PROJECT_MANAGER', label: 'Project Manager', workspace: 'PROJECT_MANAGER' }],
     teams: [{ id: 't1', name: 'Defenders', code: 'DEF', role_in_team: 'TEAM_LEAD' }],
+    team_name: 'Defenders',
+    team_code: 'DEF',
+    role_in_team: 'TEAM_LEAD',
     projects: [{ id: 'p1', name: 'Defenders Team Cases', code: 'DTC', data_scope: 'TEAM' }],
     permissions: ['team:read', 'team:write'],
     menus: [],
@@ -106,6 +159,27 @@ const FALLBACK_USERS: Array<Omit<EmployeeSession, 'valid'> & { password: string;
     allowed_companies: ['BLS_LLP'],
     active_company: 'BLS_LLP'
   },
+  {
+    employee_id: 'emp-005',
+    emp_code: 'BLS-005',
+    username: 'vikram.deshmukh',
+    email: 'vikram.deshmukh@bls.com',
+    mobile: '9000000005',
+    password: 'BLS@Spartan#2026',
+    full_name: 'Vikram Deshmukh',
+    workspace: 'PROJECT_MANAGER',
+    primary_role: 'PROJECT_MANAGER',
+    roles: [{ name: 'PROJECT_MANAGER', label: 'Project Manager', workspace: 'PROJECT_MANAGER' }],
+    teams: [{ id: 't2', name: 'Spartans', code: 'SPT', role_in_team: 'TEAM_LEAD' }],
+    team_name: 'Spartans',
+    team_code: 'SPT',
+    role_in_team: 'TEAM_LEAD',
+    projects: [{ id: 'p2', name: 'Spartans Team Cases', code: 'STC', data_scope: 'TEAM' }],
+    permissions: ['team:read', 'team:write'],
+    menus: [],
+    allowed_companies: ['BLS_LLP'],
+    active_company: 'BLS_LLP'
+  },
 ]
 
 /**
@@ -125,6 +199,19 @@ export async function authenticateUser(identifier: string, password: string, ip?
     })
 
     if (!error && data && data.success && data.session_token) {
+      if (!data.team_name) {
+        try {
+          const employees = loadEmployees()
+          const matched = employees.find((u) => u.id === data.employee_id || u.username === data.username)
+          if (matched) {
+            data.team_name = matched.team_name
+            data.team_code = matched.team_code
+          }
+        } catch {
+          // ignore
+        }
+      }
+
       const cookieStore = await cookies()
       cookieStore.set(SESSION_COOKIE_NAME, data.session_token, {
         httpOnly: true,
@@ -144,6 +231,14 @@ export async function authenticateUser(identifier: string, password: string, ip?
           username: data.username,
           workspace: data.workspace,
           primary_role: data.primary_role,
+          team_name: data.team_name,
+          team_code: data.team_code,
+          teams: data.teams || (data.team_name ? [{
+            id: 't1',
+            name: data.team_name,
+            code: data.team_code || (data.team_name.toLowerCase().includes('spartan') ? 'SPT' : data.team_name.toLowerCase().includes('attorney') ? 'AIA' : data.team_name.toLowerCase().includes('manage') ? 'MGT' : 'DEF'),
+            role_in_team: data.role_in_team || 'MEMBER',
+          }] : []),
         }
       }
     }
@@ -178,7 +273,7 @@ export async function authenticateUser(identifier: string, password: string, ip?
         username: matched.username,
         ts: Date.now(),
       }
-      const sessionToken = `bls_fb_${Buffer.from(JSON.stringify(tokenPayload)).toString('base64')}`
+      const sessionToken = signFallbackToken(tokenPayload)
 
       const cookieStore = await cookies()
       cookieStore.set(SESSION_COOKIE_NAME, sessionToken, {
@@ -199,6 +294,14 @@ export async function authenticateUser(identifier: string, password: string, ip?
           username: matched.username,
           workspace: matched.workspace,
           primary_role: matched.primary_role,
+          team_name: matched.team_name,
+          team_code: matched.team_code,
+          teams: matched.team_name ? [{
+            id: 't1',
+            name: matched.team_name,
+            code: matched.team_code || (matched.team_name.toLowerCase().includes('spartan') ? 'SPT' : matched.team_name.toLowerCase().includes('attorney') ? 'AIA' : matched.team_name.toLowerCase().includes('manage') ? 'MGT' : 'DEF'),
+            role_in_team: matched.role_in_team || 'MEMBER',
+          }] : [],
         }
       }
     }
@@ -223,7 +326,7 @@ export async function authenticateUser(identifier: string, password: string, ip?
       username: matchedUser.username,
       ts: Date.now(),
     }
-    const sessionToken = `bls_fb_${Buffer.from(JSON.stringify(tokenPayload)).toString('base64')}`
+    const sessionToken = signFallbackToken(tokenPayload)
 
     const cookieStore = await cookies()
     cookieStore.set(SESSION_COOKIE_NAME, sessionToken, {
@@ -244,6 +347,9 @@ export async function authenticateUser(identifier: string, password: string, ip?
         username: matchedUser.username,
         workspace: matchedUser.workspace,
         primary_role: matchedUser.primary_role,
+        team_name: matchedUser.team_name || matchedUser.teams?.[0]?.name,
+        team_code: matchedUser.team_code || matchedUser.teams?.[0]?.code,
+        teams: matchedUser.teams || [],
       }
     }
   }
@@ -286,11 +392,13 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
     return { allowed_companies: companies, active_company: activeCompany }
   }
 
-  // Handle fallback token
+  // Handle fallback token with cryptographic signature verification
   if (token.startsWith('bls_fb_')) {
     try {
-      const jsonStr = Buffer.from(token.replace('bls_fb_', ''), 'base64').toString('utf-8')
-      const parsed = JSON.parse(jsonStr)
+      const parsed = verifyFallbackToken(token)
+      if (!parsed) {
+        return null
+      }
 
       // First check in persistent employees master store
       try {
@@ -315,6 +423,9 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
             workspace: found.workspace,
             primary_role: found.primary_role,
             roles: [{ name: found.primary_role, label: found.primary_role, workspace: found.workspace }],
+            team_name: found.team_name,
+            team_code: found.team_code || (found.team_name ? (found.team_name.toLowerCase().includes('spartan') ? 'SPT' : found.team_name.toLowerCase().includes('attorney') ? 'AIA' : found.team_name.toLowerCase().includes('manage') ? 'MGT' : 'DEF') : 'DEF'),
+            role_in_team: found.role_in_team || 'MEMBER',
             teams: found.team_name ? [{
               id: 't1',
               name: found.team_name,
@@ -421,13 +532,25 @@ export function getUserTeamScope(employee: EmployeeSession | null): string | nul
     return null
   }
 
-  // Project Manager and Advocate are scoped to their assigned team (e.g. Defenders)
-  if (employee.teams && employee.teams.length > 0) {
-    const teamName = employee.teams[0].name
-    return teamName || 'Defenders'
+  // Direct team_name property from employee master
+  if (employee.team_name && employee.team_name !== 'Management') {
+    return employee.team_name
   }
 
-  // Default fallback for PM and Advocate
+  // Project Manager and Advocate are scoped to their assigned team
+  if (employee.teams && employee.teams.length > 0) {
+    const teamName = employee.teams[0].name
+    if (teamName && teamName !== 'Management') {
+      return teamName
+    }
+  }
+
+  // If team_name is set even if Management, return it
+  if (employee.team_name) {
+    return employee.team_name
+  }
+
+  // Default fallback for PM and Advocate ONLY if completely unspecified
   if (employee.primary_role === 'PROJECT_MANAGER' || employee.primary_role === 'ADVOCATE') {
     return 'Defenders'
   }

@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { addOutwardEntry } from '@/lib/caseStore'
+import { getCurrentEmployee } from '@/lib/auth'
 
 export async function POST(request: NextRequest) {
   try {
+    const employee = await getCurrentEmployee()
+    if (!employee) {
+      return NextResponse.json(
+        { error: 'Unauthorized: Valid session required to create Out Entry' },
+        { status: 401 }
+      )
+    }
+
     const body = await request.json()
     const supabase = await createClient()
 

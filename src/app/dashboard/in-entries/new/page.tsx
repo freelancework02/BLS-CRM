@@ -32,6 +32,7 @@ import {
   PAYEE_BANKS_LIST,
   ADVANCE_PAYMENT_TYPES_LIST,
 } from '@/lib/formOptions'
+import BankLogo from '@/components/BankLogo'
 import '@/components/FormStyles.css'
 
 export default function NewInEntryPage() {
@@ -85,6 +86,11 @@ export default function NewInEntryPage() {
         if (u.primary_role === 'ADVOCATE' && u.full_name && ADVOCATES_LIST.includes(u.full_name)) {
           setAllotedTo(u.full_name)
         }
+        if (u.team_name && TEAMS_LIST.includes(u.team_name)) {
+          setTeam(u.team_name)
+        } else if (u.primary_role === 'PROJECT_MANAGER' || u.primary_role === 'ADVOCATE') {
+          setTeam('Defenders')
+        }
       }
     } catch {
       // fallback to defaults
@@ -132,6 +138,29 @@ export default function NewInEntryPage() {
 
       setCreatedCode(data.unique_code)
       window.scrollTo({ top: 0, behavior: 'smooth' })
+
+      // Dispatch live real-time event across current window & other browser tabs
+      try {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('bls:in_entry_created', { detail: data }))
+          localStorage.setItem(
+            'bls_latest_inward_entry',
+            JSON.stringify({
+              code: data.unique_code,
+              borrower: borrowerApplicant.trim(),
+              bank,
+              team,
+              fileType,
+              ts: Date.now(),
+            })
+          )
+        }
+      } catch {
+        // ignore
+      }
+
+      // Bust Next.js App Router client cache immediately
+      router.refresh()
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Error submitting form'
       setErrorMessage(msg)
@@ -176,6 +205,23 @@ export default function NewInEntryPage() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <Link
+              href="/dashboard"
+              className="btn-submit-form"
+              style={{
+                padding: '8px 16px',
+                fontSize: '12.5px',
+                background: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
+                color: '#FFFFFF',
+                textDecoration: 'none',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+              }}
+            >
+              <FolderDown size={14} />
+              <span>View in Live Feed</span>
+            </Link>
             <Link
               href={`/dashboard/combined?code=${createdCode}`}
               className="btn-submit-form"
@@ -266,8 +312,14 @@ export default function NewInEntryPage() {
 
             {/* Field 3: Bank/NBFC/Private */}
             <div className="form-group">
-              <label className="form-label">
-                Bank/NBFC/Private <span className="required-asterisk">*</span>
+              <label className="form-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span>Bank/NBFC/Private <span className="required-asterisk">*</span></span>
+                {bank && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: '#1E40AF', background: '#EFF6FF', padding: '2px 8px', borderRadius: '6px' }}>
+                    <BankLogo bankName={bank} size={15} />
+                    {bank.split('/')[0].trim()}
+                  </span>
+                )}
               </label>
               <select
                 className="form-control"
@@ -624,8 +676,14 @@ export default function NewInEntryPage() {
                 {/* Field 17: Payee Bank name (When Bank is selected) */}
                 {advanceType === 'Bank' && (
                   <div className="form-group">
-                    <label className="form-label">
-                      Payee Bank name <span className="required-asterisk">*</span>
+                    <label className="form-label" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <span>Payee Bank name <span className="required-asterisk">*</span></span>
+                      {payeeBank && (
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '12px', fontWeight: 600, color: '#047857', background: '#ECFDF5', padding: '2px 8px', borderRadius: '6px' }}>
+                          <BankLogo bankName={payeeBank} size={15} />
+                          {payeeBank}
+                        </span>
+                      )}
                     </label>
                     <select
                       className="form-control"

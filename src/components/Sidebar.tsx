@@ -240,7 +240,17 @@ const ROLE_LABELS: Record<string, string> = {
         {
           title: 'Team & Advocates',
           items: [
-            { label: 'Defenders Team', icon: Shield, href: '/dashboard/in-entries?team=Defenders' },
+            {
+              label: `${teamName || 'Operational'} Team`,
+              icon: (teamName || '').toLowerCase().includes('spartan')
+                ? Swords
+                : (teamName || '').toLowerCase().includes('attorney')
+                ? Scale
+                : (teamName || '').toLowerCase().includes('manage')
+                ? Building2
+                : Shield,
+              href: `/dashboard/in-entries?team=${encodeURIComponent(teamName || 'Defenders')}`,
+            },
           ],
         },
         {

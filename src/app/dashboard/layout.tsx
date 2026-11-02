@@ -23,8 +23,8 @@ export default async function DashboardLayout({
 
   const displayName = employee.full_name || employee.username || 'Staff'
   const displayRole = ROLE_LABELS[employee.primary_role] || employee.primary_role || 'Staff'
-  const teamName = employee.teams?.[0]?.name || (employee.primary_role === 'PROJECT_MANAGER' || employee.primary_role === 'ADVOCATE' ? 'Defenders' : null)
-  const teamCode = employee.teams?.[0]?.code || (teamName === 'Defenders' ? 'DEF' : null)
+  const teamName = employee.team_name || employee.teams?.[0]?.name || (employee.primary_role === 'PROJECT_MANAGER' || employee.primary_role === 'ADVOCATE' ? 'Defenders' : null)
+  const teamCode = employee.team_code || employee.teams?.[0]?.code || (teamName === 'Spartans' ? 'SPT' : teamName === 'Attorney in Action' ? 'AIA' : teamName === 'Management' ? 'MGT' : teamName === 'Defenders' ? 'DEF' : null)
 
   return (
     <DashboardLayoutClient

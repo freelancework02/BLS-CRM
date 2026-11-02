@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 
 import { getBanks } from '@/lib/masterStore'
 import { getBankWiseReport } from '@/lib/caseStore'
+import BankLogo from '@/components/BankLogo'
 
 export default async function BankAnalyticsPage() {
   const supabase = await createClient()
@@ -114,7 +115,12 @@ export default async function BankAnalyticsPage() {
                   return (
                     <tr key={b.id}>
                       <td style={{ color: '#64748B', fontFamily: 'var(--font-mono)' }}>{idx + 1}</td>
-                      <td style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{b.name}</td>
+                      <td style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                          <BankLogo bankName={b.name} size={18} />
+                          <span>{b.name}</span>
+                        </div>
+                      </td>
                       <td>
                         <span className="team-pill team-defenders">{b.bank_type || 'BANK'}</span>
                       </td>

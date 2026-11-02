@@ -12,12 +12,18 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
+    const caller = await getCurrentEmployee()
+    if (!caller) {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Session required' }, { status: 401 })
+    }
+
     const { id } = await context.params
     const emp = getEmployeeById(id)
     if (!emp) {
       return NextResponse.json({ success: false, error: 'Employee not found' }, { status: 404 })
     }
-    return NextResponse.json({ success: true, employee: emp })
+    const { password: _, ...safeEmp } = emp
+    return NextResponse.json({ success: true, employee: safeEmp })
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'Error fetching employee'
     return NextResponse.json({ success: false, error: msg }, { status: 500 })

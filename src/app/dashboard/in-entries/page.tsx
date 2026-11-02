@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
 import { getInwardEntries } from '@/lib/caseStore'
+import BankLogo from '@/components/BankLogo'
 import '@/components/DataTable.css'
 
 export const metadata: Metadata = {
@@ -256,7 +257,12 @@ export default async function InEntriesPage({ searchParams }: PageProps) {
                         {r.team_name}
                       </span>
                     </td>
-                    <td style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>{r.bank_name}</td>
+                    <td style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        <BankLogo bankName={r.bank_name} size={18} />
+                        <span>{r.bank_name}</span>
+                      </div>
+                    </td>
                     <td>{r.branch || '—'}</td>
                     <td style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{r.borrower_applicant}</td>
                     <td style={{ color: 'var(--color-gold-dark)', fontWeight: 600 }}>{r.file_type}</td>

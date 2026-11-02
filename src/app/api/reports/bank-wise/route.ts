@@ -11,6 +11,12 @@ function escapeCsv(val: unknown): string {
 export async function GET(request: NextRequest) {
   try {
     const employee = await getCurrentEmployee()
+    if (!employee) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: Session required' },
+        { status: 401 }
+      )
+    }
     const teamScope = getUserTeamScope(employee)
 
     const searchParams = request.nextUrl.searchParams
