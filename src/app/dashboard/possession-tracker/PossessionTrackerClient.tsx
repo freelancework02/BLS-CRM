@@ -20,7 +20,8 @@ import {
   DollarSign,
   Building,
   MapPin,
-  Calendar
+  Calendar,
+  Layers
 } from 'lucide-react'
 import { PossessionCase, PossessionStats } from '@/lib/possessionStore'
 import { EmployeeRecord } from '@/lib/masterTypes'
@@ -954,19 +955,25 @@ export default function PossessionTrackerClient({
         </div>
       </div>
 
-      {/* 6. Comprehensive 36-Field Entry Form Modal matching 'Possession Tracker old' */}
+      {/* 6. Comprehensive 36-Field Entry Form Modal - Full Form Only */}
       {isFullModalOpen && (
         <div className="pt-modal-overlay" onClick={() => !submitting && setIsFullModalOpen(false)}>
-          <div className="pt-modal-card" style={{ maxWidth: '850px' }} onClick={(e) => e.stopPropagation()}>
-            <div className="pt-modal-header">
+          <div className="pt-modal-card" style={{ maxWidth: '980px', maxHeight: '94vh' }} onClick={(e) => e.stopPropagation()}>
+            <div className="pt-modal-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', background: '#FFFFFF', borderBottom: '1px solid #E2E8F0' }}>
               <div>
-                <span style={{ fontSize: '11px', color: '#FCA5A5', textTransform: 'uppercase', fontWeight: 700 }}>
-                  BLS Enforcement Private Limited • Possession Tracker Old Form
-                </span>
-                <h3 className="pt-modal-title">
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '3px' }}>
+                  <span style={{ fontSize: '11px', color: '#DC2626', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.5px' }}>
+                    BLS Enforcement Private Limited • Possession Case Registry
+                  </span>
+                  <span style={{ fontSize: '10px', background: '#DC2626', color: '#FFF', padding: '2px 8px', borderRadius: '4px', fontWeight: 800 }}>
+                    Full Form • All 36 Lifecycle Fields
+                  </span>
+                </div>
+                <h3 className="pt-modal-title" style={{ margin: 0, fontSize: '19px', fontWeight: 800, color: '#0F172A' }}>
                   {fullFormData.id ? `Edit Case #${fullFormData.unique_code}` : 'Register New Possession Case'}
                 </h3>
               </div>
+
               <button
                 type="button"
                 onClick={() => setIsFullModalOpen(false)}
@@ -977,553 +984,543 @@ export default function PossessionTrackerClient({
               </button>
             </div>
 
-            {/* Modal Tabs matching the 36 fields logically */}
-            <div className="pt-modal-tabs">
-              <button
-                type="button"
-                className={`pt-modal-tab-btn ${activeFormTab === 'sec1' ? 'active' : ''}`}
-                onClick={() => setActiveFormTab('sec1')}
-              >
-                1. Bank &amp; Borrower (6)
-              </button>
-              <button
-                type="button"
-                className={`pt-modal-tab-btn ${activeFormTab === 'sec2' ? 'active' : ''}`}
-                onClick={() => setActiveFormTab('sec2')}
-              >
-                2. Filing &amp; Court Order (9)
-              </button>
-              <button
-                type="button"
-                className={`pt-modal-tab-btn ${activeFormTab === 'sec3' ? 'active' : ''}`}
-                onClick={() => setActiveFormTab('sec3')}
-              >
-                3. Commissioner Fees (4)
-              </button>
-              <button
-                type="button"
-                className={`pt-modal-tab-btn ${activeFormTab === 'sec4' ? 'active' : ''}`}
-                onClick={() => setActiveFormTab('sec4')}
-              >
-                4. Pursis &amp; Writ (6)
-              </button>
-              <button
-                type="button"
-                className={`pt-modal-tab-btn ${activeFormTab === 'sec5' ? 'active' : ''}`}
-                onClick={() => setActiveFormTab('sec5')}
-              >
-                5. Police Bhatta &amp; Seizure (4)
-              </button>
-              <button
-                type="button"
-                className={`pt-modal-tab-btn ${activeFormTab === 'sec6' ? 'active' : ''}`}
-                onClick={() => setActiveFormTab('sec6')}
-              >
-                6. Final Billing &amp; Panchnama (7)
-              </button>
+            {/* Quick Jump Navigation across all 6 steps */}
+            <div className="pt-modal-tabs" style={{ display: 'flex', alignItems: 'center', overflowX: 'auto', padding: '10px 20px', background: '#F8FAFC', borderBottom: '1px solid #E2E8F0', gap: '8px' }}>
+              <span style={{ fontSize: '11px', fontWeight: 700, color: '#64748B', whiteSpace: 'nowrap', marginRight: '4px' }}>
+                Jump to Section:
+              </span>
+              {[
+                { id: 'sec1' as const, num: 1, label: '1. Bank & Borrower', count: 6 },
+                { id: 'sec2' as const, num: 2, label: '2. Filing & Court Order', count: 9 },
+                { id: 'sec3' as const, num: 3, label: '3. Commissioner Fees', count: 4 },
+                { id: 'sec4' as const, num: 4, label: '4. Pursis & Writ', count: 6 },
+                { id: 'sec5' as const, num: 5, label: '5. Police Bhatta & Seizure', count: 4 },
+                { id: 'sec6' as const, num: 6, label: '6. Final Billing & Panchnama', count: 7 },
+              ].map((step) => (
+                <button
+                  key={step.id}
+                  type="button"
+                  className={`pt-modal-tab-btn ${activeFormTab === step.id ? 'active' : ''}`}
+                  onClick={() => {
+                    setActiveFormTab(step.id)
+                    const el = document.getElementById(`pt-${step.id}`)
+                    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }}
+                  style={{ whiteSpace: 'nowrap', fontSize: '12px' }}
+                >
+                  <span>{step.label}</span>
+                  <span style={{ fontSize: '10px', background: activeFormTab === step.id ? '#DC2626' : '#E2E8F0', color: activeFormTab === step.id ? '#FFF' : '#475569', padding: '1px 5px', borderRadius: '10px', marginLeft: '5px' }}>
+                    {step.count}
+                  </span>
+                </button>
+              ))}
             </div>
 
             <form onSubmit={handleSaveFullForm}>
-              <div className="pt-modal-body" style={{ maxHeight: '60vh', overflowY: 'auto' }}>
-                {/* Tab 1: Bank & Borrower Details */}
-                {activeFormTab === 'sec1' && (
-                  <div>
-                    <h4 style={{ margin: '0 0 12px', fontSize: '13px', textTransform: 'uppercase', color: '#64748B', fontWeight: 800 }}>
-                      Section 1: Financial Institution &amp; Borrower Profile
-                    </h4>
-                    <div className="pt-form-grid">
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Bank name *</label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. Home First Housing Finance"
-                          value={fullFormData.bank_name || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, bank_name: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
+              <div className="pt-modal-body" style={{ maxHeight: '72vh', overflowY: 'auto', padding: '20px 24px', background: '#F8FAFC' }}>
+                {/* Step 1: Bank & Borrower Details (6 Fields) */}
+                <div id="pt-sec1" className="pt-form-section-card">
+                  <div className="pt-form-section-header">
+                    <div className="pt-section-title-wrap">
+                      <span className="pt-step-tag">Step 1</span>
+                      <h4 className="pt-section-title">Financial Institution &amp; Borrower Profile</h4>
+                    </div>
+                    <span className="pt-section-badge">6 Fields</span>
+                  </div>
+                  <div className="pt-form-grid">
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Bank name *</label>
+                      <input
+                        type="text"
+                        required
+                        list="pt-form-bank-list"
+                        placeholder="e.g. Home First Housing Finance"
+                        value={fullFormData.bank_name || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, bank_name: e.target.value })}
+                        className="pt-form-input"
+                      />
+                      <datalist id="pt-form-bank-list">
+                        {filterOptions.banks.map((b) => (
+                          <option key={b} value={b} />
+                        ))}
+                      </datalist>
+                    </div>
 
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Branch *</label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. Jalgaon"
-                          value={fullFormData.branch || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, branch: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Branch *</label>
+                      <input
+                        type="text"
+                        required
+                        list="pt-form-branch-list"
+                        placeholder="e.g. Jalgaon"
+                        value={fullFormData.branch || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, branch: e.target.value })}
+                        className="pt-form-input"
+                      />
+                      <datalist id="pt-form-branch-list">
+                        {filterOptions.branches.map((b) => (
+                          <option key={b} value={b} />
+                        ))}
+                      </datalist>
+                    </div>
 
-                      <div className="pt-form-group" style={{ gridColumn: 'span 2' }}>
-                        <label className="pt-form-label">Borrower Name *</label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="e.g. Ismail Pyare Gavali"
-                          value={fullFormData.borrower_name || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, borrower_name: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
+                    <div className="pt-form-group" style={{ gridColumn: 'span 2' }}>
+                      <label className="pt-form-label">Borrower Name *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. Ismail Pyare Gavali"
+                        value={fullFormData.borrower_name || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, borrower_name: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
 
-                      <div className="pt-form-group" style={{ gridColumn: 'span 2' }}>
-                        <label className="pt-form-label">Property Details</label>
-                        <textarea
-                          rows={2}
-                          placeholder="e.g. Gat no. 81/2/1 plot no. 13 kanhale bk. bhusawal district jalgaon"
-                          value={fullFormData.property_details || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, property_details: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
+                    <div className="pt-form-group" style={{ gridColumn: 'span 2' }}>
+                      <label className="pt-form-label">Property Details</label>
+                      <textarea
+                        rows={2}
+                        placeholder="e.g. Gat no. 81/2/1 plot no. 13 kanhale bk. bhusawal district jalgaon"
+                        value={fullFormData.property_details || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, property_details: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
 
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Loan Amount</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. 12,79,520"
-                          value={fullFormData.loan_amount || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, loan_amount: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Loan Amount</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 12,79,520"
+                        value={fullFormData.loan_amount || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, loan_amount: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
 
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Outstanding Amount</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. 13,30,441"
-                          value={fullFormData.outstanding_amount || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, outstanding_amount: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Outstanding Amount</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 13,30,441"
+                        value={fullFormData.outstanding_amount || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, outstanding_amount: e.target.value })}
+                        className="pt-form-input"
+                      />
                     </div>
                   </div>
-                )}
-
-                {/* Tab 2: Court Filing & Orders */}
-                {activeFormTab === 'sec2' && (
-                  <div>
-                    <h4 style={{ margin: '0 0 12px', fontSize: '13px', textTransform: 'uppercase', color: '#64748B', fontWeight: 800 }}>
-                      Section 2: Court Filing &amp; Order Milestones
-                    </h4>
-                    <div className="pt-form-grid">
-                      <div className="pt-form-group">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.petition_filed}
-                            onChange={(e) => setFullFormData({ ...fullFormData, petition_filed: e.target.checked })}
-                            style={{ accentColor: '#DC2626' }}
-                          />
-                          <span style={{ fontWeight: 600 }}>Petition Filed</span>
-                        </label>
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Date of Filing</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.date_of_filing || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, date_of_filing: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Case Number</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. 624/2024"
-                          value={fullFormData.case_number || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, case_number: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.court_order}
-                            onChange={(e) => setFullFormData({ ...fullFormData, court_order: e.target.checked })}
-                            style={{ accentColor: '#DC2626' }}
-                          />
-                          <span style={{ fontWeight: 600 }}>Court Order (Passed)</span>
-                        </label>
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Court Order date</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.court_order_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, court_order_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Partial Bill</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Bill Ref / Amount"
-                          value={fullFormData.partial_bill || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, partial_bill: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Partial Bill Paid Date(if paid)</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.partial_bill_paid_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, partial_bill_paid_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.is_settled_after_order}
-                            onChange={(e) => setFullFormData({ ...fullFormData, is_settled_after_order: e.target.checked })}
-                            style={{ accentColor: '#7C3AED' }}
-                          />
-                          <span style={{ fontWeight: 600 }}>Is Case is Settled? (After Order)</span>
-                        </label>
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Date of settlement after court order</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.date_of_settlement || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, date_of_settlement: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Tab 3: Court Commissioner Fees */}
-                {activeFormTab === 'sec3' && (
-                  <div>
-                    <h4 style={{ margin: '0 0 12px', fontSize: '13px', textTransform: 'uppercase', color: '#64748B', fontWeight: 800 }}>
-                      Section 3: Court Commissioner Fees
-                    </h4>
-                    <div className="pt-form-grid">
-                      <div className="pt-form-group">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.commissioner_fees_paid}
-                            onChange={(e) => setFullFormData({ ...fullFormData, commissioner_fees_paid: e.target.checked })}
-                            style={{ accentColor: '#DC2626' }}
-                          />
-                          <span style={{ fontWeight: 600 }}>Court Commissioner Fees Paid</span>
-                        </label>
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Court Commissioner Fees paid date</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.commissioner_fees_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, commissioner_fees_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Court Commissioner Fees amount (₹)</label>
-                        <input
-                          type="number"
-                          placeholder="e.g. 5000"
-                          value={fullFormData.commissioner_fees_amount || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, commissioner_fees_amount: parseFloat(e.target.value) || 0 })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Court fees Paid By</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Bank / Direct"
-                          value={fullFormData.court_fees_paid_by || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, court_fees_paid_by: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Tab 4: Pursis for writ, Writ Received, Notice to Borrower */}
-                {activeFormTab === 'sec4' && (
-                  <div>
-                    <h4 style={{ margin: '0 0 12px', fontSize: '13px', textTransform: 'uppercase', color: '#64748B', fontWeight: 800 }}>
-                      Section 4: Pursis, Official Writ &amp; Borrower Notice
-                    </h4>
-                    <div className="pt-form-grid">
-                      <div className="pt-form-group">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.pursis_for_writ}
-                            onChange={(e) => setFullFormData({ ...fullFormData, pursis_for_writ: e.target.checked })}
-                            style={{ accentColor: '#DC2626' }}
-                          />
-                          <span style={{ fontWeight: 600 }}>Pursis for writ</span>
-                        </label>
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Date of Pursis for writ</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.pursis_for_writ_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, pursis_for_writ_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.writ_received}
-                            onChange={(e) => setFullFormData({ ...fullFormData, writ_received: e.target.checked })}
-                            style={{ accentColor: '#2563EB' }}
-                          />
-                          <span style={{ fontWeight: 600 }}>Writ Received</span>
-                        </label>
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Writ Received Date</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.writ_received_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, writ_received_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.notice_to_borrower}
-                            onChange={(e) => setFullFormData({ ...fullFormData, notice_to_borrower: e.target.checked })}
-                            style={{ accentColor: '#D97706' }}
-                          />
-                          <span style={{ fontWeight: 600 }}>Notice to Borrower</span>
-                        </label>
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Notice to Borrower Date</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.notice_to_borrower_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, notice_to_borrower_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Tab 5: Police Bhatta & Possession */}
-                {activeFormTab === 'sec5' && (
-                  <div>
-                    <h4 style={{ margin: '0 0 12px', fontSize: '13px', textTransform: 'uppercase', color: '#64748B', fontWeight: 800 }}>
-                      Section 5: Police Bhatta Paid &amp; Physical Possession
-                    </h4>
-                    <div className="pt-form-grid">
-                      <div className="pt-form-group">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.police_bhatta_paid}
-                            onChange={(e) => setFullFormData({ ...fullFormData, police_bhatta_paid: e.target.checked })}
-                            style={{ accentColor: '#DC2626' }}
-                          />
-                          <span style={{ fontWeight: 600 }}>Police Bhatta Paid</span>
-                        </label>
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Amount of Police Bhatta Paid (₹)</label>
-                        <input
-                          type="number"
-                          placeholder="e.g. 5000"
-                          value={fullFormData.police_bhatta_amount || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, police_bhatta_amount: parseFloat(e.target.value) || 0 })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Date of Police Bhatta paid</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.police_bhatta_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, police_bhatta_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Possession Date</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.possession_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, possession_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Tab 6: Final Billing, Panchnama, Case Settled */}
-                {activeFormTab === 'sec6' && (
-                  <div>
-                    <h4 style={{ margin: '0 0 12px', fontSize: '13px', textTransform: 'uppercase', color: '#64748B', fontWeight: 800 }}>
-                      Section 6: Final Billing, Panchnama Inventory &amp; Settlement
-                    </h4>
-                    <div className="pt-form-grid">
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Final Bill Generated</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. Yes / Amount"
-                          value={fullFormData.final_bill || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, final_bill: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Final Bill Number</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. BLS-INV-2025-001"
-                          value={fullFormData.final_bill_number || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, final_bill_number: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Final Bill payment Status</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. PAID / UNPAID / NO"
-                          value={fullFormData.final_bill_status || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, final_bill_status: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Final Bill payment received on Date</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.final_bill_paid_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, final_bill_paid_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group" style={{ gridColumn: 'span 2' }}>
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.panchnama_report}
-                            onChange={(e) => setFullFormData({ ...fullFormData, panchnama_report: e.target.checked })}
-                            style={{ accentColor: '#059669' }}
-                          />
-                          <span style={{ fontWeight: 600 }}>Court Comissioner Report Panchnama Inventory</span>
-                        </label>
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label className="pt-form-label">Date of Court Comissioner Report</label>
-                        <input
-                          type="text"
-                          placeholder="DD-MM-YYYY"
-                          value={fullFormData.panchnama_report_date || ''}
-                          onChange={(e) => setFullFormData({ ...fullFormData, panchnama_report_date: e.target.value })}
-                          className="pt-form-input"
-                        />
-                      </div>
-
-                      <div className="pt-form-group">
-                        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
-                          <input
-                            type="checkbox"
-                            checked={!!fullFormData.is_case_settled}
-                            onChange={(e) => setFullFormData({ ...fullFormData, is_case_settled: e.target.checked })}
-                            style={{ accentColor: '#7C3AED' }}
-                          />
-                          <span style={{ fontWeight: 700, color: '#6D28D9' }}>Is Case Settled?</span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="pt-modal-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', gap: '6px' }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const tabs: ('sec1' | 'sec2' | 'sec3' | 'sec4' | 'sec5' | 'sec6')[] = ['sec1', 'sec2', 'sec3', 'sec4', 'sec5', 'sec6']
-                      const curIdx = tabs.indexOf(activeFormTab)
-                      if (curIdx > 0) setActiveFormTab(tabs[curIdx - 1])
-                    }}
-                    className="pt-btn-secondary"
-                    disabled={activeFormTab === 'sec1'}
-                  >
-                    ← Previous Tab
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const tabs: ('sec1' | 'sec2' | 'sec3' | 'sec4' | 'sec5' | 'sec6')[] = ['sec1', 'sec2', 'sec3', 'sec4', 'sec5', 'sec6']
-                      const curIdx = tabs.indexOf(activeFormTab)
-                      if (curIdx < tabs.length - 1) setActiveFormTab(tabs[curIdx + 1])
-                    }}
-                    className="pt-btn-secondary"
-                    disabled={activeFormTab === 'sec6'}
-                  >
-                    Next Tab →
-                  </button>
                 </div>
 
-                <div style={{ display: 'flex', gap: '8px' }}>
+                {/* Step 2: Court Filing & Orders (9 Fields) */}
+                <div id="pt-sec2" className="pt-form-section-card">
+                  <div className="pt-form-section-header">
+                    <div className="pt-section-title-wrap">
+                      <span className="pt-step-tag">Step 2</span>
+                      <h4 className="pt-section-title">Petition Filing, Case Number &amp; DM/CMM Order</h4>
+                    </div>
+                    <span className="pt-section-badge">9 Fields</span>
+                  </div>
+                  <div className="pt-form-grid">
+                    <div className="pt-form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.petition_filed}
+                          onChange={(e) => setFullFormData({ ...fullFormData, petition_filed: e.target.checked })}
+                          style={{ accentColor: '#DC2626' }}
+                        />
+                        <span style={{ fontWeight: 600 }}>Petition Filed</span>
+                      </label>
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Date of Filing</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.date_of_filing || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, date_of_filing: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Case Number</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. 624/2024"
+                        value={fullFormData.case_number || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, case_number: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.court_order}
+                          onChange={(e) => setFullFormData({ ...fullFormData, court_order: e.target.checked })}
+                          style={{ accentColor: '#DC2626' }}
+                        />
+                        <span style={{ fontWeight: 600 }}>Court Order (Passed)</span>
+                      </label>
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Court Order date</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.court_order_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, court_order_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Partial Bill</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Bill Ref / Amount"
+                        value={fullFormData.partial_bill || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, partial_bill: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Partial Bill Paid Date (if paid)</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.partial_bill_paid_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, partial_bill_paid_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.is_settled_after_order}
+                          onChange={(e) => setFullFormData({ ...fullFormData, is_settled_after_order: e.target.checked })}
+                          style={{ accentColor: '#7C3AED' }}
+                        />
+                        <span style={{ fontWeight: 600 }}>Is Case Settled? (After Order)</span>
+                      </label>
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Date of settlement after court order</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.date_of_settlement || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, date_of_settlement: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 3: Court Commissioner Fees (4 Fields) */}
+                <div id="pt-sec3" className="pt-form-section-card">
+                  <div className="pt-form-section-header">
+                    <div className="pt-section-title-wrap">
+                      <span className="pt-step-tag">Step 3</span>
+                      <h4 className="pt-section-title">Court Commissioner Fees &amp; Payment Modality</h4>
+                    </div>
+                    <span className="pt-section-badge">4 Fields</span>
+                  </div>
+                  <div className="pt-form-grid">
+                    <div className="pt-form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.commissioner_fees_paid}
+                          onChange={(e) => setFullFormData({ ...fullFormData, commissioner_fees_paid: e.target.checked })}
+                          style={{ accentColor: '#DC2626' }}
+                        />
+                        <span style={{ fontWeight: 600 }}>Court Commissioner Fees Paid</span>
+                      </label>
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Court Commissioner Fees paid date</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.commissioner_fees_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, commissioner_fees_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Court Commissioner Fees amount (₹)</label>
+                      <input
+                        type="number"
+                        placeholder="e.g. 5000"
+                        value={fullFormData.commissioner_fees_amount || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, commissioner_fees_amount: parseFloat(e.target.value) || 0 })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Court fees Paid By</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Bank / Direct"
+                        value={fullFormData.court_fees_paid_by || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, court_fees_paid_by: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 4: Pursis, Official Writ & Borrower Notice (6 Fields) */}
+                <div id="pt-sec4" className="pt-form-section-card">
+                  <div className="pt-form-section-header">
+                    <div className="pt-section-title-wrap">
+                      <span className="pt-step-tag">Step 4</span>
+                      <h4 className="pt-section-title">Pursis for Writ, Official Writ &amp; Borrower Notice</h4>
+                    </div>
+                    <span className="pt-section-badge">6 Fields</span>
+                  </div>
+                  <div className="pt-form-grid">
+                    <div className="pt-form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.pursis_for_writ}
+                          onChange={(e) => setFullFormData({ ...fullFormData, pursis_for_writ: e.target.checked })}
+                          style={{ accentColor: '#DC2626' }}
+                        />
+                        <span style={{ fontWeight: 600 }}>Pursis for writ</span>
+                      </label>
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Date of Pursis for writ</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.pursis_for_writ_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, pursis_for_writ_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.writ_received}
+                          onChange={(e) => setFullFormData({ ...fullFormData, writ_received: e.target.checked })}
+                          style={{ accentColor: '#2563EB' }}
+                        />
+                        <span style={{ fontWeight: 600 }}>Writ Received</span>
+                      </label>
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Writ Received Date</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.writ_received_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, writ_received_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.notice_to_borrower}
+                          onChange={(e) => setFullFormData({ ...fullFormData, notice_to_borrower: e.target.checked })}
+                          style={{ accentColor: '#D97706' }}
+                        />
+                        <span style={{ fontWeight: 600 }}>Notice to Borrower</span>
+                      </label>
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Notice to Borrower Date</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.notice_to_borrower_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, notice_to_borrower_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 5: Police Bhatta Paid & Physical Possession (4 Fields) */}
+                <div id="pt-sec5" className="pt-form-section-card">
+                  <div className="pt-form-section-header">
+                    <div className="pt-section-title-wrap">
+                      <span className="pt-step-tag">Step 5</span>
+                      <h4 className="pt-section-title">Police Bhatta Paid &amp; Physical Possession</h4>
+                    </div>
+                    <span className="pt-section-badge">4 Fields</span>
+                  </div>
+                  <div className="pt-form-grid">
+                    <div className="pt-form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.police_bhatta_paid}
+                          onChange={(e) => setFullFormData({ ...fullFormData, police_bhatta_paid: e.target.checked })}
+                          style={{ accentColor: '#DC2626' }}
+                        />
+                        <span style={{ fontWeight: 600 }}>Police Bhatta Paid</span>
+                      </label>
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Amount of Police Bhatta Paid (₹)</label>
+                      <input
+                        type="number"
+                        placeholder="e.g. 5000"
+                        value={fullFormData.police_bhatta_amount || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, police_bhatta_amount: parseFloat(e.target.value) || 0 })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Date of Police Bhatta paid</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.police_bhatta_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, police_bhatta_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Possession Date</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.possession_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, possession_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Step 6: Final Billing, Panchnama Inventory & Settlement (7 Fields) */}
+                <div id="pt-sec6" className="pt-form-section-card">
+                  <div className="pt-form-section-header">
+                    <div className="pt-section-title-wrap">
+                      <span className="pt-step-tag">Step 6</span>
+                      <h4 className="pt-section-title">Final Billing, Panchnama Inventory &amp; Closure</h4>
+                    </div>
+                    <span className="pt-section-badge">7 Fields</span>
+                  </div>
+                  <div className="pt-form-grid">
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Final Bill Generated</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Yes / Amount"
+                        value={fullFormData.final_bill || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, final_bill: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Final Bill Number</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. BLS-INV-2025-001"
+                        value={fullFormData.final_bill_number || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, final_bill_number: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Final Bill payment Status</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. PAID / UNPAID / NO"
+                        value={fullFormData.final_bill_status || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, final_bill_status: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Final Bill payment received on Date</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.final_bill_paid_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, final_bill_paid_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group" style={{ gridColumn: 'span 2' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.panchnama_report}
+                          onChange={(e) => setFullFormData({ ...fullFormData, panchnama_report: e.target.checked })}
+                          style={{ accentColor: '#059669' }}
+                        />
+                        <span style={{ fontWeight: 600 }}>Court Commissioner Report Panchnama Inventory</span>
+                      </label>
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label className="pt-form-label">Date of Court Commissioner Report</label>
+                      <input
+                        type="text"
+                        placeholder="DD-MM-YYYY"
+                        value={fullFormData.panchnama_report_date || ''}
+                        onChange={(e) => setFullFormData({ ...fullFormData, panchnama_report_date: e.target.value })}
+                        className="pt-form-input"
+                      />
+                    </div>
+
+                    <div className="pt-form-group">
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginTop: '6px' }}>
+                        <input
+                          type="checkbox"
+                          checked={!!fullFormData.is_case_settled}
+                          onChange={(e) => setFullFormData({ ...fullFormData, is_case_settled: e.target.checked })}
+                          style={{ accentColor: '#7C3AED' }}
+                        />
+                        <span style={{ fontWeight: 700, color: '#6D28D9' }}>Is Case Settled?</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-modal-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 24px', background: '#FFFFFF', borderTop: '1px solid #E2E8F0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#16A34A' }} />
+                  <span style={{ fontSize: '12px', color: '#475569', fontWeight: 600 }}>
+                    <strong>Full Form:</strong> All 6 Steps &amp; 36 Lifecycle Fields
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                   <button
                     type="button"
                     onClick={() => setIsFullModalOpen(false)}
@@ -1532,8 +1529,17 @@ export default function PossessionTrackerClient({
                   >
                     Cancel
                   </button>
-                  <button type="submit" className="pt-btn-primary" disabled={submitting}>
-                    {submitting ? 'Saving...' : fullFormData.id ? 'Save Changes' : 'Register Case in Store'}
+                  <button
+                    type="submit"
+                    className="pt-btn-primary"
+                    disabled={submitting}
+                    style={{ padding: '8px 22px', fontWeight: 800, letterSpacing: '0.3px' }}
+                  >
+                    {submitting
+                      ? 'Saving to Case Store...'
+                      : fullFormData.id
+                      ? 'Save Changes (All 36 Fields)'
+                      : 'Register Complete Case in Store'}
                   </button>
                 </div>
               </div>
