@@ -194,9 +194,9 @@ export function getInwardEntries({
   const q = query.trim().toLowerCase()
   const slaFilter = (sla || 'all').toUpperCase()
 
-  // Compute live color summary
+  // Compute live color summary scoped to team/bank
   const colorCounts = {
-    ALL: store.inward.length,
+    ALL: 0,
     GREEN: 0,
     YELLOW: 0,
     ORANGE: 0,
@@ -204,16 +204,22 @@ export function getInwardEntries({
     CLOSED: 0,
   }
 
-  // Update dynamic aging on current records
+  // Update dynamic aging on current records & compute scoped counts
   store.inward.forEach((r) => {
     const aging = calculateCaseAging(r.in_timestamp, r.is_closed)
     r.aging_days = aging.days
     r.aging_color = aging.color
     r.sla_status = aging.label
-    colorCounts[aging.color]++
+
+    const matchesTeam = !team || r.team_name.toLowerCase() === team.toLowerCase()
+    const matchesBank = !bank || r.bank_name.toLowerCase() === bank.toLowerCase()
+    if (matchesTeam && matchesBank) {
+      colorCounts.ALL++
+      colorCounts[aging.color]++
+    }
   })
 
-  let filtered = store.inward.filter((r) => {
+  const filtered = store.inward.filter((r) => {
     // 1. Team filter
     if (team && r.team_name.toLowerCase() !== team.toLowerCase()) {
       return false
@@ -281,7 +287,7 @@ export function getOutwardEntries({
   const q = query.trim().toLowerCase()
   const st = status.trim().toLowerCase()
 
-  let filtered = store.outward.filter((r) => {
+  const filtered = store.outward.filter((r) => {
     // 1. Team filter
     if (team) {
       const matchTeam = r.team_name && r.team_name.toLowerCase() === team.toLowerCase()
@@ -381,7 +387,7 @@ export function getCombinedEntries({
     }
   })
 
-  let filtered = combined.filter((r) => {
+  const filtered = combined.filter((r) => {
     if (team && r.team_name.toLowerCase() !== team.toLowerCase()) return false
     if (status && status !== 'all') {
       if (status === 'pending' && r.status !== 'Pending') return false

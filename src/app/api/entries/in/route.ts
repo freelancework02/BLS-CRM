@@ -1,16 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { addInwardEntry, getInwardEntries } from '@/lib/caseStore'
-import { getCurrentEmployee } from '@/lib/auth'
+import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   try {
+    const employee = await getCurrentEmployee()
+    const teamScope = getUserTeamScope(employee)
+
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1', 10)
     const pageSize = parseInt(searchParams.get('pageSize') || '6', 10)
-    const team = searchParams.get('team') || ''
+    const team = teamScope || searchParams.get('team') || ''
     const bank = searchParams.get('bank') || ''
     const query = searchParams.get('q') || ''
     const sla = searchParams.get('sla') || 'all'
@@ -42,7 +45,7 @@ export async function GET(request: NextRequest) {
       aging_color: c.aging_color,
       sla_status: c.sla_status,
       alloted_to: c.alloted_to,
-      bill_amount: c.bill_amount,
+      ...(employee ? { bill_amount: c.bill_amount } : {}),
     }))
 
     return NextResponse.json({
@@ -132,8 +135,8 @@ export async function POST(request: NextRequest) {
     const newRecord = {
       unique_code,
       in_timestamp: now.toISOString(),
-      entry_maker_email: 'staff@bls.com',
-      entry_maker_name: entry_maker_name || 'Aarti Chauhan',
+      entry_maker_email: employee.email || 'staff@bls.com',
+      entry_maker_name: entry_maker_name || employee.full_name || 'Aarti Chauhan',
       team_name,
       bank_name,
       branch: branch || null,

@@ -78,23 +78,26 @@ export default function NewOutEntryPage() {
   const [remark, setRemark] = useState('')
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('bls_session')
-      if (stored) {
-        const u = JSON.parse(stored)
-        if (u.full_name && OUT_ENTRY_MAKERS_LIST.includes(u.full_name)) {
-          setEntryMaker(u.full_name)
+    const timer = setTimeout(() => {
+      try {
+        const stored = localStorage.getItem('bls_session')
+        if (stored) {
+          const u = JSON.parse(stored)
+          if (u.full_name && OUT_ENTRY_MAKERS_LIST.includes(u.full_name)) {
+            setEntryMaker(u.full_name)
+          }
+          if (u.primary_role === 'ADVOCATE' && u.full_name && REPORT_MAKERS_LIST.includes(u.full_name)) {
+            setReportMadeBy(u.full_name)
+          }
+          if (u.team_name && OUT_TEAMS_LIST.includes(u.team_name)) {
+            setTeam(u.team_name)
+          }
         }
-        if (u.primary_role === 'ADVOCATE' && u.full_name && REPORT_MAKERS_LIST.includes(u.full_name)) {
-          setReportMadeBy(u.full_name)
-        }
-        if (u.team_name && OUT_TEAMS_LIST.includes(u.team_name)) {
-          setTeam(u.team_name)
-        }
+      } catch {
+        // fallback
       }
-    } catch {
-      // fallback
-    }
+    }, 0)
+    return () => clearTimeout(timer)
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {

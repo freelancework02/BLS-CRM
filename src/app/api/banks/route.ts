@@ -8,6 +8,14 @@ import { getCurrentEmployee, isSuperAdmin } from '@/lib/auth'
 
 export async function GET(request: NextRequest) {
   try {
+    const employee = await getCurrentEmployee()
+    if (!employee) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: Session required' },
+        { status: 401 }
+      )
+    }
+
     const { searchParams } = new URL(request.url)
     const search = searchParams.get('q') || ''
     const status = searchParams.get('status') || 'all'

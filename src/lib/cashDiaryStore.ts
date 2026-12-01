@@ -374,7 +374,7 @@ export function getCashDiaryEntries(params: CashDiaryQueryParams = {}) {
   const now = new Date()
   const monthStartStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
 
-  let filtered = entries.filter((item) => {
+  const filtered = entries.filter((item) => {
     // 1. Text search across Person Name, Voucher No, Remarks, Case Code, Given By
     if (q) {
       const match =

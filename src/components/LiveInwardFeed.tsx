@@ -113,12 +113,17 @@ export default function LiveInwardFeed({
 
   // Polling timer
   useEffect(() => {
-    fetchLatestCases(false)
+    const initialTimer = setTimeout(() => {
+      void fetchLatestCases(false)
+    }, 0)
     const timer = setInterval(() => {
-      fetchLatestCases(false)
+      void fetchLatestCases(false)
     }, pollIntervalMs)
 
-    return () => clearInterval(timer)
+    return () => {
+      clearTimeout(initialTimer)
+      clearInterval(timer)
+    }
   }, [fetchLatestCases, pollIntervalMs])
 
   // Real-time custom event listeners (intra-tab and cross-tab storage sync)

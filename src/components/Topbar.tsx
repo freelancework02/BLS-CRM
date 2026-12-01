@@ -109,7 +109,7 @@ export default function Topbar({
         onCompanyChange?.(targetCompany)
         setCompanyDropdownOpen(false)
         if (data.redirect_to) {
-          window.location.href = data.redirect_to
+          window.location.assign(data.redirect_to)
         }
       }
     } catch (err) {

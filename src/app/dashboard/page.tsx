@@ -67,7 +67,10 @@ export default async function DashboardPage() {
   const totalPending = liveStats.totalPending
   const partnerBanksCount = String(liveStats.partnerBanksCount)
 
-  // 2. Workload Share Distribution
+  // 2. Workload Share Distribution (Dynamic from caseStore)
+  const tc = liveStats.teamCounts || {}
+  const totalForShare = Math.max(1, totalInward)
+  const pct = (n: number) => Math.round((n / totalForShare) * 1000) / 10
   const teamData: ChartSlice[] = isTeamScoped
     ? [
         { label: 'LSR Reports', count: Math.round(totalInward * 0.75), percent: 75.3, color: '#2563EB' },
@@ -76,10 +79,10 @@ export default async function DashboardPage() {
         { label: 'Other Scrutiny', count: Math.max(1, Math.round(totalInward * 0.01)), percent: 0.1, color: '#059669' },
       ]
     : [
-        { label: 'Defenders', count: 2059, percent: 36.3, color: '#2563EB' },
-        { label: 'Spartans', count: 1875, percent: 33.0, color: '#7C3AED' },
-        { label: 'Management', count: 997, percent: 17.5, color: '#059669' },
-        { label: 'Attorney in Action', count: 749, percent: 13.2, color: '#D97706' },
+        { label: 'Defenders', count: tc['Defenders'] || 0, percent: pct(tc['Defenders'] || 0), color: '#2563EB' },
+        { label: 'Spartans', count: tc['Spartans'] || 0, percent: pct(tc['Spartans'] || 0), color: '#7C3AED' },
+        { label: 'Management', count: tc['Management'] || 0, percent: pct(tc['Management'] || 0), color: '#059669' },
+        { label: 'Attorney in Action', count: tc['Attorney in Action'] || 0, percent: pct(tc['Attorney in Action'] || 0), color: '#D97706' },
       ]
 
   // 3. Case Lifecycle Status Distribution

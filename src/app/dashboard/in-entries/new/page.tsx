@@ -76,25 +76,28 @@ export default function NewInEntryPage() {
   const [chequeNumber, setChequeNumber] = useState('')
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('bls_session')
-      if (stored) {
-        const u = JSON.parse(stored)
-        if (u.full_name && IN_ENTRY_MAKERS_LIST.includes(u.full_name)) {
-          setEntryMaker(u.full_name)
+    const timer = setTimeout(() => {
+      try {
+        const stored = localStorage.getItem('bls_session')
+        if (stored) {
+          const u = JSON.parse(stored)
+          if (u.full_name && IN_ENTRY_MAKERS_LIST.includes(u.full_name)) {
+            setEntryMaker(u.full_name)
+          }
+          if (u.primary_role === 'ADVOCATE' && u.full_name && ADVOCATES_LIST.includes(u.full_name)) {
+            setAllotedTo(u.full_name)
+          }
+          if (u.team_name && TEAMS_LIST.includes(u.team_name)) {
+            setTeam(u.team_name)
+          } else if (u.primary_role === 'PROJECT_MANAGER' || u.primary_role === 'ADVOCATE') {
+            setTeam('Defenders')
+          }
         }
-        if (u.primary_role === 'ADVOCATE' && u.full_name && ADVOCATES_LIST.includes(u.full_name)) {
-          setAllotedTo(u.full_name)
-        }
-        if (u.team_name && TEAMS_LIST.includes(u.team_name)) {
-          setTeam(u.team_name)
-        } else if (u.primary_role === 'PROJECT_MANAGER' || u.primary_role === 'ADVOCATE') {
-          setTeam('Defenders')
-        }
+      } catch {
+        // fallback to defaults
       }
-    } catch {
-      // fallback to defaults
-    }
+    }, 0)
+    return () => clearTimeout(timer)
   }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {

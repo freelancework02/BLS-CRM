@@ -23,6 +23,7 @@ import {
   Users,
   LogOut,
   User,
+  CheckSquare,
 } from 'lucide-react'
 import { CompanyEntity } from '@/lib/masterTypes'
 import './Sidebar.css'
@@ -45,6 +46,7 @@ const navSections: NavSection[] = [
     title: 'Overview',
     items: [
       { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+      { label: 'Tasks', icon: CheckSquare, href: '/dashboard/tasks' },
       { label: 'My Profile', icon: User, href: '/dashboard/profile' },
     ],
   },
@@ -167,17 +169,20 @@ export default function Sidebar({
 
     return false
   }
-  const [sessionUser, setSessionUser] = useState<{ full_name?: string; primary_role?: string; workspace?: string } | null>(null)
+  const [sessionUser, setSessionUser] = useState<{ full_name?: string; primary_role?: string; workspace?: string; allowed_menus?: string[] } | null>(null)
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('bls_session')
-      if (stored) {
-        setSessionUser(JSON.parse(stored))
+    const timer = setTimeout(() => {
+      try {
+        const stored = localStorage.getItem('bls_session')
+        if (stored) {
+          setSessionUser(JSON.parse(stored))
+        }
+      } catch {
+        // fallback
       }
-    } catch {
-      // fallback
-    }
+    }, 0)
+    return () => clearTimeout(timer)
   }, [pathname])
 
 const ROLE_LABELS: Record<string, string> = {
@@ -218,6 +223,7 @@ const ROLE_LABELS: Record<string, string> = {
           title: 'Overview',
           items: [
             { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+            { label: 'Tasks', icon: CheckSquare, href: '/dashboard/tasks' },
             { label: 'My Profile', icon: User, href: '/dashboard/profile' },
           ],
         },
@@ -269,6 +275,7 @@ const ROLE_LABELS: Record<string, string> = {
           title: 'Overview',
           items: [
             { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+            { label: 'Tasks', icon: CheckSquare, href: '/dashboard/tasks' },
             { label: 'My Profile', icon: User, href: '/dashboard/profile' },
           ],
         },
@@ -303,6 +310,7 @@ const ROLE_LABELS: Record<string, string> = {
           title: 'Overview',
           items: [
             { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+            { label: 'Tasks', icon: CheckSquare, href: '/dashboard/tasks' },
             { label: 'My Profile', icon: User, href: '/dashboard/profile' },
           ],
         },
@@ -337,6 +345,7 @@ const ROLE_LABELS: Record<string, string> = {
         title: 'Overview',
         items: [
           { label: 'Dashboard', icon: LayoutDashboard, href: '/dashboard' },
+          { label: 'Tasks', icon: CheckSquare, href: '/dashboard/tasks' },
           { label: 'My Profile', icon: User, href: '/dashboard/profile' },
         ],
       },
@@ -384,7 +393,7 @@ const ROLE_LABELS: Record<string, string> = {
   }
 
   const rawNavSections = getNavSections()
-  const userAllowedMenus = allowedMenus || (sessionUser as any)?.allowed_menus
+  const userAllowedMenus = allowedMenus || sessionUser?.allowed_menus
 
   // If user has specific menu assignments, filter items dynamically (unless in BLS_ENFORCEMENT dedicated mode)
   const navSections = (activeCompany !== 'BLS_ENFORCEMENT' && userAllowedMenus && Array.isArray(userAllowedMenus) && userAllowedMenus.length > 0 && !userAllowedMenus.includes('*'))

@@ -33,14 +33,11 @@ export default function DashboardLayoutClient({
   children,
 }: DashboardLayoutClientProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [currentCompany, setCurrentCompany] = useState<CompanyEntity>(activeCompany)
-
-  React.useEffect(() => {
-    setCurrentCompany(activeCompany)
-  }, [activeCompany])
+  const [companyOverride, setCompanyOverride] = useState<CompanyEntity | null>(null)
+  const currentCompany = companyOverride ?? activeCompany
 
   const handleCompanyChange = (newCompany: CompanyEntity) => {
-    setCurrentCompany(newCompany)
+    setCompanyOverride(newCompany)
   }
 
   return (

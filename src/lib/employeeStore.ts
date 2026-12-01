@@ -5,14 +5,13 @@ export * from './masterTypes'
 import {
   EmployeeRecord,
   EmployeeStats,
-  EmployeeRole,
-  CompanyEntity,
   DEFAULT_ROLE_MENUS
 } from './masterTypes'
 
 const EMPLOYEES_FILE = path.join(process.cwd(), 'data', 'employees_master.json')
 
 let cachedEmployees: EmployeeRecord[] | null = null
+let lastEmployeesMtime = 0
 
 // Initial seed account: Master Administrator
 const INITIAL_EMPLOYEES: EmployeeRecord[] = [
@@ -45,20 +44,25 @@ const INITIAL_EMPLOYEES: EmployeeRecord[] = [
 ]
 
 export function loadEmployees(): EmployeeRecord[] {
-  if (cachedEmployees) return cachedEmployees
-
   try {
     if (fs.existsSync(EMPLOYEES_FILE)) {
+      const stats = fs.statSync(EMPLOYEES_FILE)
+      if (cachedEmployees && stats.mtimeMs === lastEmployeesMtime) {
+        return cachedEmployees
+      }
       const raw = fs.readFileSync(EMPLOYEES_FILE, 'utf-8')
       const parsed = JSON.parse(raw)
       if (Array.isArray(parsed) && parsed.length > 0) {
         cachedEmployees = parsed
+        lastEmployeesMtime = stats.mtimeMs
         return cachedEmployees
       }
     }
   } catch (err) {
     console.error('Error reading employees master file:', err)
   }
+
+  if (cachedEmployees) return cachedEmployees
 
   // Seed default
   cachedEmployees = [...INITIAL_EMPLOYEES]
@@ -72,6 +76,7 @@ export function saveEmployees(list: EmployeeRecord[]) {
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true })
     fs.writeFileSync(EMPLOYEES_FILE, JSON.stringify(list, null, 2), 'utf-8')
     cachedEmployees = list
+    lastEmployeesMtime = fs.statSync(EMPLOYEES_FILE).mtimeMs
   } catch (err) {
     console.error('Error writing employees master file:', err)
   }

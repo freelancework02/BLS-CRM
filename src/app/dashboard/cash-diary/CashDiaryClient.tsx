@@ -109,11 +109,11 @@ function numberToIndianWords(num: number): string {
 
   let words = ''
   const absNum = Math.round(Math.abs(num))
-  let crore = Math.floor(absNum / 10000000)
+  const crore = Math.floor(absNum / 10000000)
   let remainder = absNum % 10000000
-  let lakh = Math.floor(remainder / 100000)
+  const lakh = Math.floor(remainder / 100000)
   remainder = remainder % 100000
-  let thousand = Math.floor(remainder / 1000)
+  const thousand = Math.floor(remainder / 1000)
   remainder = remainder % 1000
 
   if (crore > 0) words += convertBelowThousand(crore) + ' Crore '
@@ -236,11 +236,11 @@ export default function CashDiaryClient({
     }
   }
 
-  function handleFilterChange(key: string, val: any) {
+  function handleFilterChange(key: string, val: string) {
     if (key === 'team') setSelectedTeam(val)
     if (key === 'category') setSelectedCategory(val)
     if (key === 'mode') setSelectedMode(val)
-    if (key === 'date') setDateFilter(val)
+    if (key === 'date') setDateFilter(val as 'all' | 'today' | 'yesterday' | 'this_week' | 'this_month' | 'custom')
     setPage(1)
 
     refreshData({
@@ -1231,7 +1231,7 @@ export default function CashDiaryClient({
               <div className="cash-voucher-sig-box">
                 <div className="cash-voucher-sig-col">
                   <div className="cash-voucher-sig-line">
-                    <span className="cash-voucher-sig-title">Receiver's Signature</span>
+                    <span className="cash-voucher-sig-title">Receiver&apos;s Signature</span>
                     <span className="cash-voucher-sig-sub">{viewingVoucher.given_to_name}</span>
                   </div>
                 </div>

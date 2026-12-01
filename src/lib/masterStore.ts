@@ -72,7 +72,7 @@ function getLiveCaseMetrics(): { teamCounts: Record<string, number>; bankCounts:
       const content = fs.readFileSync(CASE_STORE_FILE, 'utf-8')
       const store = JSON.parse(content)
       if (Array.isArray(store.inward)) {
-        store.inward.forEach((item: any) => {
+        store.inward.forEach((item: { team_name?: string; bank_name?: string; bill_amount?: number }) => {
           if (item.team_name) {
             teamCounts[item.team_name] = (teamCounts[item.team_name] || 0) + 1
           }

@@ -7,19 +7,28 @@ import {
   CashDiaryQueryParams,
   CashPaymentMode,
 } from '@/lib/cashDiaryStore'
-import { getCurrentEmployee } from '@/lib/auth'
+import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
 import { createClient } from '@/lib/supabase/server'
 
 export async function GET(request: NextRequest) {
   try {
+    const employee = await getCurrentEmployee()
+    if (!employee) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: Valid session required' },
+        { status: 401 }
+      )
+    }
+    const teamScope = getUserTeamScope(employee)
+
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1', 10)
     const pageSize = parseInt(searchParams.get('pageSize') || '20', 10)
     const query = searchParams.get('q') || ''
-    const team = searchParams.get('team') || ''
+    const team = teamScope || searchParams.get('team') || ''
     const category = searchParams.get('category') || ''
     const paymentMode = searchParams.get('paymentMode') || ''
-    const dateFilter = (searchParams.get('dateFilter') as any) || 'all'
+    const dateFilter = (searchParams.get('dateFilter') as CashDiaryQueryParams['dateFilter']) || 'all'
     const startDate = searchParams.get('startDate') || ''
     const endDate = searchParams.get('endDate') || ''
     const nextVoucherForDate = searchParams.get('nextVoucherForDate')
@@ -58,6 +67,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const employee = await getCurrentEmployee()
+    if (!employee) {
+      return NextResponse.json(
+        { success: false, error: 'Unauthorized: Valid session required' },
+        { status: 401 }
+      )
+    }
     const body = await request.json()
 
     const {

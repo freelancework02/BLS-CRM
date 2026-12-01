@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   CheckCircle2,
 } from 'lucide-react'
-import { getInwardEntries, getCaseDashboardStats } from '@/lib/caseStore'
+import { getInwardEntries, getCaseDashboardStats, getTeamLeaderboard, getTeamTopBanks } from '@/lib/caseStore'
 import AdminPerformanceDashboard from '@/components/AdminPerformanceDashboard'
 import SharedDashboardHeader from '@/components/SharedDashboardHeader'
 import LiveInwardFeed from '@/components/LiveInwardFeed'
@@ -42,38 +42,30 @@ export default async function SharedDashboardPage() {
   const totalPending = liveStats.totalPending
   const partnerBanksCount = String(liveStats.partnerBanksCount)
 
-  // Workload Share Distribution
+  // Workload Share Distribution (Dynamic)
+  const tc = liveStats.teamCounts || {}
+  const totalForShare = Math.max(1, totalInward)
+  const pct = (n: number) => Math.round((n / totalForShare) * 1000) / 10
   const teamData: ChartSlice[] = [
-    { label: 'Defenders', count: 2059, percent: 36.3, color: '#2563EB' },
-    { label: 'Spartans', count: 1875, percent: 33.0, color: '#7C3AED' },
-    { label: 'Management', count: 997, percent: 17.5, color: '#059669' },
-    { label: 'Attorney in Action', count: 749, percent: 13.2, color: '#D97706' },
+    { label: 'Defenders', count: tc['Defenders'] || 0, percent: pct(tc['Defenders'] || 0), color: '#2563EB' },
+    { label: 'Spartans', count: tc['Spartans'] || 0, percent: pct(tc['Spartans'] || 0), color: '#7C3AED' },
+    { label: 'Management', count: tc['Management'] || 0, percent: pct(tc['Management'] || 0), color: '#059669' },
+    { label: 'Attorney in Action', count: tc['Attorney in Action'] || 0, percent: pct(tc['Attorney in Action'] || 0), color: '#D97706' },
   ]
 
-  // Case Lifecycle Status Distribution
+  // Case Lifecycle Status Distribution (Dynamic)
+  const completedPct = Math.round((totalOutward / totalForShare) * 1000) / 10
+  const pendingPct = Math.max(0, Math.round((100 - completedPct) * 10) / 10)
   const statusData: ChartSlice[] = [
-    { label: 'Completed (Out)', count: 5122, percent: 90.2, color: '#059669' },
-    { label: 'Active Pending', count: 558, percent: 9.8, color: '#D97706' },
+    { label: 'Completed (Out)', count: totalOutward, percent: completedPct, color: '#059669' },
+    { label: 'Active Pending', count: totalPending, percent: pendingPct, color: '#D97706' },
   ]
 
-  // Top Partner Banks
-  const topBanks = [
-    { name: 'Chola HL', count: 480, percent: 85, color: 'linear-gradient(90deg, #2563EB, #60A5FA)' },
-    { name: 'Central Bank of India', count: 418, percent: 74, color: 'linear-gradient(90deg, #D97706, #FBBF24)' },
-    { name: 'Piramal Capital', count: 344, percent: 61, color: 'linear-gradient(90deg, #EA580C, #FB923C)' },
-    { name: 'Ujjivan Small Finance', count: 321, percent: 57, color: 'linear-gradient(90deg, #059669, #34D399)' },
-    { name: 'Credit Saison', count: 306, percent: 54, color: 'linear-gradient(90deg, #0284C7, #38BDF8)' },
-  ]
+  // Top Partner Banks (Dynamic)
+  const topBanks = getTeamTopBanks(null, 5)
 
-  // Top Performing Advocates Leaderboard
-  const leaderboard = [
-    { rank: 1, name: 'Priyanka Nikam', team: 'Defenders', cases: 457, avgTat: '14.2h' },
-    { rank: 2, name: 'Nisha Tap', team: 'Spartans', cases: 434, avgTat: '16.5h' },
-    { rank: 3, name: 'Mansi Medhe', team: 'Defenders', cases: 380, avgTat: '15.5h' },
-    { rank: 4, name: 'Priyanka Baviskar', team: 'Spartans', cases: 354, avgTat: '16.8h' },
-    { rank: 5, name: 'Ashwini Katole', team: 'Defenders', cases: 323, avgTat: '15.1h' },
-    { rank: 6, name: 'Chetna Joshi', team: 'Management', cases: 318, avgTat: '17.0h' },
-  ]
+  // Top Performing Advocates Leaderboard (Dynamic)
+  const leaderboard = getTeamLeaderboard(null, 6)
 
   // Recent Inward Cases Stream
   let recentLiveCases: Array<{

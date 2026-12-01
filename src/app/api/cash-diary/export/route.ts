@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCashDiaryEntries, CashDiaryQueryParams } from '@/lib/cashDiaryStore'
+import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
 
-function escapeCsv(val: any): string {
+function escapeCsv(val: unknown): string {
   if (val === null || val === undefined) return '""'
   const str = String(val).replace(/"/g, '""')
   return `"${str}"`
@@ -9,12 +10,18 @@ function escapeCsv(val: any): string {
 
 export async function GET(request: NextRequest) {
   try {
+    const employee = await getCurrentEmployee()
+    if (!employee) {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Valid session required' }, { status: 401 })
+    }
+    const teamScope = getUserTeamScope(employee)
+
     const { searchParams } = new URL(request.url)
     const query = searchParams.get('q') || ''
-    const team = searchParams.get('team') || ''
+    const team = teamScope || searchParams.get('team') || ''
     const category = searchParams.get('category') || ''
     const paymentMode = searchParams.get('paymentMode') || ''
-    const dateFilter = (searchParams.get('dateFilter') as any) || 'all'
+    const dateFilter = (searchParams.get('dateFilter') as CashDiaryQueryParams['dateFilter']) || 'all'
     const startDate = searchParams.get('startDate') || ''
     const endDate = searchParams.get('endDate') || ''
 

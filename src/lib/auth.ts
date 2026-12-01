@@ -24,33 +24,30 @@ function signFallbackToken(payload: { emp_id: string; username: string; ts: numb
  */
 function verifyFallbackToken(token: string): { emp_id?: string; username?: string; ts?: number } | null {
   if (!token.startsWith('bls_fb_')) return null
-  const raw = token.replace('bls_fb_', '')
+  const raw = token.slice('bls_fb_'.length)
   const parts = raw.split('.')
-  if (parts.length === 2) {
-    const [b64, sig] = parts
-    const expectedSig = crypto.createHmac('sha256', FALLBACK_HMAC_SECRET).update(b64).digest('hex')
-    try {
-      if (crypto.timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(expectedSig, 'hex'))) {
-        const jsonStr = Buffer.from(b64, 'base64url').toString('utf-8')
-        return JSON.parse(jsonStr)
-      }
-    } catch {
-      return null
-    }
+  if (parts.length !== 2) {
     return null
   }
 
-  // Grace period backwards compatibility for active sessions
+  const [b64, sig] = parts
+  const expectedSig = crypto.createHmac('sha256', FALLBACK_HMAC_SECRET).update(b64).digest('hex')
   try {
-    const jsonStr = Buffer.from(raw, 'base64').toString('utf-8')
-    const parsed = JSON.parse(jsonStr)
-    if (parsed && (parsed.emp_id || parsed.username)) {
-      return parsed
+    const sigBuf = Buffer.from(sig, 'hex')
+    const expectedBuf = Buffer.from(expectedSig, 'hex')
+    if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+      return null
     }
+    const jsonStr = Buffer.from(b64, 'base64url').toString('utf-8')
+    const parsed = JSON.parse(jsonStr)
+    const maxAgeMs = 60 * 60 * 24 * 7 * 1000
+    if (typeof parsed?.ts === 'number' && Date.now() - parsed.ts > maxAgeMs) {
+      return null
+    }
+    return parsed
   } catch {
-    // ignore
+    return null
   }
-  return null
 }
 
 export interface EmployeeSession {
@@ -296,7 +293,7 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
   const activeCompanyCookie = cookieStore.get(ACTIVE_COMPANY_COOKIE_NAME)?.value as CompanyEntity | undefined
 
   function resolveCompany(userCompanies?: CompanyEntity[], role?: string) {
-    let companies: CompanyEntity[] = (userCompanies && userCompanies.length > 0)
+    const companies: CompanyEntity[] = (userCompanies && userCompanies.length > 0)
       ? [...userCompanies]
       : ['BLS_LLP', 'BLS_ENFORCEMENT']
 
@@ -327,6 +324,9 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
         const employees = loadEmployees()
         const found = employees.find((u) => u.id === parsed.emp_id || u.username === parsed.username)
         if (found) {
+          if (found.status === 'INACTIVE') {
+            return null
+          }
           const comp = resolveCompany(found.allowed_companies, found.primary_role)
           return {
             valid: true,
@@ -400,15 +400,8 @@ export async function getCurrentEmployee(): Promise<EmployeeSession | null> {
     // fallback
   }
 
-  // Default fallback to Admin for local uninterrupted development
-  const defaultAdmin = FALLBACK_USERS[0]
-  const comp = resolveCompany(defaultAdmin.allowed_companies, defaultAdmin.primary_role)
-  return {
-    valid: true,
-    ...defaultAdmin,
-    allowed_companies: comp.allowed_companies,
-    active_company: comp.active_company,
-  }
+  // Reject any invalid, expired, or forged session token
+  return null
 }
 
 /**

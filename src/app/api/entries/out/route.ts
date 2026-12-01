@@ -57,8 +57,8 @@ export async function POST(request: NextRequest) {
       final_payment_amount: Number(final_payment_amount) || 0,
       remark: remark || null,
       no_of_years_of_search: no_of_years_of_search || '13 Years',
-      out_entry_maker_email: 'staff@bls.com',
-      out_entry_maker_name: out_entry_maker_name || 'Staff',
+      out_entry_maker_email: employee.email || 'staff@bls.com',
+      out_entry_maker_name: out_entry_maker_name || employee.full_name || 'Staff',
     }
 
     // Save to local caseStore (which automatically marks the matching inward case as closed)

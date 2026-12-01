@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
-import { getCashDiaryEntries, getCashDiaryStats } from '@/lib/cashDiaryStore'
+import { getCashDiaryEntries, getCashDiaryStats, CashDiaryQueryParams } from '@/lib/cashDiaryStore'
 import CashDiaryClient from './CashDiaryClient'
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default async function DailyCashDiaryPage({ searchParams }: PageProps) {
   const team = teamScope || (resolvedParams.team as string) || ''
   const category = (resolvedParams.category as string) || ''
   const paymentMode = (resolvedParams.mode as string) || ''
-  const dateFilter = (resolvedParams.dateFilter as any) || 'all'
+  const dateFilter = (resolvedParams.dateFilter as CashDiaryQueryParams['dateFilter']) || 'all'
 
   const {
     records,

@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { getCurrentEmployee } from '@/lib/auth'
+import { getCurrentEmployee, isSuperAdmin } from '@/lib/auth'
 import {
   getPossessionCases,
   getPossessionStats,
@@ -23,6 +23,16 @@ export default async function PossessionTrackerPage() {
   // Possession Tracker is strictly in BLS Enforcement Private Limited
   // It is NOT accessible when user is browsing under BLS LLP
   if (employee.active_company !== 'BLS_ENFORCEMENT') {
+    redirect('/dashboard')
+  }
+
+  // Enforce menu-level RBAC permission unless SuperAdmin
+  if (
+    !isSuperAdmin(employee) &&
+    employee.allowed_menus &&
+    employee.allowed_menus.length > 0 &&
+    !employee.allowed_menus.includes('possession_tracker')
+  ) {
     redirect('/dashboard')
   }
 

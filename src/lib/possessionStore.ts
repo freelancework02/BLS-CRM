@@ -144,7 +144,7 @@ export function getPossessionCases({
   const bnk = bank.trim().toLowerCase()
   const brn = branch.trim().toLowerCase()
 
-  let filtered = store.cases.filter((c) => {
+  const filtered = store.cases.filter((c) => {
     // 1. Status bucket
     if (statusBucket && statusBucket !== 'all') {
       if (c.status_bucket !== statusBucket) return false
