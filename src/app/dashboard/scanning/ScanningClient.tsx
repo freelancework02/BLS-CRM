@@ -347,6 +347,7 @@ export default function ScanningClient({ initialEntries, initialStats, currentUs
                         <div style={{ fontWeight: 800, color: '#2563EB' }}>{item.scan_code}</div>
                         <div style={{ fontSize: '11.5px', color: '#64748B' }}>
                           {new Date(item.created_at).toLocaleString('en-IN', {
+                            timeZone: 'Asia/Kolkata',
                             day: '2-digit',
                             month: 'short',
                             hour: '2-digit',
