@@ -24,6 +24,8 @@ import {
   LogOut,
   User,
   CheckSquare,
+  Compass,
+  ScanLine,
 } from 'lucide-react'
 import { CompanyEntity } from '@/lib/masterTypes'
 import './Sidebar.css'
@@ -64,6 +66,8 @@ const navSections: NavSection[] = [
       { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
       { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
       { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
+      { label: 'Frontier', icon: Compass, href: '/dashboard/frontier' },
+      { label: 'Scanning', icon: ScanLine, href: '/dashboard/scanning' },
     ],
   },
   {
@@ -241,6 +245,8 @@ const ROLE_LABELS: Record<string, string> = {
             { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
             { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
             { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
+            { label: 'Frontier', icon: Compass, href: '/dashboard/frontier' },
+            { label: 'Scanning', icon: ScanLine, href: '/dashboard/scanning' },
           ],
         },
         {
@@ -293,6 +299,8 @@ const ROLE_LABELS: Record<string, string> = {
             { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
             { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
             { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
+            { label: 'Frontier', icon: Compass, href: '/dashboard/frontier' },
+            { label: 'Scanning', icon: ScanLine, href: '/dashboard/scanning' },
           ],
         },
         {
@@ -328,6 +336,8 @@ const ROLE_LABELS: Record<string, string> = {
             { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
             { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
             { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
+            { label: 'Frontier', icon: Compass, href: '/dashboard/frontier' },
+            { label: 'Scanning', icon: ScanLine, href: '/dashboard/scanning' },
           ],
         },
         {
@@ -363,6 +373,8 @@ const ROLE_LABELS: Record<string, string> = {
           { label: 'Out Entry', icon: FolderUp, href: '/dashboard/out-entries' },
           { label: 'In & Out Master', icon: Layers, href: '/dashboard/combined' },
           { label: 'Daily Cash Diary', icon: Wallet, href: '/dashboard/cash-diary' },
+          { label: 'Frontier', icon: Compass, href: '/dashboard/frontier' },
+          { label: 'Scanning', icon: ScanLine, href: '/dashboard/scanning' },
         ],
       },
       {

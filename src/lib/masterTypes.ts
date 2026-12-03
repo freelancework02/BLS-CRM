@@ -52,6 +52,8 @@ export interface MenuDefinition {
 export const AVAILABLE_MENUS: MenuDefinition[] = [
   { key: 'dashboard', label: 'Dashboard Overview', category: 'Overview', href: '/dashboard' },
   { key: 'tasks', label: 'Task Management', category: 'Overview', href: '/dashboard/tasks' },
+  { key: 'frontier', label: 'Frontier & Dashboard', category: 'Master Data & Entries', href: '/dashboard/frontier' },
+  { key: 'scanning', label: 'Scanning & Dashboard', category: 'Master Data & Entries', href: '/dashboard/scanning' },
   { key: 'possession_tracker', label: 'SARFAESI Possession Tracker', category: 'Enforcement & Recovery', href: '/dashboard/possession-tracker' },
   { key: 'in_entry_new', label: 'New In Entry Form', category: 'Quick Actions', href: '/dashboard/in-entries/new' },
   { key: 'out_entry_new', label: 'New Out Entry Form', category: 'Quick Actions', href: '/dashboard/out-entries/new' },
