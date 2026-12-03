@@ -14,9 +14,11 @@ import {
   CheckCircle2
 } from 'lucide-react'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
-import { getInwardEntries } from '@/lib/caseStore'
+import { getInwardEntries, syncCaseStoreFromSupabase } from '@/lib/caseStore'
 import BankLogo from '@/components/BankLogo'
 import '@/components/DataTable.css'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'In Entries — BLS Legal CRM',
@@ -28,6 +30,7 @@ interface PageProps {
 }
 
 export default async function InEntriesPage({ searchParams }: PageProps) {
+  await syncCaseStoreFromSupabase()
   const employee = await getCurrentEmployee()
   const teamScope = getUserTeamScope(employee)
 

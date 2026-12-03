@@ -74,6 +74,15 @@ export async function POST(request: NextRequest) {
         if (error) {
           console.warn('Outward entry Supabase warning:', error.message)
         }
+        await supabaseAdmin
+          .from('case_inward_entries')
+          .update({
+            is_closed: true,
+            aging_days: 0,
+            aging_color: 'CLOSED',
+            sla_status: 'Out (Closed)',
+          })
+          .eq('unique_code', newOutRecord.unique_code)
       }
     } catch (dbErr) {
       console.warn('Outward entry offline mode:', dbErr)

@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { addInwardEntry, getInwardEntries } from '@/lib/caseStore'
+import { addInwardEntry, getInwardEntries, syncCaseStoreFromSupabase } from '@/lib/caseStore'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
   try {
+    await syncCaseStoreFromSupabase()
     const employee = await getCurrentEmployee()
     const teamScope = getUserTeamScope(employee)
 
@@ -166,18 +167,16 @@ export async function POST(request: NextRequest) {
       console.warn('Local caseStore insertion warning:', storeErr)
     }
 
-    // Asynchronous non-blocking Supabase sync (does not block client UX)
-    ;(async () => {
-      try {
-        const supabaseAdmin = createAdminClient()
-        if (supabaseAdmin) {
-          const { error } = await supabaseAdmin.from('case_inward_entries').insert(newRecord)
-          if (error) console.warn('Supabase insertion warning:', error.message)
-        }
-      } catch (err: unknown) {
-        console.warn('Supabase offline mode:', err instanceof Error ? err.message : err)
+    // Save to Supabase synchronously so Vercel serverless instances share the record immediately
+    try {
+      const supabaseAdmin = createAdminClient()
+      if (supabaseAdmin) {
+        const { error } = await supabaseAdmin.from('case_inward_entries').insert(newRecord)
+        if (error) console.warn('Supabase insertion warning:', error.message)
       }
-    })()
+    } catch (err: unknown) {
+      console.warn('Supabase offline mode:', err instanceof Error ? err.message : err)
+    }
 
     return NextResponse.json({
       success: true,

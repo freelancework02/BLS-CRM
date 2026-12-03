@@ -11,9 +11,11 @@ import {
   Clock
 } from 'lucide-react'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
-import { getCombinedEntries } from '@/lib/caseStore'
+import { getCombinedEntries, syncCaseStoreFromSupabase } from '@/lib/caseStore'
 import BankLogo from '@/components/BankLogo'
 import '@/components/DataTable.css'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'In & Out Master — BLS Legal CRM',
@@ -25,6 +27,7 @@ interface PageProps {
 }
 
 export default async function CombinedMasterPage({ searchParams }: PageProps) {
+  await syncCaseStoreFromSupabase()
   const employee = await getCurrentEmployee()
   const teamScope = getUserTeamScope(employee)
 

@@ -293,7 +293,7 @@ export default function NewOutEntryPage() {
                 type="text"
                 className="form-control"
                 placeholder="Enter Valid Name"
-                pattern="^[A-Za-z\s'-]+$"
+                pattern="^[A-Za-z\s'\-]+$"
                 value={collectorName}
                 onChange={(e) => setCollectorName(e.target.value)}
               />

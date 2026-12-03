@@ -11,8 +11,10 @@ import {
   Shield
 } from 'lucide-react'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
-import { getOutwardEntries } from '@/lib/caseStore'
+import { getOutwardEntries, syncCaseStoreFromSupabase } from '@/lib/caseStore'
 import '@/components/DataTable.css'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Out Entries — BLS Legal CRM',
@@ -24,6 +26,7 @@ interface PageProps {
 }
 
 export default async function OutEntriesPage({ searchParams }: PageProps) {
+  await syncCaseStoreFromSupabase()
   const employee = await getCurrentEmployee()
   const teamScope = getUserTeamScope(employee)
 

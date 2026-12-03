@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   CheckCircle2,
 } from 'lucide-react'
-import { getInwardEntries, getCaseDashboardStats, getTeamLeaderboard, getTeamTopBanks } from '@/lib/caseStore'
+import { getInwardEntries, getCaseDashboardStats, getTeamLeaderboard, getTeamTopBanks, syncCaseStoreFromSupabase } from '@/lib/caseStore'
 import AdminPerformanceDashboard from '@/components/AdminPerformanceDashboard'
 import SharedDashboardHeader from '@/components/SharedDashboardHeader'
 import LiveInwardFeed from '@/components/LiveInwardFeed'
@@ -35,6 +35,7 @@ interface ChartSlice {
 }
 
 export default async function SharedDashboardPage() {
+  await syncCaseStoreFromSupabase()
   // Standalone store query (Zero Auth Dependency, Public Read-Only)
   const liveStats = getCaseDashboardStats(false)
   const totalInward = liveStats.totalInward

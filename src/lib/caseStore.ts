@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { createAdminClient } from './supabase/admin'
 
 export type AgingColor = 'GREEN' | 'YELLOW' | 'ORANGE' | 'RED' | 'CLOSED'
 
@@ -134,6 +135,78 @@ export function calculateCaseAging(
 }
 
 let lastMtime = 0
+let lastSupabaseSyncAt = 0
+
+export async function syncCaseStoreFromSupabase(force = false): Promise<void> {
+  const now = Date.now()
+  if (!force && now - lastSupabaseSyncAt < 3000) {
+    return
+  }
+
+  try {
+    const admin = createAdminClient()
+    if (!admin) return
+
+    const store = loadStore()
+    const [inRes, outRes] = await Promise.all([
+      admin
+        .from('case_inward_entries')
+        .select('*')
+        .gte('in_timestamp', '2026-11-03')
+        .order('in_timestamp', { ascending: false })
+        .limit(1000),
+      admin
+        .from('case_outward_entries')
+        .select('*')
+        .gte('out_timestamp', '2026-10-19')
+        .order('out_timestamp', { ascending: false })
+        .limit(1000),
+    ])
+
+    if (!inRes.error && Array.isArray(inRes.data)) {
+      const existingInMap = new Map(store.inward.map((r) => [r.unique_code, r]))
+      for (const row of inRes.data as InwardCaseRecord[]) {
+        if (!row.unique_code) continue
+        const prev = existingInMap.get(row.unique_code)
+        if (!prev) {
+          store.inward.unshift(row)
+          existingInMap.set(row.unique_code, row)
+        } else {
+          Object.assign(prev, row)
+        }
+      }
+    }
+
+    if (!outRes.error && Array.isArray(outRes.data)) {
+      if (!cachedOutMap) cachedOutMap = new Map()
+      const existingOutMap = new Map(store.outward.map((r) => [r.unique_code, r]))
+      for (const row of outRes.data as OutwardCaseRecord[]) {
+        if (!row.unique_code) continue
+        const prev = existingOutMap.get(row.unique_code)
+        if (!prev) {
+          store.outward.unshift(row)
+          existingOutMap.set(row.unique_code, row)
+        } else {
+          Object.assign(prev, row)
+        }
+        cachedOutMap.set(row.unique_code, row)
+
+        // Ensure matching inward case is marked closed
+        const inRec = store.inward.find((r) => r.unique_code === row.unique_code)
+        if (inRec) {
+          inRec.is_closed = true
+          inRec.aging_color = 'CLOSED'
+          inRec.aging_days = 0
+          inRec.sla_status = 'Out (Closed)'
+        }
+      }
+    }
+
+    lastSupabaseSyncAt = now
+  } catch (err) {
+    console.warn('Supabase caseStore sync warning:', err)
+  }
+}
 
 function loadStore(): CaseStoreData {
   try {

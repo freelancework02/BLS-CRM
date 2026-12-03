@@ -21,7 +21,7 @@ import {
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
-import { getInwardEntries, getCaseDashboardStats, getTeamLeaderboard, getTeamTopBanks } from '@/lib/caseStore'
+import { getInwardEntries, getCaseDashboardStats, getTeamLeaderboard, getTeamTopBanks, syncCaseStoreFromSupabase } from '@/lib/caseStore'
 import AdminPerformanceDashboard from '@/components/AdminPerformanceDashboard'
 import ShareDashboardButton from '@/components/ShareDashboardButton'
 import LiveInwardFeed from '@/components/LiveInwardFeed'
@@ -49,6 +49,8 @@ export default async function DashboardPage() {
   if (employee?.active_company === 'BLS_ENFORCEMENT') {
     redirect('/dashboard/possession-tracker')
   }
+
+  await syncCaseStoreFromSupabase()
 
   const supabase = await createClient()
 

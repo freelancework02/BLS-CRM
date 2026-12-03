@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
-import { getBankWiseReport, BankReportFilter } from '@/lib/caseStore'
+import { getBankWiseReport, BankReportFilter, syncCaseStoreFromSupabase } from '@/lib/caseStore'
 
 function escapeCsv(val: unknown): string {
   if (val === null || val === undefined) return '""'
@@ -10,6 +10,7 @@ function escapeCsv(val: unknown): string {
 
 export async function GET(request: NextRequest) {
   try {
+    await syncCaseStoreFromSupabase()
     const employee = await getCurrentEmployee()
     if (!employee) {
       return NextResponse.json(
