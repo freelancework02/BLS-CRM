@@ -210,7 +210,7 @@ const ROLE_LABELS: Record<string, string> = {
         {
           title: 'SARFAESI Operations',
           items: [
-            { label: 'Possession Tracker', icon: Shield, href: '/dashboard/possession-tracker', badge: '127', badgeType: 'danger' },
+            { label: 'Possession Tracker', icon: Shield, href: '/dashboard/possession-tracker', badge: '129', badgeType: 'danger' },
             { label: 'My Profile', icon: User, href: '/dashboard/profile' },
           ],
         },

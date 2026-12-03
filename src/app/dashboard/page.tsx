@@ -87,18 +87,13 @@ export default async function DashboardPage() {
         { label: 'Attorney in Action', count: tc['Attorney in Action'] || 0, percent: pct(tc['Attorney in Action'] || 0), color: '#D97706' },
       ]
 
-  // 3. Case Lifecycle Status Distribution
+  // 3. Case Lifecycle Status Distribution (Dynamic)
   const completedPercent = totalInward > 0 ? Math.round((totalOutward / totalInward) * 1000) / 10 : 85.0
-  const pendingPercent = Math.round((100 - completedPercent) * 10) / 10
-  const statusData: ChartSlice[] = isTeamScoped
-    ? [
-        { label: 'Completed (Out)', count: totalOutward, percent: completedPercent, color: '#059669' },
-        { label: 'Active Pending', count: totalPending, percent: pendingPercent, color: '#D97706' },
-      ]
-    : [
-        { label: 'Completed (Out)', count: 5122, percent: 90.2, color: '#059669' },
-        { label: 'Active Pending', count: 558, percent: 9.8, color: '#D97706' },
-      ]
+  const pendingPercent = Math.max(0, Math.round((100 - completedPercent) * 10) / 10)
+  const statusData: ChartSlice[] = [
+    { label: 'Completed (Out)', count: totalOutward, percent: completedPercent, color: '#059669' },
+    { label: 'Active Pending', count: totalPending, percent: pendingPercent, color: '#D97706' },
+  ]
 
   // 4. Top Partner Banks
   const topBanks = isTeamScoped

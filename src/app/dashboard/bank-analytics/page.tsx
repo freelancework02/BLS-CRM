@@ -16,10 +16,13 @@ export const metadata: Metadata = {
 }
 
 import { getBanks } from '@/lib/masterStore'
-import { getBankWiseReport } from '@/lib/caseStore'
+import { getBankWiseReport, syncCaseStoreFromSupabase } from '@/lib/caseStore'
 import BankLogo from '@/components/BankLogo'
 
+export const dynamic = 'force-dynamic'
+
 export default async function BankAnalyticsPage() {
+  await syncCaseStoreFromSupabase()
   const supabase = await createClient()
 
   // 1. Fetch Bank Directory (with masterStore fallback)
