@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getCurrentEmployee, isSuperAdmin } from '@/lib/auth'
 import { getEmployees } from '@/lib/employeeStore'
-import { getTasksForUser } from '@/lib/taskStore'
+import { getTasksForUserAsync } from '@/lib/taskStore'
 import TasksClient from './TasksClient'
 import './tasks.css'
 
@@ -20,7 +20,7 @@ export default async function TasksPage() {
   }
 
   const admin = isSuperAdmin(employee)
-  const initialData = getTasksForUser({
+  const initialData = await getTasksForUserAsync({
     viewerId: employee.employee_id,
     isAdmin: admin,
     view: 'all',

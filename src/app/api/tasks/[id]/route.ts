@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCurrentEmployee, isSuperAdmin } from '@/lib/auth'
 import { getEmployeeById } from '@/lib/employeeStore'
 import {
-  deleteTask,
-  getTaskById,
+  deleteTaskAsync,
+  getTaskByIdAsync,
   TaskPriority,
   TaskStatus,
   TaskWatcher,
-  updateTask,
+  updateTaskAsync,
 } from '@/lib/taskStore'
 
 export async function GET(
@@ -21,7 +21,7 @@ export async function GET(
     }
 
     const { id } = await context.params
-    const task = getTaskById(id)
+    const task = await getTaskByIdAsync(id)
     if (!task) {
       return NextResponse.json({ success: false, error: 'Task not found' }, { status: 404 })
     }
@@ -57,7 +57,7 @@ export async function PATCH(
     const { id } = await context.params
     const body = await request.json()
 
-    const updates: Parameters<typeof updateTask>[1] = {}
+    const updates: Parameters<typeof updateTaskAsync>[1] = {}
     if (typeof body.title === 'string' && body.title.trim()) updates.title = body.title.trim()
     if (typeof body.description === 'string' && body.description.trim()) updates.description = body.description.trim()
     if (typeof body.due_date === 'string') updates.due_date = body.due_date.trim()
@@ -91,7 +91,7 @@ export async function PATCH(
       updates.watchers = watchers
     }
 
-    const updated = updateTask(id, updates)
+    const updated = await updateTaskAsync(id, updates)
     if (!updated) {
       return NextResponse.json({ success: false, error: 'Task not found' }, { status: 404 })
     }
@@ -121,7 +121,7 @@ export async function DELETE(
     }
 
     const { id } = await context.params
-    const deleted = deleteTask(id)
+    const deleted = await deleteTaskAsync(id)
     if (!deleted) {
       return NextResponse.json({ success: false, error: 'Task not found' }, { status: 404 })
     }

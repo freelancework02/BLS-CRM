@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getCurrentEmployee, isSuperAdmin } from '@/lib/auth'
-import { addTaskResponse, getTaskById, TaskStatus } from '@/lib/taskStore'
+import { addTaskResponseAsync, getTaskByIdAsync, TaskStatus } from '@/lib/taskStore'
 
 export async function POST(
   request: NextRequest,
@@ -13,7 +13,7 @@ export async function POST(
     }
 
     const { id } = await context.params
-    const task = getTaskById(id)
+    const task = await getTaskByIdAsync(id)
     if (!task) {
       return NextResponse.json({ success: false, error: 'Task not found' }, { status: 404 })
     }
@@ -45,7 +45,7 @@ export async function POST(
     const validStatuses: TaskStatus[] = ['PENDING', 'IN_PROGRESS', 'COMPLETED', 'ON_HOLD']
     const safeStatus = validStatuses.includes(status_update) ? (status_update as TaskStatus) : undefined
 
-    const updated = addTaskResponse(id, {
+    const updated = await addTaskResponseAsync(id, {
       responder_id: employee.employee_id,
       responder_name: employee.full_name || employee.username,
       message,

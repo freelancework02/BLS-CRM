@@ -2,8 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getCurrentEmployee, isSuperAdmin } from '@/lib/auth'
 import { getEmployeeById } from '@/lib/employeeStore'
 import {
-  createTask,
-  getTasksForUser,
+  createTaskAsync,
+  getTasksForUserAsync,
   TaskPriority,
   TaskWatcher,
 } from '@/lib/taskStore'
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const search = searchParams.get('q') || ''
 
     const admin = isSuperAdmin(employee)
-    const result = getTasksForUser({
+    const result = await getTasksForUserAsync({
       viewerId: employee.employee_id,
       isAdmin: admin,
       view,
@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
     const validPriorities: TaskPriority[] = ['LOW', 'MEDIUM', 'HIGH', 'URGENT']
     const safePriority: TaskPriority = validPriorities.includes(priority) ? priority : 'MEDIUM'
 
-    const newTask = createTask({
+    const newTask = await createTaskAsync({
       title,
       description,
       priority: safePriority,

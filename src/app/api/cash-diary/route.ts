@@ -8,7 +8,7 @@ import {
   CashPaymentMode,
 } from '@/lib/cashDiaryStore'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 export async function GET(request: NextRequest) {
   try {
@@ -140,27 +140,28 @@ export async function POST(request: NextRequest) {
       voucher_no: voucher_no?.trim() || undefined,
     })
 
-    // Try Supabase sync in background (non-blocking for fast response)
+    // Try Supabase sync
     try {
-      const supabase = await createClient()
-      await supabase.from('cash_diary_entries').upsert({
-        id: newRecord.id,
-        voucher_no: newRecord.voucher_no,
-        entry_date: newRecord.entry_date,
-        entry_time: newRecord.entry_time,
-        amount: newRecord.amount,
-        given_to_name: newRecord.given_to_name,
-        given_to_team: newRecord.given_to_team,
-        given_to_role: newRecord.given_to_role,
-        expense_category: newRecord.expense_category,
-        payment_mode: newRecord.payment_mode,
-        linked_case_code: newRecord.linked_case_code,
-        given_by_name: newRecord.given_by_name,
-        remarks: newRecord.remarks,
-        receipt_voucher_ref: newRecord.receipt_voucher_ref,
-        created_at: newRecord.created_at,
-        created_by_id: employee?.employee_id || null,
-      })
+      const supabaseAdmin = createAdminClient()
+      if (supabaseAdmin) {
+        await supabaseAdmin.from('crm_cash_diary').upsert({
+          id: newRecord.id,
+          voucher_no: newRecord.voucher_no,
+          entry_date: newRecord.entry_date,
+          entry_time: newRecord.entry_time,
+          amount: newRecord.amount,
+          given_to_name: newRecord.given_to_name,
+          given_to_team: newRecord.given_to_team,
+          given_to_role: newRecord.given_to_role,
+          expense_category: newRecord.expense_category,
+          payment_mode: newRecord.payment_mode,
+          linked_case_code: newRecord.linked_case_code,
+          given_by_name: newRecord.given_by_name,
+          remarks: newRecord.remarks,
+          receipt_voucher_ref: newRecord.receipt_voucher_ref,
+          created_at: newRecord.created_at,
+        })
+      }
     } catch (dbErr) {
       // Local store succeeded; DB sync is secondary/offline-tolerant
       console.warn('Cash Diary DB sync info:', dbErr)

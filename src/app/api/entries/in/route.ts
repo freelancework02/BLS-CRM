@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
 import { addInwardEntry, getInwardEntries } from '@/lib/caseStore'
 import { getCurrentEmployee, getUserTeamScope } from '@/lib/auth'
 
@@ -169,9 +169,11 @@ export async function POST(request: NextRequest) {
     // Asynchronous non-blocking Supabase sync (does not block client UX)
     ;(async () => {
       try {
-        const supabase = await createClient()
-        const { error } = await supabase.from('case_inward_entries').insert(newRecord)
-        if (error) console.warn('Supabase insertion warning:', error.message)
+        const supabaseAdmin = createAdminClient()
+        if (supabaseAdmin) {
+          const { error } = await supabaseAdmin.from('case_inward_entries').insert(newRecord)
+          if (error) console.warn('Supabase insertion warning:', error.message)
+        }
       } catch (err: unknown) {
         console.warn('Supabase offline mode:', err instanceof Error ? err.message : err)
       }
